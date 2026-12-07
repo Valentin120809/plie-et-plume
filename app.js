@@ -42,6 +42,7 @@
       else b.removeAttribute("aria-current");
     });
     window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent("ecran", { detail: id }));
   }
 
   $$(".choix").forEach((zone) => {

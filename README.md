@@ -6,6 +6,7 @@ Adresse : https://valentin120809.github.io/plie-et-plume/
 
 ## Fichiers
 - `index.html`, `style.css`, `app.js` : les écrans
+- `bonhomme.js` : la petite danseuse animée (squelette 3D vu de face ou de profil)
 - `sw.js` : fonctionnement hors ligne (augmenter `VERSION` à chaque mise à jour)
 - `manifest.webmanifest` : installation sur l'écran d'accueil
 - `logo-*.svg`, `icone-*.png`, `ballerine.svg`, `noeud.svg` : dessins

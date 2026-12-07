@@ -131,6 +131,56 @@ nav button {
 nav button[aria-current="page"] { background: var(--bleu); font-weight: 700; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Écran des pas : le bonhomme */
+.depart { margin: -10px 0 4px; }
+.scene-bonhomme {
+  background: linear-gradient(180deg, var(--bleu) 0%, var(--rose-pale) 70%, var(--beige) 100%);
+  border-radius: 24px;
+  padding: 14px 0 10px;
+  margin-top: 8px;
+}
+#bonhomme { display: block; width: 100%; height: 330px; }
+#bonhomme .sol { stroke: var(--beige); stroke-width: 1.2; }
+#bonhomme .aplomb { stroke: var(--bleu-fonce); stroke-width: .7; stroke-dasharray: 2.5 2.5; opacity: .9; }
+
+#comptes { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+#comptes span {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-weight: 700; background: var(--beige); color: var(--texte);
+  transition: background .15s, color .15s, transform .15s;
+}
+#comptes span.actif { background: var(--rose-fonce); color: var(--blanc); transform: scale(1.12); }
+#phase { font-family: "Parisienne", cursive; font-size: 1.6rem; color: var(--rose-fonce); margin-top: 6px; }
+
+.commandes { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 12px 8px; margin-top: 12px; }
+.commandes .rond { grid-column: 1 / -1; justify-self: center; order: -1; }
+.segments { display: flex; background: var(--beige); border-radius: 999px; padding: 4px; }
+.segments button {
+  font: inherit; font-size: .85rem; color: var(--texte);
+  background: transparent; border: 0; border-radius: 999px;
+  padding: 8px 11px; cursor: pointer;
+}
+.segments button[aria-pressed="true"] { background: var(--blanc); font-weight: 700; color: var(--rose-fonce); box-shadow: 0 2px 8px rgba(168, 79, 105, .15); }
+.rond {
+  width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--rose-fonce); box-shadow: 0 6px 16px rgba(168, 79, 105, .28);
+  display: grid; place-items: center;
+}
+.rond::before { content: ""; display: block; }
+.rond[data-etat="lecture"]::before {
+  margin-left: 4px; border-style: solid; border-width: 10px 0 10px 16px;
+  border-color: transparent transparent transparent var(--blanc);
+}
+.rond[data-etat="pause"]::before { width: 14px; height: 18px; border-left: 5px solid var(--blanc); border-right: 5px solid var(--blanc); }
+.trait-bleu { display: inline-block; width: 18px; border-top: 2px dashed var(--bleu-fonce); vertical-align: middle; margin-right: 4px; }
+
+.conseils ul { text-align: left; display: grid; gap: 10px; list-style: none; }
+.conseils li { padding-left: 26px; position: relative; }
+.conseils li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 10px; height: 10px; border-radius: 50%; background: var(--rose); }
+
+nav button { min-width: 92px; }
+
 button:focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
