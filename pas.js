@@ -405,10 +405,13 @@
     $$("#filtre button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.niveau === filtre)));
   }
 
-  function ouvrir(id) {
+  // depuis : l'écran où revenir avec « retour » (la liste des pas, ou la séance)
+  function ouvrir(id, depuis = "pas") {
     const p = PAS.find((x) => x.id === id);
     if (!p) return;
-    hauteurListe = window.scrollY;
+    hauteurListe = depuis === "pas" ? window.scrollY : 0;
+    $("#fiche").dataset.origine = depuis;
+    $("#retour").textContent = depuis === "seance" ? "‹ Retour à la séance" : "‹ Tous les pas";
     $("#fiche-nom").textContent = p.nom;
     $("#fiche-niveau").textContent = NIVEAUX[p.niveau];
     $("#fiche-niveau").className = `niveau ${p.niveau}`;
@@ -442,9 +445,11 @@
   $("#retour").addEventListener("click", () => history.back());
   window.addEventListener("popstate", () => {
     if ($("#fiche").hidden) return;
-    aller("pas");
+    aller($("#fiche").dataset.origine || "pas");
     window.scrollTo(0, hauteurListe);
   });
+  // La séance demande d'ouvrir la fiche d'un pas
+  document.addEventListener("voir-pas", (e) => ouvrir(e.detail.id, e.detail.depuis));
 
   dessinerListe();
 })();

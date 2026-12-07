@@ -24,7 +24,7 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 7, nom: "muscles en couleur", date: "7 décembre 2026" };
+  const VERSION_APPLI = { numero: 8, nom: "minuteur et première séance", date: "8 décembre 2026" };
   $("#version-appli").innerHTML = `<strong>Version ${VERSION_APPLI.numero}</strong><br>${VERSION_APPLI.nom}<br><small>${VERSION_APPLI.date}</small>`;
 
   let logo = lire();
@@ -42,7 +42,9 @@
     $$(".ecran").forEach((e) => { e.hidden = e.id !== id; });
     $("#menu").hidden = id === "bienvenue";
     $$("#menu button").forEach((b) => {
-      if (b.dataset.ecran === (id === "fiche" ? "pas" : id)) b.setAttribute("aria-current", "page");
+      // Une fiche ouverte depuis la séance garde l'onglet « Séance » allumé.
+      const onglet = id === "fiche" ? ($("#fiche").dataset.origine || "pas") : id;
+      if (b.dataset.ecran === onglet) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
     window.scrollTo(0, 0);
@@ -64,6 +66,7 @@
   document.addEventListener("aller", (e) => afficher(e.detail));
   $("#commencer").addEventListener("click", () => afficher("accueil"));
   $$("#menu button").forEach((b) => b.addEventListener("click", () => afficher(b.dataset.ecran)));
+  $$("[data-aller]").forEach((b) => b.addEventListener("click", () => afficher(b.dataset.aller)));
 
   const installee = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   $("#installer").hidden = installee;
