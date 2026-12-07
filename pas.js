@@ -5,6 +5,28 @@
 
   const PAS = [
     {
+      id: "positions-pieds", nom: "Positions des pieds", niveau: "debutant", famille: "Bases", anime: true,
+      sens: "Les cinq positions de base des pieds, jambes en-dehors. Presque tous les pas partent de l'une d'elles et y reviennent.",
+      depart: "Debout, jambes tendues, bras en position préparatoire.",
+      etapes: [
+        "1re position : talons collés, pointes de pieds tournées vers l'extérieur.",
+        "2e position : écarte les pieds sur le côté, d'à peu près une longueur de pied.",
+        "3e position : un pied devant l'autre, le talon de devant contre le milieu du pied de derrière.",
+        "4e position : un pied devant l'autre, écartés d'à peu près une longueur de pied.",
+        "5e position : pieds croisés, le talon de devant contre la pointe du pied de derrière.",
+      ],
+      sentir: [
+        "L'ouverture vient du haut des cuisses, pas des pieds.",
+        "Le poids est bien réparti sur les deux pieds.",
+        "Les jambes restent tendues et les orteils allongés au sol.",
+      ],
+      erreurs: [
+        "Ouvrir les pieds plus que les hanches ne le permettent : les genoux tournent vers l'intérieur et les pieds roulent vers l'avant.",
+        "Les fesses partent en arrière pour aider l'ouverture : reste bien droite.",
+      ],
+      note: "La 4e peut être « ouverte » (talons l'un devant l'autre) ou « croisée » (talon de devant en face de la pointe du pied de derrière) ; l'animation montre la 4e croisée. Ne force jamais l'ouverture.",
+    },
+    {
       id: "positions-bras", nom: "Positions des bras", niveau: "debutant", famille: "Bras", anime: true,
       sens: "Les positions de base des bras. Passer de l'une à l'autre, c'est le « port de bras ».",
       depart: "1re position des pieds, bras en position préparatoire.",
@@ -12,7 +34,9 @@
         "Position préparatoire : bras arrondis en bas, mains devant les cuisses sans les toucher.",
         "1re position : monte les bras arrondis devant toi, mains à hauteur de l'estomac.",
         "2e position : ouvre les bras sur les côtés, un peu en avant de toi, coudes soutenus.",
-        "5e position, « en couronne » : monte les bras arrondis au-dessus de la tête, un peu en avant.",
+        "3e position : un bras en 2e, l'autre en 1re un peu plus haut, à hauteur de poitrine.",
+        "4e position : un bras en 2e, l'autre en couronne.",
+        "5e position, « en couronne » : les deux bras arrondis au-dessus de la tête, un peu en avant.",
         "Pour redescendre, ouvre les bras en 2e, puis reviens en position préparatoire.",
       ],
       sentir: [
@@ -25,7 +49,6 @@
         "Les épaules montent avec les bras : garde-les basses.",
         "En 2e, les bras partent derrière toi : tu dois voir tes mains du coin de l'œil.",
       ],
-      note: "La 3e et la 4e position mélangent ces positions (un bras dans l'une, l'autre bras dans une autre). Leur numéro change selon les écoles : demande à ton professeur.",
     },
     {
       id: "epaulements", nom: "Épaulements : croisé et effacé", niveau: "intermediaire", famille: "Placement", anime: true,

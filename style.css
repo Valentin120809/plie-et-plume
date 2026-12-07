@@ -143,15 +143,15 @@ nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-wi
 #bonhomme .aplomb { stroke: var(--bleu-fonce); stroke-width: .7; stroke-dasharray: 2.5 2.5; opacity: .9; }
 
 #comptes { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
-#comptes span {
-  width: 38px; height: 38px; border-radius: 50%;
+#comptes button {
+  width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
   display: grid; place-items: center;
-  font-weight: 700; background: var(--beige); color: var(--texte);
+  font: inherit; font-weight: 700; background: var(--beige); color: var(--texte);
   transition: background .15s, color .15s, transform .15s;
 }
 #comptes.serres { gap: 6px; }
-#comptes.serres span { width: 32px; height: 32px; font-size: .9rem; }
-#comptes span.actif { background: var(--rose-fonce); color: var(--blanc); transform: scale(1.12); }
+#comptes.serres button { width: 32px; height: 32px; font-size: .9rem; }
+#comptes button.actif { background: var(--rose-fonce); color: var(--blanc); transform: scale(1.12); }
 #phase { font-family: "Parisienne", cursive; font-size: 1.6rem; color: var(--rose-fonce); margin-top: 6px; }
 
 .commandes { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 12px 8px; margin-top: 12px; }

@@ -55,16 +55,20 @@
   }
 
   // ---------- Jambes ----------
-  // Positions des pieds : cheville (x, z) et sens du pied, pour chaque côté
+  // Positions des pieds : place de chaque cheville (x, z), d = pied droit, g = pied gauche.
+  // Pied droit devant pour la 3e, la 4e et la 5e.
   const PIEDS = {
-    "1re": (cote) => ({ x: cote * C.talon, z: 0 }),
-    // 5e, pied droit devant : les chevilles se croisent légèrement
-    "5e": (cote) => ({ x: -cote * 4, z: -cote * 1.3 }),
+    "1re": { d: { x: -C.talon, z: 0 }, g: { x: C.talon, z: 0 } },
+    "2e":  { d: { x: -16, z: 0 },      g: { x: 16, z: 0 } },
+    "3e":  { d: { x: 1.5, z: 1.6 },    g: { x: -1.5, z: -1.6 } },  // talon de devant au milieu du pied de derrière
+    "4e":  { d: { x: 5, z: 12 },       g: { x: -5, z: -12 } },     // 4e croisée, pieds écartés d'environ un pied
+    "5e":  { d: { x: 4, z: 1.3 },      g: { x: -4, z: -1.3 } },    // pieds croisés
   };
+  const piedDe = (pieds, cote) => cote < 0 ? pieds.d : pieds.g;
 
   // Une jambe : la hanche descend, la cheville reste fixe, le genou part dans l'axe du pied.
   function jambe(cote, yHanche, pieds) {
-    const pied = PIEDS[pieds](cote);
+    const pied = piedDe(pieds, cote);
     const hanche = [cote * C.hanche, yHanche, 0];
     const cheville = [pied.x, C.cheville, pied.z];
     const axePied = [cote * Math.sin(C.enDehors), 0, Math.cos(C.enDehors)];
@@ -83,7 +87,7 @@
 
   // Hauteur des hanches jambes tendues pour une position des pieds
   const hautMax = (pieds) => Math.min(...[-1, 1].map((cote) => {
-    const p = PIEDS[pieds](cote);
+    const p = piedDe(pieds, cote);
     const dh = Math.hypot(cote * C.hanche - p.x, p.z);
     return C.cheville + Math.sqrt((C.cuisse + C.tibia - 0.05) ** 2 - dh * dh);
   }));
@@ -111,6 +115,12 @@
     "1re": { poignet: [8, 23, 27],   coude: [1, -0.5, 0],    main: [-1, 0, 0.15] },
     "2e":  { poignet: [52, 27, 9],   coude: [0.1, -0.5, -1], main: [0.6, -0.2, 0.7] },
     "5e":  { poignet: [10, 78, 10],  coude: [1, 0.15, 0.2],    main: [-1, 0.2, 0.1] }, // en couronne
+    poitrine: { poignet: [8, 31, 26], coude: [1, -0.4, 0],   main: [-1, 0.05, 0.15] }, // 1re un peu plus haute
+  };
+  // Positions faites de deux bras différents (bras droit d, bras gauche g)
+  const BRAS_MIXTES = {
+    "3e": { d: "poitrine", g: "2e" },  // un bras en 1re à hauteur de poitrine, l'autre en 2e
+    "4e": { d: "5e", g: "2e" },        // un bras en couronne, l'autre en 2e
   };
   // Mélange de deux poses : le poignet tourne autour de l'épaule
   function melangeBras(a, b, k) {
@@ -237,6 +247,42 @@
     ];
   }
 
+  // Cheveux sur le dessus du crâne : la partie de la tête au-dessus de la ligne des cheveux
+  // (un plan incliné qui passe par le front, les oreilles et la nuque).
+  // Partie visible = contour de la tête au-dessus de la ligne + morceau de la ligne tourné vers nous.
+  function calotte(V, R) {
+    const r = 10.5, o = R([0, 0, 0]);
+    const dirTete = (q) => unite(sub(R(q), o));
+    const n = dirTete([0, 1, -0.6]), ax = dirTete([1, 0, 0]);
+    const ay = [n[1] * ax[2] - n[2] * ax[1], n[2] * ax[0] - n[0] * ax[2], n[0] * ax[1] - n[1] * ax[0]];
+    const h = 0.12 * r, rc = Math.sqrt(r * r - h * h), centre = add(V, mul(n, h));
+    const ecranD = [cos, 0, sin], ecranH = [0, 1, 0], versNous = [-sin, 0, cos];
+    const N = 72, contour = [], ligne = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a);
+      const q = add(V, add(mul(ecranD, r * c), mul(ecranH, r * s)));
+      contour.push({ p: P(q), ok: dot(sub(q, V), n) >= h });
+      const l = add(centre, add(mul(ax, rc * c), mul(ay, rc * s)));
+      ligne.push({ p: P(l), ok: dot(sub(l, V), versNous) >= 0 });
+    }
+    // Garde la suite continue des points « ok », dans l'ordre (elle peut passer par le début de la liste)
+    const arc = (liste) => {
+      const k = liste.findIndex((e, i) => e.ok && !liste[(i + N - 1) % N].ok);
+      if (k < 0) return liste.every((e) => e.ok) ? liste.map((e) => e.p) : [];
+      const res = [];
+      for (let i = 0; i < N && liste[(k + i) % N].ok; i++) res.push(liste[(k + i) % N].p);
+      return res;
+    };
+    const haut = arc(contour);
+    let front = arc(ligne);
+    if (haut.length < 2) return "";
+    const d2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
+    const fin = haut[haut.length - 1];
+    if (front.length && d2(front[front.length - 1], fin) < d2(front[0], fin)) front = front.reverse();
+    const pts = [...haut, ...front];
+    return `<path fill="${COUL.cheveux}" d="M${pts.map((p) => p.join(" ")).join("L")}Z"/>`;
+  }
+
   // Tête : pivote au cou (rotation, inclinaison sur le côté, menton baissé)
   function dessinerTete(yH, tete, epaule) {
     const pivot = [0, yH + 46, 0];
@@ -264,6 +310,7 @@
     s += `<circle cx="${ch[0]}" cy="${ch[1]}" r="11.5" fill="${COUL.cheveux}"/>`;
     const v = P(V);
     s += `<circle cx="${v[0]}" cy="${v[1]}" r="10" fill="${COUL.peau}"/>`;
+    s += calotte(V, R);
     const local = (q) => R(add(add(T, [0, -1, 1.5]), q));
     const nez = P(local([0, -1.2, 10.2]));
     s += `<circle cx="${nez[0]}" cy="${nez[1]}" r="1.7" fill="${COUL.peau}"/>`;
@@ -288,6 +335,13 @@
   // Entre début et fin, on passe par toutes les valeurs sans s'arrêter.
   // Tête : lacet (tourner, + vers sa gauche), incl (pencher, + vers son épaule droite), menton (+ = baissé).
   // Corps : orient (+ = tournée vers sa gauche), epaule (rotation du haut du buste en plus).
+  // parTemps : une valeur par temps ; on la tient, puis on rejoint la suivante à la fin du temps.
+  // Ainsi, au début de chaque temps, la position est nette (utile quand on clique sur un temps).
+  const parTemps = (liste) => liste.flatMap((a, i) => {
+    const b = liste[(i + 1) % liste.length];
+    return JSON.stringify(a) === JSON.stringify(b) ? [] : [[i + 0.4, i + 1, [a, b]]];
+  });
+  const phasesDe = (noms) => noms.map((nom, i) => [i, nom]);
   const CROISE = { orient: 45, epaule: -8 }, EFFACE = { orient: -45, epaule: 8 };
   const ANIMS = {
     "demi-plie": {
@@ -301,51 +355,67 @@
       },
     },
     "positions-bras": {
-      titre: "Petite danseuse qui montre les positions des bras : préparatoire, première, seconde et cinquième en couronne",
-      temps: 8, tempo: 0.9, pieds: "1re",
-      phases: [[0, "Position préparatoire"], [1, "1re position"], [3, "2e position"], [5, "5e position, en couronne"], [7, "Retour en bas"]],
+      titre: "Petite danseuse qui montre les positions des bras, de la position préparatoire à la cinquième en couronne",
+      temps: 8, tempo: 1.1, pieds: "1re",
+      phases: phasesDe(["Position préparatoire", "1re position", "2e position", "3e position", "4e position",
+        "5e position, en couronne", "On ouvre en 2e", "Retour en bas"]),
       pistes: {
-        bras: [[1, 2, ["bas", "1re"]], [3, 4, ["1re", "2e"]], [5, 6, ["2e", "5e"]], [7, 8, ["5e", "2e", "bas"]]],
-        tete: [[1, 2, [{ menton: 10 }, { menton: 6 }]], [3, 4, [{ menton: 6 }, {}]], [5, 6, [{}, { menton: -6 }]], [7, 8, [{ menton: -6 }, {}, { menton: 10 }]]],
+        bras: parTemps(["bas", "1re", "2e", "3e", "4e", "5e", "2e", "bas"]),
+        tete: parTemps([{ menton: 10 }, { menton: 6 }, {}, { lacet: -10, menton: 3 }, { menton: -3 }, { menton: -6 }, {}, { menton: 10 }]),
+      },
+    },
+    "positions-pieds": {
+      titre: "Petite danseuse qui montre les cinq positions des pieds",
+      temps: 5, tempo: 1.2, pieds: "1re",
+      phases: phasesDe(["1re position", "2e position", "3e position", "4e position (croisée)", "5e position"]),
+      pistes: {
+        pieds: parTemps(["1re", "2e", "3e", "4e", "5e"]),
+        tete: [[0, 1, [{ menton: 8 }, { menton: 8 }]]], // le regard reste sur les pieds
       },
     },
     "epaulements": {
       titre: "Petite danseuse en cinquième position qui montre les orientations en face, croisé et effacé",
-      temps: 8, tempo: 0.9, pieds: "5e",
-      phases: [[0, "En face"], [1, "Croisé"], [3, "En face"], [5, "Effacé"], [7, "En face"]],
+      temps: 8, tempo: 1, pieds: "5e",
+      phases: phasesDe(["En face", "Croisé", "Croisé", "En face", "En face", "Effacé", "Effacé", "En face"]),
       pistes: {
-        corps: [[1, 2, [{}, CROISE]], [3, 4, [CROISE, {}]], [5, 6, [{}, EFFACE]], [7, 8, [EFFACE, {}]]],
-        tete: [[1, 2, [{}, { lacet: -22 }]], [3, 4, [{ lacet: -22 }, {}]], [5, 6, [{}, { lacet: 22 }]], [7, 8, [{ lacet: 22 }, {}]]],
+        corps: parTemps([{}, CROISE, CROISE, {}, {}, EFFACE, EFFACE, {}]),
+        tete: parTemps([{}, { lacet: -22 }, { lacet: -22 }, {}, {}, { lacet: 22 }, { lacet: 22 }, {}]),
       },
     },
   };
 
-  // Mélange de deux valeurs d'une piste
+  // Comment lire et mélanger les valeurs de chaque sorte de piste
   const CLES = ["lacet", "incl", "menton", "orient", "epaule"];
-  function melange(a, b, k) {
-    if (typeof a === "number") return lerp(a, b, k);
-    if (a.d) return { d: melangeBras(a.d, b.d, k), g: melangeBras(a.g, b.g, k) };
-    const o = {};
-    for (const c of CLES) o[c] = lerp(a[c] || 0, b[c] || 0, k);
-    return o;
-  }
-  // Les noms de positions des bras deviennent des poses ("2e" pour les deux bras, ou { d, g })
-  const resoudre = (v) => typeof v === "string" ? { d: POSES[v], g: POSES[v] }
-    : (v && (typeof v.d === "string")) ? { d: POSES[v.d], g: POSES[v.g] } : v;
-  function lirePiste(piste, t, defaut) {
-    if (!piste) return defaut;
+  const posesBras = (v) => {
+    const n = BRAS_MIXTES[v] || v;
+    return typeof n === "string" ? { d: POSES[n], g: POSES[n] } : { d: POSES[n.d], g: POSES[n.g] };
+  };
+  const melPied = (a, b, k) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
+  const SORTES = {
+    plie: { lire: (v) => v, mel: lerp, defaut: 0 },
+    tete: { lire: (v) => v, mel: (a, b, k) => Object.fromEntries(CLES.map((c) => [c, lerp(a[c] || 0, b[c] || 0, k)])), defaut: {} },
+    bras: { lire: posesBras, mel: (a, b, k) => ({ d: melangeBras(a.d, b.d, k), g: melangeBras(a.g, b.g, k) }), defaut: "bas" },
+    pieds: { lire: (v) => PIEDS[v], mel: (a, b, k) => ({ d: melPied(a.d, b.d, k), g: melPied(a.g, b.g, k) }) },
+  };
+  SORTES.corps = SORTES.tete;
+  function lirePiste(nom, t) {
+    const sorte = SORTES[nom], piste = anim.pistes[nom];
+    if (!piste || !piste.length) {
+      const v = sorte.lire(nom === "pieds" ? anim.pieds : sorte.defaut);
+      return sorte.mel(v, v, 0);
+    }
     let seg = piste[0], avant = true;
     for (const s of piste) if (t >= s[0]) { seg = s; avant = false; }
-    const vals = seg[2].map(resoudre);
-    if (avant) return melange(vals[0], vals[0], 0);
+    const vals = seg[2].map(sorte.lire);
+    if (avant) return sorte.mel(vals[0], vals[0], 0);
     const k = Math.min(1, (t - seg[0]) / (seg[1] - seg[0]));
     const e = (1 - Math.cos(Math.PI * k)) / 2 * (vals.length - 1);
     const i = Math.min(vals.length - 2, Math.floor(e));
-    return melange(vals[i], vals[i + 1], e - i);
+    return sorte.mel(vals[i], vals[i + 1], e - i);
   }
 
   // ---------- Animation ----------
-  let anim = ANIMS["demi-plie"], idAnim = "demi-plie", profPlie = profondeur("1re"), yMax = hautMax("1re");
+  let anim = ANIMS["demi-plie"], idAnim = "demi-plie", profPlie = profondeur(PIEDS["1re"]);
   let t = 0, phi = 0, phiCible = 0, vitesse = 1;
   let enCours = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let visible = false, boucle = false, dernier = null;
@@ -356,27 +426,35 @@
   function choisirAnim(id) {
     if (!ANIMS[id] || id === idAnim) return;
     idAnim = id; anim = ANIMS[id]; t = 0;
-    profPlie = profondeur(anim.pieds); yMax = hautMax(anim.pieds);
+    profPlie = profondeur(PIEDS[anim.pieds]);
     preparerComptes();
   }
   function preparerComptes() {
-    comptes.innerHTML = Array.from({ length: anim.temps }, (_, i) => `<span>${i + 1}</span>`).join("");
-    comptes.classList.toggle("serres", anim.temps > 4);
+    comptes.innerHTML = Array.from({ length: anim.temps }, (_, i) =>
+      `<button type="button" data-temps="${i}" aria-label="Aller au temps ${i + 1}">${i + 1}</button>`).join("");
+    comptes.classList.toggle("serres", anim.temps > 5);
     svg.setAttribute("aria-label", anim.titre);
   }
+  // Toucher un temps : on y va directement ; en pause, la danseuse reste dans cette position
+  comptes.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-temps]");
+    if (!b) return;
+    t = Number(b.dataset.temps);
+    dessiner();
+  });
 
   function dessiner() {
-    const p = anim.pistes;
-    const plie = lirePiste(p.plie, t, 0);
-    const lesBras = lirePiste(p.bras, t, resoudre("bas"));
-    const tete = lirePiste(p.tete, t, melange({}, {}, 0));
-    const corpsV = lirePiste(p.corps, t, melange({}, {}, 0));
+    const plie = lirePiste("plie", t);
+    const lesBras = lirePiste("bras", t);
+    const tete = lirePiste("tete", t);
+    const corpsV = lirePiste("corps", t);
+    const pieds = lirePiste("pieds", t);
     const epaule = corpsV.epaule * RAD;
     angle = phi + corpsV.orient * RAD;
     cos = Math.cos(angle); sin = Math.sin(angle);
-    const yH = yMax - profPlie * plie;
+    const yH = hautMax(pieds) - profPlie * plie;
 
-    const jambes = [jambe(-1, yH, anim.pieds), jambe(1, yH, anim.pieds)].sort((a, b) => prof(a.genou) - prof(b.genou));
+    const jambes = [jambe(-1, yH, pieds), jambe(1, yH, pieds)].sort((a, b) => prof(a.genou) - prof(b.genou));
     const ecartJ = prof(jambes[1].genou) - prof(jambes[0].genou) > 2;
     const lesDeux = [bras(-1, lesBras.d, yH, epaule), bras(1, lesBras.g, yH, epaule)]
       .sort((a, b) => prof(a.coude) - prof(b.coude));
@@ -395,7 +473,7 @@
     corps.innerHTML = s;
 
     const compte = Math.floor(t);
-    comptes.querySelectorAll("span").forEach((el, i) => el.classList.toggle("actif", i === compte));
+    comptes.querySelectorAll("button").forEach((el, i) => el.classList.toggle("actif", i === compte));
     let texte = anim.phases[0][1];
     for (const [debut, mot] of anim.phases) if (t >= debut) texte = mot;
     if (phase.textContent !== texte) phase.textContent = texte;
