@@ -1,6 +1,6 @@
 // Hors ligne : on prend la version en ligne quand il y a du réseau, sinon la copie gardée.
 // À chaque nouvelle étape : ajouter les nouveaux fichiers à la liste et augmenter VERSION.
-const VERSION = "plie-et-plume-v3";
+const VERSION = "plie-et-plume-v4";
 const FICHIERS = [
   "./", "index.html", "style.css", "app.js", "bonhomme.js", "pas.js", "manifest.webmanifest",
   "ballerine.svg", "noeud.svg", "logo-plume.svg", "logo-canard.svg",

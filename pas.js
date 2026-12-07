@@ -5,14 +5,60 @@
 
   const PAS = [
     {
+      id: "positions-bras", nom: "Positions des bras", niveau: "debutant", famille: "Bras", anime: true,
+      sens: "Les positions de base des bras. Passer de l'une à l'autre, c'est le « port de bras ».",
+      depart: "1re position des pieds, bras en position préparatoire.",
+      etapes: [
+        "Position préparatoire : bras arrondis en bas, mains devant les cuisses sans les toucher.",
+        "1re position : monte les bras arrondis devant toi, mains à hauteur de l'estomac.",
+        "2e position : ouvre les bras sur les côtés, un peu en avant de toi, coudes soutenus.",
+        "5e position, « en couronne » : monte les bras arrondis au-dessus de la tête, un peu en avant.",
+        "Pour redescendre, ouvre les bras en 2e, puis reviens en position préparatoire.",
+      ],
+      sentir: [
+        "Les épaules restent basses et le cou long, même quand les bras montent.",
+        "Les coudes sont soutenus : ils ne tombent pas.",
+        "Chaque bras forme une courbe douce, sans angle au coude ni au poignet.",
+        "Le regard accompagne les mains.",
+      ],
+      erreurs: [
+        "Les épaules montent avec les bras : garde-les basses.",
+        "En 2e, les bras partent derrière toi : tu dois voir tes mains du coin de l'œil.",
+      ],
+      note: "La 3e et la 4e position mélangent ces positions (un bras dans l'une, l'autre bras dans une autre). Leur numéro change selon les écoles : demande à ton professeur.",
+    },
+    {
+      id: "epaulements", nom: "Épaulements : croisé et effacé", niveau: "intermediaire", famille: "Placement", anime: true,
+      sens: "« Épaulement » : la façon d'orienter le corps, les épaules et la tête par rapport au public.",
+      depart: "5e position, pied droit devant, bras en position préparatoire.",
+      etapes: [
+        "En face : hanches, épaules et tête regardent le public.",
+        "Croisé : tourne-toi d'un huitième de tour vers ta gauche. Vu du public, tes jambes se croisent.",
+        "Tourne un peu la tête vers la droite et regarde par-dessus ton épaule droite, vers le public.",
+        "Effacé : tourne-toi d'un huitième de tour vers ta droite. Vu du public, tes jambes paraissent ouvertes.",
+        "Tourne un peu la tête vers la gauche, vers le public.",
+      ],
+      sentir: [
+        "Les hanches restent stables ; le haut du dos tourne juste un peu plus qu'elles.",
+        "Le sternum reste soulevé et le cou long.",
+        "La tête tourne doucement, les yeux suivent la tête.",
+      ],
+      erreurs: [
+        "Le bassin se tord avec les épaules : garde les hanches tournées vers le même coin.",
+        "Trop tourner la tête : le menton se rentre et le cou se crispe.",
+      ],
+      note: "Toutes les écoles ne placent pas la tête de la même façon, surtout en effacé : suis ce que montre ton professeur.",
+    },
+    {
       id: "demi-plie", nom: "Demi-plié", niveau: "debutant", famille: "Barre et milieu", anime: true,
       sens: "« Plié à moitié » : on fléchit les genoux sans décoller les talons.",
-      depart: "1re position, bras en position préparatoire.",
+      depart: "1re position, bras en 2e position.",
       etapes: [
         "Grandis-toi, jambes tendues, le poids sur les deux pieds.",
         "Plie les genoux doucement en les ouvrant vers les côtés.",
         "Arrête-toi juste avant que les talons aient envie de se soulever.",
         "Remonte sans pause, en repoussant le sol, jusqu'à tendre les jambes.",
+        "Les bras : en descendant, ils descendent en position préparatoire ; en remontant, ils passent par la 1re et s'ouvrent en 2e.",
       ],
       sentir: [
         "Les talons restent collés au sol du début à la fin.",
@@ -20,6 +66,7 @@
         "Le dos reste droit, le bassin ne bascule ni en avant ni en arrière.",
         "Le poids est réparti sur les deux pieds.",
         "On descend et on remonte sans s'arrêter, à la même vitesse.",
+        "Les bras arrivent en même temps que les jambes ; le regard suit les mains.",
       ],
       erreurs: [
         "Les genoux tombent vers l'avant et les pieds roulent vers l'intérieur : ouvre un peu moins les pieds.",
@@ -213,7 +260,7 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
   const aller = (ecran) => document.dispatchEvent(new CustomEvent("aller", { detail: ecran }));
-  const exposant = (texte) => texte.replace(/\b1re\b/g, "1<sup>re</sup>").replace(/\b([45])e\b/g, "$1<sup>e</sup>");
+  const exposant = (texte) => texte.replace(/\b1re\b/g, "1<sup>re</sup>").replace(/\b([2-5])e\b/g, "$1<sup>e</sup>");
   const lignes = (liste) => liste.map((l) => `<li>${exposant(l)}</li>`).join("");
 
   // Le filtre choisi est gardé d'une visite à l'autre.
@@ -253,8 +300,11 @@
     $("#fiche-etapes").innerHTML = lignes(p.etapes);
     $("#fiche-sentir").innerHTML = lignes(p.sentir);
     $("#fiche-erreurs").innerHTML = lignes(p.erreurs);
-    $("#fiche-prudence").hidden = p.niveau !== "avance";
+    const prudence = p.note || (p.niveau === "avance" ? "Pas avancé : échauffe-toi bien et apprends-le avec un professeur." : "");
+    $("#fiche-prudence").innerHTML = exposant(prudence);
+    $("#fiche-prudence").hidden = !prudence;
     $("#animation").hidden = !p.anime;
+    $("#animation").dataset.pas = p.id;
     history.pushState({ fiche: id }, "");
     aller("fiche");
   }
