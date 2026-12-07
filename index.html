@@ -52,15 +52,36 @@
     <p class="etat" id="hors-ligne" hidden></p>
   </main>
 
-  <!-- Pas -->
+  <!-- Pas : la liste -->
   <main id="pas" class="ecran" hidden>
     <header>
       <img class="noeud petit" src="noeud.svg" alt="">
       <h1>Les pas</h1>
     </header>
-    <section class="carte">
-      <h2>Demi-plié</h2>
-      <p class="aide depart">1<sup>re</sup> position, bras en position préparatoire</p>
+    <div class="segments" id="filtre" role="group" aria-label="Niveau">
+      <button type="button" data-niveau="tous">Tous</button>
+      <button type="button" data-niveau="debutant">Débutant</button>
+      <button type="button" data-niveau="intermediaire">Inter.</button>
+      <button type="button" data-niveau="avance">Avancé</button>
+    </div>
+    <p class="etat" id="compte-pas" aria-live="polite"></p>
+    <ul id="liste-pas"></ul>
+  </main>
+
+  <!-- Pas : une fiche -->
+  <main id="fiche" class="ecran" hidden>
+    <button type="button" id="retour">‹ Tous les pas</button>
+    <header>
+      <h1 id="fiche-nom"></h1>
+      <span id="fiche-niveau" class="niveau"></span>
+    </header>
+    <p id="fiche-sens"></p>
+    <section class="carte bleue">
+      <h2>Position de départ</h2>
+      <p id="fiche-depart"></p>
+    </section>
+    <section class="carte" id="animation" hidden>
+      <h2>Regarde le mouvement</h2>
       <div class="scene-bonhomme">
         <svg id="bonhomme" viewBox="-48 -178 96 186" role="img" aria-label="Petite danseuse qui fait un demi-plié en première position">
           <line class="sol" x1="-48" y1="0.5" x2="48" y2="0.5"/>
@@ -84,15 +105,18 @@
       <p class="aide"><span class="trait-bleu"></span> L'aplomb : ton axe reste bien vertical.</p>
     </section>
     <section class="carte conseils">
-      <h2>Ce qu'il faut sentir</h2>
-      <ul>
-        <li>Les talons restent collés au sol du début à la fin.</li>
-        <li>Les genoux s'ouvrent bien au-dessus des pointes de pieds.</li>
-        <li>Le dos reste droit, le bassin ne bascule ni en avant ni en arrière.</li>
-        <li>Le poids est réparti sur les deux pieds.</li>
-        <li>On descend et on remonte sans s'arrêter, à la même vitesse.</li>
-      </ul>
+      <h2>Comment faire</h2>
+      <ol id="fiche-etapes" class="etapes"></ol>
     </section>
+    <section class="carte conseils">
+      <h2>Ce qu'il faut sentir</h2>
+      <ul id="fiche-sentir"></ul>
+    </section>
+    <section class="carte conseils">
+      <h2>Les pièges à éviter</h2>
+      <ul id="fiche-erreurs"></ul>
+    </section>
+    <p class="etat prudence" id="fiche-prudence">Pas avancé : échauffe-toi bien et apprends-le avec un professeur.</p>
   </main>
 
   <!-- Réglages -->
@@ -124,6 +148,7 @@
   </nav>
 
   <script src="bonhomme.js"></script>
+  <script src="pas.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

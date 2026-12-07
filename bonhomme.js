@@ -1,4 +1,4 @@
-// Plié et Plume : bonhomme animé (prototype : demi-plié en 1re position)
+// Plié et Plume : bonhomme animé (pour l'instant : demi-plié en 1re position)
 // Le corps est un petit squelette en 3D, dessiné de face ou de profil.
 // Repère : sol à y = 0 (y vers le haut), x vers la gauche de la danseuse
 // (donc vers la droite de l'écran quand on la voit de face), z vers l'avant.
@@ -268,7 +268,7 @@
   majLecture();
 
   document.addEventListener("ecran", (e) => {
-    visible = e.detail === "pas";
+    visible = e.detail === "fiche" && !$("#animation").hidden;
     if (visible) { dessiner(); relancer(); }
   });
   dessiner();

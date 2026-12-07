@@ -38,7 +38,7 @@
     $$(".ecran").forEach((e) => { e.hidden = e.id !== id; });
     $("#menu").hidden = id === "bienvenue";
     $$("#menu button").forEach((b) => {
-      if (b.dataset.ecran === id) b.setAttribute("aria-current", "page");
+      if (b.dataset.ecran === (id === "fiche" ? "pas" : id)) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
     window.scrollTo(0, 0);
@@ -57,6 +57,7 @@
     }
   });
 
+  document.addEventListener("aller", (e) => afficher(e.detail));
   $("#commencer").addEventListener("click", () => afficher("accueil"));
   $$("#menu button").forEach((b) => b.addEventListener("click", () => afficher(b.dataset.ecran)));
 
