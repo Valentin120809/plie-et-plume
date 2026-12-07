@@ -101,7 +101,9 @@
           <button type="button" data-vitesse="normal" aria-pressed="true">Normal</button>
           <button type="button" data-vitesse="ralenti" aria-pressed="false">Ralenti</button>
         </div>
+        <button type="button" id="voir-muscles" aria-pressed="false"><span class="points" aria-hidden="true"></span>Muscles</button>
       </div>
+      <ul id="legende-muscles" hidden></ul>
       <p class="aide">Mets sur pause et touche un temps pour voir la position.<br><span class="trait-bleu"></span> L'aplomb : ton axe reste bien vertical.</p>
     </section>
     <section class="carte conseils">
@@ -111,6 +113,10 @@
     <section class="carte conseils">
       <h2>Ce qu'il faut sentir</h2>
       <ul id="fiche-sentir"></ul>
+    </section>
+    <section class="carte conseils" id="carte-muscles">
+      <h2>Les muscles qui travaillent</h2>
+      <ul id="fiche-muscles" class="muscles"></ul>
     </section>
     <section class="carte conseils">
       <h2>Les pièges à éviter</h2>
@@ -147,6 +153,7 @@
     </button>
   </nav>
 
+  <script src="muscles.js"></script>
   <script src="bonhomme.js"></script>
   <script src="pas.js"></script>
   <script src="app.js"></script>

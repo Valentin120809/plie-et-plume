@@ -27,7 +27,12 @@
     justau: "#F29BB2", jupe: "#F8C3D0", ruban: "#D9728E",
     cheveux: "#8A5A44", traits: "#5B3A33", bouche: "#C25B77",
     joues: "#F29BB2", noeud: "#D9728E", noeudCentre: "#C25B77",
-    sol: "#EFDFD0",
+    sol: "#EFDFD0", jupeOpac: 0.88,
+  };
+  // Mode muscles : collant et justaucorps pâles pour que les couleurs des muscles ressortent
+  const NORMAL = { ...COUL };
+  const PALE = {
+    collant: "#FBF0EC", collantLoin: "#F0E1DB", justau: "#F8E2E9", jupe: "#FBE3EA", jupeOpac: 0.4,
   };
 
   // Petits outils de vecteurs
@@ -37,6 +42,8 @@
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const len = (a) => Math.hypot(a[0], a[1], a[2]);
   const unite = (a) => mul(a, 1 / (len(a) || 1));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const orth = (a, u) => unite(sub(a, mul(u, dot(a, u)))); // a rendu perpendiculaire à u
   const lerp = (a, b, k) => a + (b - a) * k;
   const lerp3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
   const r1 = (n) => Math.round(n * 10) / 10;
@@ -82,7 +89,7 @@
     const genou = add(hanche, add(mul(u, long), mul(n, ecart)));
     const talon = add([pied.x, 2.6, pied.z], mul(axePied, -2));
     const pointe = add(talon, mul(axePied, C.pied));
-    return { cote, hanche, genou, cheville, talon, pointe };
+    return { cote, hanche, genou, cheville, talon, pointe, axe: axePied };
   }
 
   // Hauteur des hanches jambes tendues pour une position des pieds
@@ -149,7 +156,7 @@
     const n = unite(sub(pole, mul(u, dot(pole, u))));
     const E = add(S, add(mul(u, long), mul(n, ecart)));
     const M = add(W, mul(unite(dirn(pose.main)), C.main));
-    return { cote, epaule: S, coude: E, poignet: W, main: M };
+    return { cote, epaule: S, coude: E, poignet: W, main: M, lat: dirn([1, 0, 0]) };
   }
 
   // ---------- Dessin ----------
@@ -222,7 +229,7 @@
       ourlet += `Q${r1(x - pas / 2)} ${r1(y + 3.2)} ${r1(x)} ${r1(y)}`;
     }
     const dHaut = dr[0];
-    return `<path fill="${COUL.jupe}" opacity=".88" d="M${g[0][0]} ${g[0][1]}${courbe(g)}${ourlet}${courbe(dr.slice().reverse())}Z"/>` +
+    return `<path fill="${COUL.jupe}" opacity="${COUL.jupeOpac}" d="M${g[0][0]} ${g[0][1]}${courbe(g)}${ourlet}${courbe(dr.slice().reverse())}Z"/>` +
       `<path stroke="${COUL.ruban}" stroke-width="2.4" stroke-linecap="round" fill="none" d="M${g[0][0] + 0.6} ${g[0][1]}L${dHaut[0] - 0.6} ${dHaut[1]}"/>`;
   }
 
@@ -230,10 +237,20 @@
     const coul = loin ? COUL.collantLoin : COUL.collant;
     const chausson = loin ? COUL.chaussonLoin : COUL.chausson;
     const milieuPied = add(j.talon, mul(sub(j.pointe, j.talon), 0.3));
-    return capsule(j.hanche, j.genou, 7.4, 4.7, coul) +
+    let s = capsule(j.hanche, j.genou, 7.4, 4.7, coul) +
       capsule(j.genou, j.cheville, 4.6, 2.8, coul) +
       capsule(j.cheville, milieuPied, 2.9, 2.8, chausson) +
       capsule(j.talon, j.pointe, 2.7, 2.2, chausson);
+    if (voirMuscles) {
+      // Repère de chaque morceau : f = devant (sens du genou), l = dehors
+      const repere = (A, B) => {
+        const u = unite(sub(B, A)), f = orth(j.axe, u);
+        return [f, mul(cross(u, f), -j.cote)];
+      };
+      s += musclesMembre(FORMES.cuisse, j.hanche, j.genou, 7.4, 4.7, ...repere(j.hanche, j.genou));
+      s += musclesMembre(FORMES.tibia, j.genou, j.cheville, 4.6, 2.8, ...repere(j.genou, j.cheville));
+    }
+    return s;
   }
 
   // Les trois morceaux d'un bras, chacun rangé devant ou derrière le corps
@@ -241,7 +258,7 @@
     const coul = loin ? COUL.peauLoin : COUL.peau;
     const milieu = (a, c) => prof(mul(add(a, c), 0.5));
     return [
-      { p: milieu(b.epaule, b.coude), s: capsule(b.epaule, b.coude, 3.3, 2.5, coul) },
+      { p: milieu(b.epaule, b.coude), s: capsule(b.epaule, b.coude, 3.3, 2.5, coul) + musclesBras(b) },
       { p: milieu(b.coude, b.poignet), s: capsule(b.coude, b.poignet, 2.4, 1.8, coul) },
       { p: milieu(b.poignet, b.main), s: capsule(b.poignet, b.main, 2, 1.5, coul) },
     ];
@@ -296,7 +313,12 @@
     const T = [0, 11, 0];
     const V = R(add(T, [0, -1, 1.5])); // centre du visage
     const face = (p) => { const n = mul(sub(p, V), 1 / 10); return n[2] * cos - n[0] * sin; };
-    let s = capsule([0, yH + 37, 0], R(add(T, [0, -8, 0])), 3.2, 3, COUL.peau);
+    const bas = [0, yH + 37, 0], haut = R(add(T, [0, -8, 0]));
+    let s = capsule(bas, haut, 3.2, 3, COUL.peau);
+    if (voirMuscles) {
+      const u = unite(sub(haut, bas)), f = orth(tourne([0, 0, 1], epaule), u);
+      s += musclesMembre(FORMES.cou, bas, haut, 3.2, 3, f, cross(u, f));
+    }
     // Chignon et petit nœud
     const chignon = P(R(add(T, [0, 13, -6])));
     s += `<circle cx="${chignon[0]}" cy="${chignon[1]}" r="5.6" fill="${COUL.cheveux}"/>`;
@@ -330,6 +352,136 @@
     return s;
   }
 
+  // ---------- Muscles ----------
+  // Un muscle est dessiné comme une bande sur la surface d'un membre (un cylindre) ou du buste (des ovales).
+  // Sur un membre, angle c en degrés : 0 = devant, 90 = dehors, 180 = derrière, -90 = dedans.
+  // Sur le buste : 90 = devant, -90 = derrière, 0 = côté gauche de la danseuse, 180 = côté droit.
+  // h = demi-largeur (degrés) ; k = d'où à où le long du membre (0 = en haut) ; y = hauteurs sur le buste ;
+  // pic = endroit le plus large (0 à 1) ; plat = bords presque droits.
+  const FORMES = {
+    cuisse: [
+      { m: "quadriceps", c: 4, h: 40, k: [0.06, 0.9], pic: 0.45 },   // droit de la cuisse
+      { m: "quadriceps", c: 62, h: 32, k: [0.18, 0.88], pic: 0.5 },  // vaste externe
+      { m: "quadriceps", c: -46, h: 30, k: [0.48, 0.96], pic: 0.72 }, // vaste interne : la « goutte » au-dessus du genou
+      { m: "ischios", c: 180, h: 56, k: [0.1, 0.88], pic: 0.45 },
+      { m: "adducteurs", c: -108, h: 44, k: [0.02, 0.66], pic: 0.18 },
+    ],
+    tibia: [
+      { m: "mollets", c: -145, h: 36, k: [0.04, 0.62], pic: 0.3 }, // jumeau interne
+      { m: "mollets", c: 145, h: 34, k: [0.04, 0.55], pic: 0.3 },  // jumeau externe
+    ],
+    bras: [{ m: "deltoides", c: 0, h: 86, k: [0, 0.45], pic: 0.22 }],
+    cou: [
+      { m: "cou", c: 52, h: 22, k: [0.05, 0.95], pic: 0.5 },
+      { m: "cou", c: -52, h: 22, k: [0.05, 0.95], pic: 0.5 },
+    ],
+    buste: [
+      { m: "abdos", c: 78, h: 11, y: [1, 25], pic: 0.5, plat: true },
+      { m: "abdos", c: 102, h: 11, y: [1, 25], pic: 0.5, plat: true },
+      { m: "obliques", c: 40, h: 22, y: [7, 24], pic: 0.45 },
+      { m: "obliques", c: 140, h: 22, y: [7, 24], pic: 0.45 },
+      { m: "fessiers", c: -54, h: 34, y: [-4, 9], pic: 0.4 },  // grand fessier
+      { m: "fessiers", c: -126, h: 34, y: [-4, 9], pic: 0.4 },
+      { m: "fessiers", c: 6, h: 26, y: [-3, 7], pic: 0.6 },    // moyen fessier, sur le côté de la hanche
+      { m: "fessiers", c: 174, h: 26, y: [-3, 7], pic: 0.6 },
+      { m: "dos", c: -66, h: 21, y: [8, 35], pic: 0.55 },
+      { m: "dos", c: -114, h: 21, y: [8, 35], pic: 0.55 },
+    ],
+  };
+  const N_MUSCLE = 12;
+  // Largeur d'un muscle le long de sa longueur (0 aux deux bouts, 1 au plus large)
+  function largeur(k, pic, plat) {
+    const g = Math.log(0.5) / Math.log(pic);
+    const b = Math.sin(Math.PI * Math.min(1, Math.max(0, k)) ** g);
+    return b ** (plat ? 0.25 : 0.7);
+  }
+  // Partie visible d'un arc de surface : la moitié tournée vers nous est autour de l'angle phi
+  const ecartAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  function plageVisible(c, w, phi, lim) {
+    const d = ecartAngle(c - phi);
+    const lo = Math.max(d - w, -lim), hi = Math.min(d + w, lim);
+    return hi - lo > 0.02 ? [phi + lo, phi + hi] : null;
+  }
+  // Ferme la forme : un bord à l'aller, l'autre au retour ; note les muscles qu'on voit vraiment
+  function contourMuscle(m, g, d) {
+    if (g.length < 2) return "";
+    let aire = 0;
+    const tour = [...g, ...d.slice().reverse()];
+    for (let i = 0; i < tour.length; i++) {
+      const a = tour[i], b = tour[(i + 1) % tour.length];
+      aire += a[0] * b[1] - b[0] * a[1];
+    }
+    if (Math.abs(aire) / 2 > 1.5) vus.add(m);
+    const dr = d.slice().reverse();
+    return `M${g[0][0]} ${g[0][1]}${courbe(g)}L${dr[0][0]} ${dr[0][1]}${courbe(dr)}Z`;
+  }
+  // Muscles d'un membre de A à B (rayons ra → rb) ; f = devant, l = dehors (perpendiculaires à AB)
+  function musclesMembre(formes, A, B, ra, rb, f, l) {
+    const versNous = [-sin, 0, cos];
+    const phi = Math.atan2(dot(versNous, l), dot(versNous, f));
+    const parMuscle = {};
+    for (const F of formes) {
+      const g = [], d = [];
+      for (let i = 0; i <= N_MUSCLE; i++) {
+        const k = lerp(F.k[0], F.k[1], i / N_MUSCLE);
+        const lim = plageVisible(F.c * RAD, F.h * RAD * largeur(i / N_MUSCLE, F.pic, F.plat), phi, 86 * RAD);
+        if (!lim) continue;
+        const centre = lerp3(A, B, k), r = lerp(ra, rb, k) * 0.95;
+        const pt = (th) => P(add(centre, mul(add(mul(f, Math.cos(th)), mul(l, Math.sin(th))), r)));
+        g.push(pt(lim[0])); d.push(pt(lim[1]));
+      }
+      const chemin = contourMuscle(F.m, g, d);
+      if (chemin) (parMuscle[F.m] ||= []).push(chemin);
+    }
+    return Object.entries(parMuscle).map(([m, ds]) => peindre(m, ds)).join("");
+  }
+  function musclesBras(b) {
+    if (!voirMuscles) return "";
+    const u = unite(sub(b.coude, b.epaule));
+    let f = sub(add(b.lat, [0, 0.8, 0]), mul(u, dot(add(b.lat, [0, 0.8, 0]), u)));
+    f = len(f) < 0.2 ? orth([0, 0, 1], u) : unite(f);
+    return musclesMembre(FORMES.bras, b.epaule, b.coude, 3.3, 2.5, f, cross(u, f));
+  }
+  // Section du buste à une hauteur y : [demi-largeur, demi-profondeur, décalage avant]
+  function section(y) {
+    let i = 0;
+    while (i < TRONC.length - 2 && y > TRONC[i + 1][0]) i++;
+    const a = TRONC[i], b = TRONC[i + 1];
+    const k = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0])));
+    return [lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)];
+  }
+  function musclesBuste(yH, epaule) {
+    const parMuscle = {};
+    for (const F of FORMES.buste) {
+      const g = [], d = [];
+      for (let i = 0; i <= N_MUSCLE; i++) {
+        const y = lerp(F.y[0], F.y[1], i / N_MUSCLE);
+        const [w, e, c] = section(y);
+        const a = angle + epaule * torsion(y), co = Math.cos(a), si = Math.sin(a);
+        const phi = Math.atan2(co / e, -si / w);
+        const lim = plageVisible(F.c * RAD, F.h * RAD * largeur(i / N_MUSCLE, F.pic, F.plat), phi, 80 * RAD);
+        if (!lim) continue;
+        const pt = (th) => {
+          const x = w * 0.95 * Math.cos(th), z = c + e * 0.95 * Math.sin(th);
+          return [r1(x * co + z * si), r1(-(yH + y))];
+        };
+        g.push(pt(lim[0])); d.push(pt(lim[1]));
+      }
+      const chemin = contourMuscle(F.m, g, d);
+      if (chemin) (parMuscle[F.m] ||= []).push(chemin);
+    }
+    return Object.entries(parMuscle).map(([m, ds]) => peindre(m, ds)).join("");
+  }
+  // Couleur vive : le muscle travaille ; pointillés : il s'étire ; pâle : il se repose
+  function peindre(m, ds) {
+    const coul = MUSCLES[m].coul;
+    const etat = seul && seul !== m ? null : etats[m];
+    const chemins = ds.map((d) => `<path d="${d}"/>`).join("");
+    if (etat === "travaille") return `<g fill="${coul}" stroke="#fff" stroke-width=".35" stroke-opacity=".8" stroke-linejoin="round">${chemins}</g>`;
+    if (etat === "etire") return `<g fill="${coul}" fill-opacity=".28" stroke="${coul}" stroke-width=".6" stroke-dasharray="1.4 1">${chemins}</g>`;
+    return `<g fill="${coul}" opacity=".28">${chemins}</g>`;
+  }
+
   // ---------- Les mouvements ----------
   // Chaque piste est une liste de [début, fin, [valeurs]] en temps (comptes).
   // Entre début et fin, on passe par toutes les valeurs sans s'arrêter.
@@ -343,6 +495,9 @@
   });
   const phasesDe = (noms) => noms.map((nom, i) => [i, nom]);
   const CROISE = { orient: 45, epaule: -8 }, EFFACE = { orient: -45, epaule: 8 };
+  // Muscles : liste de [début, fin, { muscle: rôle }] ; un rôle ["…", "etire"] = le muscle s'étire
+  const EN_DEHORS = "tournent les cuisses vers l'extérieur : avec les petits rotateurs cachés dessous, ce sont eux qui font l'en-dehors";
+  const DOS_BRAS = "gardent les épaules basses et le dos droit";
   const ANIMS = {
     "demi-plie": {
       titre: "Petite danseuse qui fait un demi-plié en première position, avec un port de bras",
@@ -353,6 +508,25 @@
         bras: [[0, 2, ["2e", "bas"]], [2, 4, ["bas", "1re", "2e"]]],
         tete: [[0, 2, [{}, { menton: 12 }]], [2, 4, [{ menton: 12 }, { menton: 7 }, {}]]],
       },
+      muscles: [
+        [0, 2, {
+          quadriceps: "freinent la descente : ils travaillent en s'allongeant",
+          fessiers: "gardent les genoux bien ouverts au-dessus des pieds",
+          adducteurs: "retiennent les genoux qui s'écartent",
+          mollets: ["s'étirent : les talons restent collés au sol", "etire"],
+          abdos: "gardent le bassin droit",
+          deltoides: "retiennent les bras qui descendent",
+          dos: DOS_BRAS,
+        }],
+        [2, 4, {
+          quadriceps: "tendent les genoux pour remonter",
+          fessiers: "poussent et gardent l'en-dehors jusqu'en haut",
+          adducteurs: "rapprochent les cuisses pour revenir en 1re",
+          abdos: "gardent le bassin droit",
+          deltoides: "lèvent les bras en 1re puis les ouvrent en 2e",
+          dos: DOS_BRAS,
+        }],
+      ],
     },
     "positions-bras": {
       titre: "Petite danseuse qui montre les positions des bras, de la position préparatoire à la cinquième en couronne",
@@ -363,6 +537,16 @@
         bras: parTemps(["bas", "1re", "2e", "3e", "4e", "5e", "2e", "bas"]),
         tete: parTemps([{ menton: 10 }, { menton: 6 }, {}, { lacet: -10, menton: 3 }, { menton: -3 }, { menton: -6 }, {}, { menton: 10 }]),
       },
+      muscles: [
+        [0, 1, { deltoides: "tiennent les bras arrondis, sans les laisser tomber", dos: DOS_BRAS }],
+        [1, 3, { deltoides: "lèvent les bras et soutiennent les coudes", dos: DOS_BRAS }],
+        [3, 6, {
+          deltoides: "lèvent les bras et soutiennent les coudes",
+          dos: "gardent les épaules basses même quand les bras montent",
+          abdos: "empêchent le dos de se cambrer quand les bras montent",
+        }],
+        [6, 8, { deltoides: "retiennent les bras qui descendent", dos: DOS_BRAS }],
+      ],
     },
     "positions-pieds": {
       titre: "Petite danseuse qui montre les cinq positions des pieds",
@@ -372,6 +556,18 @@
         pieds: parTemps(["1re", "2e", "3e", "4e", "5e"]),
         tete: [[0, 1, [{ menton: 8 }, { menton: 8 }]]], // le regard reste sur les pieds
       },
+      muscles: [1, 2, 3, 4, 5].map((n) => [n - 1, n, {
+        fessiers: EN_DEHORS,
+        adducteurs: [
+          "serrent les talons l'un contre l'autre",
+          "restent actifs, même jambes écartées",
+          "serrent les jambes l'une contre l'autre",
+          "gardent les jambes serrées malgré l'écart",
+          "serrent fort pour croiser les jambes",
+        ][n - 1],
+        quadriceps: "tendent les genoux",
+        abdos: "tiennent le bassin droit",
+      }]),
     },
     "epaulements": {
       titre: "Petite danseuse en cinquième position qui montre les orientations en face, croisé et effacé",
@@ -381,6 +577,19 @@
         corps: parTemps([{}, CROISE, CROISE, {}, {}, EFFACE, EFFACE, {}]),
         tete: parTemps([{}, { lacet: -22 }, { lacet: -22 }, {}, {}, { lacet: 22 }, { lacet: 22 }, {}]),
       },
+      muscles: (() => {
+        const base = {
+          fessiers: "gardent l'en-dehors et les hanches stables",
+          adducteurs: "serrent la 5e",
+          dos: "gardent le buste droit",
+        };
+        const tourne = {
+          ...base,
+          obliques: "tournent un peu le haut du buste par rapport aux hanches",
+          cou: "tournent la tête vers le public",
+        };
+        return [[0, 1, base], [1, 3, tourne], [3, 5, base], [5, 7, tourne], [7, 8, base]];
+      })(),
     },
   };
 
@@ -419,13 +628,17 @@
   let t = 0, phi = 0, phiCible = 0, vitesse = 1;
   let enCours = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let visible = false, boucle = false, dernier = null;
+  // Muscles : mode affiché ou non, état de chaque muscle, muscle montré seul, muscles visibles sous cet angle
+  let voirMuscles = (() => { try { return localStorage.getItem("muscles") === "oui"; } catch { return false; } })();
+  let etats = {}, roles = {}, seul = null, vus = new Set(), cleLegende = "";
+  const legende = $("#legende-muscles");
   const corps = svg.querySelector(".corps");
   const comptes = $("#comptes");
   const phase = $("#phase");
 
   function choisirAnim(id) {
     if (!ANIMS[id] || id === idAnim) return;
-    idAnim = id; anim = ANIMS[id]; t = 0;
+    idAnim = id; anim = ANIMS[id]; t = 0; seul = null;
     profPlie = profondeur(PIEDS[anim.pieds]);
     preparerComptes();
   }
@@ -443,7 +656,51 @@
     dessiner();
   });
 
+  // Muscles du temps en cours : { muscle: [rôle, état] }
+  function musclesDuTemps() {
+    let choisi = {};
+    for (const [debut, , liste] of anim.muscles || []) if (t >= debut) choisi = liste;
+    return Object.fromEntries(Object.entries(choisi).map(([m, r]) =>
+      [m, Array.isArray(r) ? r : [r, "travaille"]]));
+  }
+  function majLegende() {
+    if (!voirMuscles) { legende.hidden = true; cleLegende = ""; return; }
+    const liste = Object.entries(roles);
+    const cle = JSON.stringify([liste, seul, liste.map(([m]) => vus.has(m))]);
+    if (cle === cleLegende) return;
+    cleLegende = cle;
+    legende.hidden = false;
+    legende.innerHTML = liste.map(([m, [role, etat]]) => {
+      const M = MUSCLES[m];
+      return `<li><button type="button" data-muscle="${m}" aria-pressed="${seul === m}" class="${etat}${seul && seul !== m ? " eteint" : ""}" style="--c:${M.coul}">` +
+        `<span class="pastille"></span><span><strong>${M.nom}</strong> <small>${M.ou}</small><br>${role}` +
+        `${vus.has(m) ? "" : ' <em>(caché dans cette vue)</em>'}</span></button></li>`;
+    }).join("") + `<li class="aide">Vif : il travaille. Pointillés : il s'étire. Pâle : il se repose.<br>Touche un muscle pour le voir seul.</li>`;
+  }
+  legende.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-muscle]");
+    if (!b) return;
+    seul = seul === b.dataset.muscle ? null : b.dataset.muscle;
+    dessiner();
+  });
+  const boutonMuscles = $("#voir-muscles");
+  function majMuscles() {
+    Object.assign(COUL, voirMuscles ? PALE : NORMAL);
+    boutonMuscles.setAttribute("aria-pressed", String(voirMuscles));
+  }
+  boutonMuscles.addEventListener("click", () => {
+    voirMuscles = !voirMuscles;
+    seul = null;
+    try { localStorage.setItem("muscles", voirMuscles ? "oui" : "non"); } catch {}
+    majMuscles();
+    dessiner();
+  });
+  majMuscles();
+
   function dessiner() {
+    roles = voirMuscles ? musclesDuTemps() : {};
+    etats = Object.fromEntries(Object.entries(roles).map(([m, r]) => [m, r[1]]));
+    vus = new Set();
     const plie = lirePiste("plie", t);
     const lesBras = lirePiste("bras", t);
     const tete = lirePiste("tete", t);
@@ -467,6 +724,7 @@
     for (const m of morceaux) if (m.p < 0) s += m.s;
     s += forme(TRONC, yH, epaule, COUL.peau);
     s += forme(JUSTAU, yH, epaule, COUL.justau, false);
+    if (voirMuscles) s += musclesBuste(yH, epaule);
     s += jupe(yH);
     s += dessinerTete(yH, tete, epaule);
     for (const m of morceaux) if (m.p >= 0) s += m.s;
@@ -477,6 +735,7 @@
     let texte = anim.phases[0][1];
     for (const [debut, mot] of anim.phases) if (t >= debut) texte = mot;
     if (phase.textContent !== texte) phase.textContent = texte;
+    majLegende();
   }
 
   function image(maintenant) {

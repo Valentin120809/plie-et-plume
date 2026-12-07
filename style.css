@@ -219,3 +219,34 @@ nav button { min-width: 92px; }
 button:focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Muscles en couleur */
+#voir-muscles {
+  grid-column: 1 / -1; justify-self: center;
+  font: inherit; font-size: .9rem; font-weight: 700; color: var(--rose-fonce);
+  background: var(--beige); border: 0; border-radius: 999px; padding: 9px 18px 9px 12px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+#voir-muscles[aria-pressed="true"] { background: var(--rose-fonce); color: var(--blanc); box-shadow: 0 4px 12px rgba(168, 79, 105, .25); }
+#voir-muscles .points {
+  width: 22px; height: 12px; border-radius: 6px;
+  background: linear-gradient(90deg, #E76F93 0 25%, #5FAEDB 25% 50%, #F39A73 50% 75%, #5CBF9B 75%);
+}
+#legende-muscles { list-style: none; display: grid; gap: 6px; margin-top: 16px; text-align: left; }
+#legende-muscles button {
+  font: inherit; font-size: .84rem; line-height: 1.4; color: var(--texte); text-align: left; width: 100%; cursor: pointer;
+  background: var(--rose-pale); border: 2px solid transparent; border-radius: 16px; padding: 7px 12px;
+  display: grid; grid-template-columns: 16px 1fr; gap: 10px; align-items: start;
+  transition: opacity .15s, border-color .15s;
+}
+#legende-muscles button[aria-pressed="true"] { border-color: var(--c); background: var(--blanc); }
+#legende-muscles button.eteint { opacity: .5; }
+#legende-muscles small { font-size: .78rem; opacity: .8; }
+#legende-muscles em { font-size: .78rem; opacity: .75; }
+#legende-muscles .aide { margin-top: 2px; text-align: center; font-size: .8rem; }
+.pastille { width: 16px; height: 16px; border-radius: 50%; background: var(--c); margin-top: 3px; }
+.etire .pastille { background: transparent; border: 2.5px dotted var(--c); }
+
+.muscles li::before { background: var(--c, var(--rose)); width: 12px; height: 12px; top: .45em; }
+.muscles li.etire::before { background: transparent; border: 2.5px dotted var(--c); box-sizing: border-box; }
+.muscles small { opacity: .8; }
