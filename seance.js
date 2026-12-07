@@ -1,6 +1,7 @@
 // Plié et Plume : le minuteur et la séance guidée à la barre
 // Pour changer la séance : modifier SEANCE (durée en secondes, `pas` = id d'une fiche de pas.js, facultatif).
 // Pour l'instant on passe d'un exercice à l'autre en touchant « Suivant » (l'enchaînement automatique viendra plus tard).
+// Réglages (Réglages › « Pendant les séances ») : bips, écran allumé, mise en veille après 5 min sans rien toucher, notification.
 (() => {
   const SEANCE = {
     nom: "Première séance à la barre",
@@ -78,28 +79,44 @@
     ],
   };
   const MINUTES = Math.round(SEANCE.exercices.reduce((s, e) => s + e.duree, 0) / 60);
+  const VEILLE_APRES = 5 * 60 * 1000;  // 5 minutes sans rien toucher, minuteur arrêté
+  const VEILLE_COMPTE = 20;            // secondes d'avertissement avant de laisser l'écran s'éteindre
 
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
-  const aller = (id) => document.dispatchEvent(new CustomEvent("aller", { detail: id }));
   const enTexte = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   const enMots = (s) => (s % 60 ? (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60}`) : `${s / 60} min`);
   // « 1re », « 2e » : petites lettres en exposant, comme dans les fiches
   const exposant = (s) => s.replace(/(\d)(re|e)\b/g, "$1<sup>$2</sup>");
 
+  // ---- Les réglages (gardés sur le téléphone) ----
+  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true };
+  const reglage = (cle) => {
+    try {
+      const v = localStorage.getItem(`reglage-${cle}`) ?? (cle === "son" ? localStorage.getItem("son") : null);
+      return v === null ? DEFAUTS[cle] : v === "oui";
+    } catch { return DEFAUTS[cle]; }
+  };
+  const regler = (cle, oui) => { try { localStorage.setItem(`reglage-${cle}`, oui ? "oui" : "non"); } catch {} };
+  function majInterrupteurs() {
+    $$("[data-reglage]").forEach((b) => b.setAttribute("aria-pressed", String(reglage(b.dataset.reglage))));
+    $("#reglage-veille").classList.toggle("eteint", !reglage("ecran"));
+  }
+
   // ---- Les sons : de petites notes fabriquées par le téléphone (pas de fichier audio) ----
-  let sonActif = (() => { try { return localStorage.getItem("son") !== "non"; } catch { return true; } })();
+  // Ils se mélangent à la musique d'une autre appli, mais le mode silencieux de l'iPhone les coupe :
+  // une page web ne peut ni lire ni changer ce mode, d'où l'avertissement au début de la séance.
   let audio = null;
   // À appeler dans un geste (toucher un bouton) : l'iPhone n'autorise le son qu'après un geste.
   function reveillerSon() {
-    if (!sonActif) return;
+    if (!reglage("son")) return;
     try {
       audio ||= new (window.AudioContext || window.webkitAudioContext)();
       if (audio.state !== "running") audio.resume();
     } catch { audio = null; }
   }
   function note(freq, debut, duree, volume) {
-    if (!sonActif || !audio) return;
+    if (!reglage("son") || !audio) return;
     const t0 = audio.currentTime + debut;
     const osc = audio.createOscillator(), gain = audio.createGain();
     osc.type = "sine";
@@ -117,7 +134,43 @@
     try { navigator.vibrate?.([120, 80, 120]); } catch {}
   };
 
-  // ---- Garder l'écran allumé pendant que le minuteur tourne (si le téléphone le permet) ----
+  // ---- Notification à la fin du minuteur (expérimental) ----
+  // Quand on quitte l'appli, l'iPhone la met en pause. Un son muet joué en boucle la garde éveillée
+  // pendant que le minuteur tourne, pour pouvoir envoyer la notification à la fin.
+  let silence = null;
+  function sonMuet() {
+    if (silence) return silence;
+    const n = 8000, donnees = new DataView(new ArrayBuffer(44 + n));
+    const ecrire = (o, t) => [...t].forEach((c, i) => donnees.setUint8(o + i, c.charCodeAt(0)));
+    ecrire(0, "RIFF"); donnees.setUint32(4, 36 + n, true); ecrire(8, "WAVEfmt ");
+    donnees.setUint32(16, 16, true); donnees.setUint16(20, 1, true); donnees.setUint16(22, 1, true);
+    donnees.setUint32(24, 8000, true); donnees.setUint32(28, 8000, true);
+    donnees.setUint16(32, 1, true); donnees.setUint16(34, 8, true);
+    ecrire(36, "data"); donnees.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) donnees.setUint8(44 + i, 128); // 128 = silence en 8 bits
+    silence = new Audio(URL.createObjectURL(new Blob([donnees], { type: "audio/wav" })));
+    silence.loop = true;
+    silence.setAttribute("playsinline", "");
+    return silence;
+  }
+  const notifPossible = () => "Notification" in window && "serviceWorker" in navigator;
+  const notifActive = () => reglage("notif") && notifPossible() && Notification.permission === "granted";
+  function garderEveillee(oui) {
+    try {
+      if (oui && notifActive()) sonMuet().play().catch(() => {});
+      else if (silence) silence.pause();
+    } catch {}
+  }
+  function notifier(texte) {
+    if (!notifActive() || document.visibilityState === "visible") return;
+    navigator.serviceWorker.ready
+      .then((r) => r.showNotification("Plié et Plume", {
+        body: texte, tag: "minuteur", icon: "icone-plume-192.png", badge: "icone-plume-192.png",
+      }))
+      .catch(() => {});
+  }
+
+  // ---- Garder l'écran allumé (si le téléphone le permet) ----
   let verrou = null;
   async function garderEcran(oui) {
     try {
@@ -134,7 +187,8 @@
   // ---- Un minuteur : il calcule le temps restant à partir de l'heure de fin,
   // donc il reste juste même si le téléphone met l'application en veille. ----
   const tous = [];
-  function creerMinuteur(zone, surFin, surEtat) {
+  const unMinuteurTourne = () => tous.some((m) => m.enCours());
+  function creerMinuteur(zone, { surFin, surEtat, texteFin } = {}) {
     const arc = zone.querySelector(".arc");
     const affichage = zone.querySelector(".temps");
     const bouton = zone.querySelector(".rond");
@@ -146,8 +200,8 @@
       arc.style.strokeDashoffset = String(fini ? 0 : 100 * (1 - reste / duree));
       bouton.dataset.etat = fin ? "pause" : "lecture";
       bouton.setAttribute("aria-label", fin ? "Pause" : "Lancer le minuteur");
-      surEtat?.(fin !== null, fini, reste < duree);
       zone.classList.toggle("fini", fini);
+      surEtat?.(fin !== null, fini, reste < duree);
     }
     function avancer() {
       if (!fin) return;
@@ -158,6 +212,7 @@
         arreter();
         fini = true;
         carillon();
+        notifier(texteFin?.() || "Ton minuteur est terminé.");
         surFin?.();
       }
       maj();
@@ -166,7 +221,8 @@
       clearInterval(minuterie);
       minuterie = null;
       fin = null;
-      if (!tous.some((m) => m.enCours())) garderEcran(false);
+      if (!unMinuteurTourne()) garderEveillee(false);
+      majEcran();
     }
     const m = {
       enCours: () => fin !== null,
@@ -177,7 +233,8 @@
         fin = Date.now() + reste * 1000;
         dernierTic = null;
         minuterie = setInterval(avancer, 200);
-        garderEcran(true);
+        garderEveillee(true);
+        actif();
         maj();
       },
       pause() {
@@ -204,30 +261,81 @@
       get duree() { return duree; },
     };
     bouton.addEventListener("click", () => m.basculer());
+    zone.querySelectorAll("[data-ajout]").forEach((b) => b.addEventListener("click", () => m.ajouter(Number(b.dataset.ajout))));
+    zone.querySelector("[data-zero]")?.addEventListener("click", () => m.regler(m.duree));
     tous.push(m);
     maj();
     return m;
   }
+
+  // ---- L'écran pendant la séance ----
+  // Allumé pendant la séance (et quand un minuteur tourne), sauf si on n'a rien touché depuis 5 min
+  // et que le minuteur est arrêté : un message prévient, puis on laisse l'iPhone éteindre l'écran.
+  let seanceActive = false, derniereAction = Date.now(), veillePermise = false, compteVeille = null;
+  function majEcran() {
+    const allume = reglage("ecran") && !veillePermise && (seanceActive || unMinuteurTourne());
+    garderEcran(allume);
+  }
+  function actif() {
+    derniereAction = Date.now();
+    if (compteVeille !== null || veillePermise) {
+      clearInterval(compteVeille);
+      compteVeille = null;
+      veillePermise = false;
+      $("#alerte-veille").hidden = true;
+      majEcran();
+    }
+  }
+  document.addEventListener("pointerdown", actif, { capture: true, passive: true });
+  document.addEventListener("keydown", actif, { capture: true });
+  setInterval(() => {
+    if (!seanceActive || !reglage("ecran") || !reglage("veille") || veillePermise || compteVeille !== null) return;
+    if (unMinuteurTourne() || document.visibilityState !== "visible") { derniereAction = Date.now(); return; }
+    if (Date.now() - derniereAction < VEILLE_APRES) return;
+    let reste = VEILLE_COMPTE;
+    $("#veille-compte").textContent = reste;
+    $("#alerte-veille").hidden = false;
+    compteVeille = setInterval(() => {
+      reste -= 1;
+      $("#veille-compte").textContent = reste;
+      if (reste > 0) return;
+      clearInterval(compteVeille);
+      compteVeille = null;
+      veillePermise = true;
+      $("#alerte-veille").hidden = true;
+      majEcran();
+    }, 1000);
+  }, 5000);
+  $("#veille-reste").addEventListener("click", actif);
+
   // En revenant dans l'application, on remet le temps à jour et l'écran allumé.
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
     tous.forEach((m) => m.avancer());
-    if (tous.some((m) => m.enCours())) garderEcran(true);
+    derniereAction = Date.now();
+    majEcran();
   });
 
   // ---- La séance guidée ----
-  const intro = $("#seance-intro"), enCours = $("#seance-en-cours"), finSeance = $("#seance-fin");
+  const intro = $("#seance-intro"), avant = $("#seance-avant"), enCours = $("#seance-en-cours"), finSeance = $("#seance-fin");
   let index = 0;
-  const minEx = creerMinuteur($("#ex-minuteur"), () => {
-    $("#ex-suivant").classList.add("invite");
-    $("#ex-etat").textContent = index === SEANCE.exercices.length - 1
-      ? "Dernier exercice terminé : touche « Terminer »."
-      : "Exercice terminé : touche « Suivant » quand tu es prête.";
-  }, (tourne, fini, entame) => {
-    if (fini) return;
-    const texte = tourne ? "C'est parti, à toi de danser !"
-      : entame ? "En pause : relance quand tu es prête." : "Mets-toi en place, puis lance le minuteur.";
-    if ($("#ex-etat").textContent !== texte) $("#ex-etat").textContent = texte;
+  const minEx = creerMinuteur($("#ex-minuteur"), {
+    surFin() {
+      $("#ex-suivant").classList.add("invite");
+      $("#ex-etat").textContent = index === SEANCE.exercices.length - 1
+        ? "Dernier exercice terminé : touche « Terminer »."
+        : "Exercice terminé : touche « Suivant » quand tu es prête.";
+    },
+    surEtat(tourne, fini, entame) {
+      if (fini) return;
+      const texte = tourne ? "C'est parti, à toi de danser !"
+        : entame ? "En pause : relance quand tu es prête." : "Mets-toi en place, puis lance le minuteur.";
+      if ($("#ex-etat").textContent !== texte) $("#ex-etat").textContent = texte;
+    },
+    texteFin: () => {
+      const e = SEANCE.exercices[index];
+      return `${e.nom}${e.cote ? ` (${e.cote})` : ""} : terminé ! Reviens dans l'appli pour la suite.`;
+    },
   });
 
   $("#seance-titre").textContent = SEANCE.nom;
@@ -235,9 +343,20 @@
   $("#seance-liste").innerHTML = SEANCE.exercices.map((e) =>
     `<li><span>${e.nom}${e.cote ? `<small>${e.cote}</small>` : ""}</span><small>${enMots(e.duree)}</small></li>`).join("");
   $("#accueil-seance").textContent = `${SEANCE.nom} · ${MINUTES} min`;
+  $("#ex-points").innerHTML = SEANCE.exercices.map(() => "<span></span>").join("");
 
+  // Une seule chose à la fois : le programme (avec le minuteur libre), l'avertissement, l'exercice ou le bravo.
   function montrer(zone) {
-    for (const z of [intro, enCours, finSeance]) z.hidden = z !== zone;
+    for (const z of [intro, avant, enCours, finSeance]) z.hidden = z !== zone;
+    $("#carte-minuteur").hidden = zone !== intro;
+    seanceActive = zone === enCours;
+    $("#confirmer-quitter").hidden = true;
+    $("#seance-quitter").hidden = false;
+    if (!seanceActive) { clearInterval(compteVeille); compteVeille = null; $("#alerte-veille").hidden = true; }
+    veillePermise = false;
+    derniereAction = Date.now();
+    majEcran();
+    window.scrollTo(0, 0);
   }
   function ouvrirExercice(i) {
     index = i;
@@ -253,33 +372,54 @@
     $("#ex-precedent").disabled = i === 0;
     $("#ex-suivant").textContent = i === n - 1 ? "Terminer" : "Suivant ›";
     $("#ex-suivant").classList.remove("invite");
-    $("#ex-etat").textContent = "Mets-toi en place, puis lance le minuteur.";
     $$("#ex-points span").forEach((p, k) => { p.className = k < i ? "fait" : k === i ? "actuel" : ""; });
     minEx.regler(e.duree);
   }
-  $("#ex-points").innerHTML = SEANCE.exercices.map(() => "<span></span>").join("");
+  function demarrer() {
+    montrer(enCours);
+    ouvrirExercice(0);
+  }
 
   $("#seance-commencer").addEventListener("click", () => {
     reveillerSon();
-    montrer(enCours);
-    ouvrirExercice(0);
-    window.scrollTo(0, 0);
+    if (reglage("avertiSon")) montrer(avant);
+    else demarrer();
   });
+  $("#avant-tester").addEventListener("click", () => {
+    if (!reglage("son")) { $("#avant-resultat").textContent = "Les bips de l'appli sont coupés : active-les juste au-dessus."; return; }
+    reveillerSon();
+    carillon();
+    $("#avant-resultat").textContent = "Tu as entendu le carillon ? Sinon : enlève le mode silencieux ou monte le volume.";
+  });
+  $("#avant-go").addEventListener("click", demarrer);
+  $("#avant-plus").addEventListener("click", () => { regler("avertiSon", false); demarrer(); });
+  $("#avant-retour").addEventListener("click", () => montrer(intro));
+
   $("#ex-precedent").addEventListener("click", () => { if (index > 0) ouvrirExercice(index - 1); });
   $("#ex-suivant").addEventListener("click", () => {
     if (index < SEANCE.exercices.length - 1) { ouvrirExercice(index + 1); return; }
     minEx.pause();
     montrer(finSeance);
-    window.scrollTo(0, 0);
   });
-  $("#seance-arreter").addEventListener("click", () => { minEx.pause(); montrer(intro); });
+  // Quitter : on demande confirmation pour ne pas perdre sa place par erreur.
+  $("#seance-quitter").addEventListener("click", () => {
+    minEx.pause();
+    $("#seance-quitter").hidden = true;
+    $("#confirmer-quitter").hidden = false;
+    $("#confirmer-quitter").scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+  $("#quitter-oui").addEventListener("click", () => montrer(intro));
+  $("#quitter-non").addEventListener("click", () => {
+    $("#confirmer-quitter").hidden = true;
+    $("#seance-quitter").hidden = false;
+  });
   $("#seance-recommencer").addEventListener("click", () => montrer(intro));
   $("#ex-voir").addEventListener("click", () => {
     minEx.pause();
     document.dispatchEvent(new CustomEvent("voir-pas", { detail: { id: SEANCE.exercices[index].pas, depuis: "seance" } }));
   });
 
-  // ---- Le minuteur libre ----
+  // ---- Le minuteur libre (seulement quand aucune séance n'est en cours) ----
   const minLibre = creerMinuteur($("#min-minuteur"));
   const CHOIX = [30, 60, 120, 300];
   $("#min-choix").innerHTML = CHOIX.map((s) =>
@@ -290,25 +430,46 @@
     $$("#min-choix button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     minLibre.regler(Number(b.dataset.secondes));
   });
-  $("#min-moins").addEventListener("click", () => { minLibre.ajouter(-15); $$("#min-choix button").forEach((x) => x.setAttribute("aria-pressed", "false")); });
-  $("#min-plus").addEventListener("click", () => { minLibre.ajouter(15); $$("#min-choix button").forEach((x) => x.setAttribute("aria-pressed", "false")); });
-  $("#min-zero").addEventListener("click", () => minLibre.regler(minLibre.duree));
+  $$("#min-minuteur [data-ajout]").forEach((b) => b.addEventListener("click", () =>
+    $$("#min-choix button").forEach((x) => x.setAttribute("aria-pressed", "false"))));
   minLibre.regler(60);
 
-  // ---- Le son ----
-  const boutonSon = $("#son");
-  function majSon() {
-    boutonSon.setAttribute("aria-pressed", String(sonActif));
-    boutonSon.querySelector("span").textContent = sonActif ? "Son activé" : "Son coupé";
-  }
-  boutonSon.addEventListener("click", () => {
-    sonActif = !sonActif;
-    try { localStorage.setItem("son", sonActif ? "oui" : "non"); } catch {}
-    if (sonActif) { reveillerSon(); tic(); }
-    majSon();
+  // ---- Les interrupteurs (réglages et avertissement) ----
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-reglage]");
+    if (!b) return;
+    const cle = b.dataset.reglage;
+    const oui = !reglage(cle);
+    const etat = $("#notif-etat");
+    if (cle === "notif" && oui) {
+      if (!notifPossible()) {
+        etat.textContent = "Ici, ton téléphone ne permet pas les notifications. Sur iPhone, il faut d'abord ajouter l'appli à l'écran d'accueil (iOS 16.4 ou plus récent), puis l'ouvrir depuis son icône.";
+        etat.hidden = false;
+        return;
+      }
+      const reponse = await Notification.requestPermission().catch(() => "denied");
+      if (reponse !== "granted") {
+        etat.textContent = "Les notifications sont refusées. Pour changer d'avis : Réglages de l'iPhone › Notifications › Plié et Plume.";
+        etat.hidden = false;
+        return;
+      }
+      etat.textContent = "C'est noté : à la fin du minuteur, tu recevras une notification si tu as quitté l'appli.";
+      etat.hidden = false;
+    } else if (cle === "notif") {
+      etat.hidden = true;
+    }
+    regler(cle, oui);
+    if (cle === "son" && oui) { reveillerSon(); tic(); }
+    if (cle === "notif") garderEveillee(oui && unMinuteurTourne());
+    majInterrupteurs();
+    majEcran();
   });
-  majSon();
+  majInterrupteurs();
 
   // Quand on quitte l'écran Séance, la séance se met en pause (le minuteur libre, lui, continue).
-  document.addEventListener("ecran", (e) => { if (e.detail !== "seance") minEx.pause(); });
+  document.addEventListener("ecran", (e) => {
+    if (e.detail !== "seance") minEx.pause();
+    seanceActive = e.detail === "seance" && !enCours.hidden;
+    majEcran();
+  });
 })();

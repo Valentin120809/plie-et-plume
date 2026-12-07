@@ -1,6 +1,6 @@
 // Hors ligne : on prend la version en ligne quand il y a du réseau, sinon la copie gardée.
 // À chaque nouvelle étape : ajouter les nouveaux fichiers à la liste et augmenter VERSION.
-const VERSION = "plie-et-plume-v9";
+const VERSION = "plie-et-plume-v10";
 const FICHIERS = [
   "./", "index.html", "style.css", "app.js", "muscles.js", "bonhomme.js", "pas.js", "seance.js", "manifest.webmanifest",
   "ballerine.svg", "noeud.svg", "logo-plume.svg", "logo-canard.svg",
@@ -41,4 +41,13 @@ self.addEventListener("fetch", (e) => {
       return copie || Response.error();
     }
   })());
+});
+
+// Toucher la notification de fin du minuteur : on revient dans l'application.
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then((liste) => (liste[0] ? liste[0].focus() : self.clients.openWindow("./")))
+  );
 });

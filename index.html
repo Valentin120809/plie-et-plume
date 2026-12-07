@@ -145,6 +145,24 @@
       <p class="aide">Pas de barre ? Le dossier d'une chaise bien stable ou un plan de travail suffit.</p>
     </section>
 
+    <section class="carte bleue" id="seance-avant" hidden>
+      <h2>Avant de commencer</h2>
+      <p class="avertissement"><strong>Le mode silencieux de ton iPhone coupe aussi les bips de l'appli</strong>, même quand ils sont activés ici. L'appli ne peut pas le changer à ta place.</p>
+      <ol class="petites-etapes">
+        <li>Enlève le mode silencieux (le bouton sur le côté de l'iPhone, ou le Centre de contrôle).</li>
+        <li>Monte un peu le volume.</li>
+        <li>Touche « Tester le son » : tu dois entendre un petit carillon.</li>
+      </ol>
+      <div class="rangee">
+        <button type="button" class="petit-bouton blanc" id="avant-tester">🔔 Tester le son</button>
+        <button type="button" class="interrupteur compact" data-reglage="son" aria-pressed="true"><span><strong>Bips</strong></span></button>
+      </div>
+      <p class="aide" id="avant-resultat" aria-live="polite"></p>
+      <button type="button" class="bouton" id="avant-go">C'est parti</button>
+      <button type="button" class="lien discret" id="avant-plus">C'est parti, et ne plus me le rappeler</button>
+      <button type="button" class="lien discret" id="avant-retour">‹ Retour au programme</button>
+    </section>
+
     <section class="carte" id="seance-en-cours" hidden>
       <div id="ex-points" class="points-seance" aria-hidden="true"></div>
       <p class="petit-titre" id="ex-num"></p>
@@ -157,6 +175,11 @@
           <span class="temps" role="timer"></span>
         </div>
         <button type="button" class="rond"></button>
+        <div class="reglage-min">
+          <button type="button" class="petit-bouton" data-ajout="-15">− 15 s</button>
+          <button type="button" class="petit-bouton" data-zero aria-label="Remettre au début">↺</button>
+          <button type="button" class="petit-bouton" data-ajout="15">+ 15 s</button>
+        </div>
       </div>
       <p class="etat-ex" id="ex-etat" aria-live="polite"></p>
       <div class="navigation-ex">
@@ -167,7 +190,14 @@
         <ul id="ex-consignes"></ul>
       </div>
       <button type="button" class="lien" id="ex-voir">Revoir la fiche du pas</button>
-      <button type="button" class="lien discret" id="seance-arreter">Arrêter la séance</button>
+      <button type="button" class="bouton-quitter" id="seance-quitter">✕ Quitter la séance</button>
+      <div class="confirmer" id="confirmer-quitter" role="alertdialog" aria-labelledby="quitter-question" hidden>
+        <p id="quitter-question"><strong>Quitter la séance ?</strong><br>Tu reviendras au programme et tu recommenceras au début la prochaine fois.</p>
+        <div class="rangee">
+          <button type="button" class="petit-bouton" id="quitter-non">Non, je continue</button>
+          <button type="button" class="petit-bouton plein" id="quitter-oui">Oui, quitter</button>
+        </div>
+      </div>
     </section>
 
     <section class="carte" id="seance-fin" hidden>
@@ -178,7 +208,7 @@
     </section>
 
     <section class="carte bleue" id="carte-minuteur">
-      <h2>Minuteur</h2>
+      <h2>Minuteur libre</h2>
       <div class="segments" id="min-choix" role="group" aria-label="Durée"></div>
       <div class="minuteur" id="min-minuteur">
         <div class="anneau">
@@ -186,17 +216,15 @@
           <span class="temps" role="timer"></span>
         </div>
         <button type="button" class="rond"></button>
+        <div class="reglage-min">
+          <button type="button" class="petit-bouton" data-ajout="-15">− 15 s</button>
+          <button type="button" class="petit-bouton" data-zero aria-label="Remettre au début">↺</button>
+          <button type="button" class="petit-bouton" data-ajout="15">+ 15 s</button>
+        </div>
       </div>
-      <div class="reglage-min">
-        <button type="button" class="petit-bouton" id="min-moins">− 15 s</button>
-        <button type="button" class="petit-bouton" id="min-zero" aria-label="Remettre au début">↺</button>
-        <button type="button" class="petit-bouton" id="min-plus">+ 15 s</button>
-      </div>
-      <p class="aide">Pour tenir un étirement ou un équilibre. Trois petits bips annoncent la fin.</p>
+      <p class="aide">Pour tenir un étirement ou un équilibre en dehors de la séance. Il disparaît pendant la séance : chaque exercice a déjà son minuteur.</p>
     </section>
 
-    <button type="button" id="son" aria-pressed="true"><span>Son activé</span></button>
-    <p class="aide fin">Si ton iPhone est en mode silencieux, tu n'entendras pas les bips.</p>
   </main>
 
   <!-- Réglages -->
@@ -210,12 +238,28 @@
       <div class="choix" role="radiogroup" aria-label="Logo de l'application"></div>
       <p class="aide">Le logo change tout de suite dans l'application. L'icône de l'écran d'accueil, elle, est fixée au moment de l'installation : pour la changer, retire l'application puis ajoute-la de nouveau.</p>
     </section>
+    <section class="carte" id="carte-reglages-seance">
+      <h2>Pendant les séances</h2>
+      <div class="interrupteurs">
+        <button type="button" class="interrupteur" data-reglage="son" aria-pressed="true"><span><strong>Bips de l'appli</strong><small>Les bips de fin du minuteur. Le mode silencieux de l'iPhone les coupe quand même.</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="ecran" aria-pressed="true"><span><strong>Garder l'écran allumé</strong><small>Pendant une séance et quand le minuteur tourne.</small></span></button>
+        <button type="button" class="interrupteur" id="reglage-veille" data-reglage="veille" aria-pressed="true"><span><strong>Laisser l'écran s'éteindre si je ne fais rien</strong><small>Après 5 minutes sans toucher l'écran, minuteur arrêté : un message te prévient, puis l'écran peut s'éteindre.</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="notif" aria-pressed="false"><span><strong>Notification à la fin du minuteur</strong><small>À l'essai : pour être prévenue même si tu quittes l'appli. Elle doit être installée sur l'écran d'accueil. Cela peut mettre en pause la musique d'une autre appli.</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="avertiSon" aria-pressed="true"><span><strong>Rappel du mode silencieux</strong><small>Le message « Avant de commencer » au début de chaque séance.</small></span></button>
+      </div>
+      <p class="aide" id="notif-etat" aria-live="polite" hidden></p>
+    </section>
     <section class="carte bleue" id="carte-version">
       <h2>Version</h2>
       <p id="version-appli"></p>
       <p class="aide">Compare avec la version que Claude t'annonce. Si elle est plus ancienne, ferme complètement l'application et rouvre-la (avec du réseau).</p>
     </section>
   </main>
+
+  <div id="alerte-veille" role="alertdialog" aria-labelledby="veille-titre" hidden>
+    <p><strong id="veille-titre">Tu es toujours là ?</strong><br>Rien n'a bougé depuis 5 minutes : l'écran pourra s'éteindre dans <span id="veille-compte">20</span> s.</p>
+    <button type="button" class="bouton petit" id="veille-reste">Je suis là</button>
+  </div>
 
   <nav id="menu" hidden>
     <button data-ecran="accueil">
