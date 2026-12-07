@@ -80,7 +80,7 @@
   };
   const MINUTES = Math.round(SEANCE.exercices.reduce((s, e) => s + e.duree, 0) / 60);
   const VEILLE_APRES = 5 * 60 * 1000;  // 5 minutes sans rien toucher, minuteur arrêté
-  const VEILLE_COMPTE = 20;            // secondes d'avertissement avant de laisser l'écran s'éteindre
+  const VEILLE_COMPTE = 30;            // secondes d'avertissement avant de laisser l'écran s'éteindre
 
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
@@ -341,7 +341,12 @@
       clearInterval(compteVeille);
       compteVeille = null;
       veillePermise = true;
+      // Fin du compte à rebours : on décoche « Garder l'écran allumé » (l'iPhone éteindra ensuite
+      // l'écran selon son propre réglage de verrouillage automatique). Pour le remettre : Réglages.
+      regler("ecran", false);
+      majInterrupteurs();
       $("#alerte-veille").hidden = true;
+      $("#ex-etat").textContent = "Écran libéré : il s'éteindra comme d'habitude. « Garder l'écran allumé » est décoché (Réglages).";
       majEcran();
     }, 1000);
   }, 5000);
