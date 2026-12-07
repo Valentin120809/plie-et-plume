@@ -1,0 +1,44 @@
+// Hors ligne : on prend la version en ligne quand il y a du réseau, sinon la copie gardée.
+// À chaque nouvelle étape : ajouter les nouveaux fichiers à la liste et augmenter VERSION.
+const VERSION = "plie-et-plume-v1";
+const FICHIERS = [
+  "./", "index.html", "style.css", "app.js", "manifest.webmanifest",
+  "ballerine.svg", "noeud.svg", "logo-plume.svg", "logo-canard.svg",
+  "icone-plume-180.png", "icone-plume-192.png", "icone-plume-512.png",
+  "icone-canard-180.png", "icone-canard-192.png", "icone-canard-512.png",
+  "parisienne.woff2", "quicksand-500.woff2", "quicksand-700.woff2",
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(
+    caches.open(VERSION)
+      .then((c) => c.addAll(FICHIERS.map((f) => new Request(f, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((cles) => Promise.all(
+        cles.filter((c) => c.startsWith("plie-et-plume-") && c !== VERSION).map((c) => caches.delete(c))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  const { request } = e;
+  if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    try {
+      const reponse = await fetch(request.url, { cache: "no-cache", signal: AbortSignal.timeout(4000) });
+      if (reponse.ok) cache.put(request, reponse.clone());
+      return reponse;
+    } catch {
+      const copie = await cache.match(request, { ignoreSearch: true });
+      return copie || Response.error();
+    }
+  })());
+});

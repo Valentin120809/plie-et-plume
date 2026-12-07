@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#DDEFF7"/>
+  <!-- corps et queue -->
+  <path d="M110 300 C100 270 88 245 80 222 C115 232 140 248 165 262 C220 240 330 240 385 268 C430 292 430 370 370 405 C310 435 200 435 150 405 C112 380 105 340 110 300 Z" fill="#FFD43B"/>
+  <path d="M170 292 C215 272 265 285 285 312 C250 330 200 328 170 292 Z" fill="#F5C020"/>
+  <!-- tete -->
+  <circle cx="320" cy="180" r="88" fill="#FFD43B"/>
+  <path d="M396 182 C430 168 458 176 462 192 C450 214 420 222 392 214 Z" fill="#F4862A"/>
+  <path d="M396 200 C420 202 442 198 460 193" fill="none" stroke="#C9661A" stroke-width="4"/>
+  <circle cx="345" cy="160" r="13" fill="#2B2B2B"/><circle cx="350" cy="155" r="4.5" fill="#fff"/>
+  <circle cx="352" cy="205" r="14" fill="#F59AAE" fill-opacity=".7"/>
+  <!-- chignon -->
+  <circle cx="288" cy="92" r="26" fill="#E8A900"/>
+  <path d="M268 110 Q290 122 312 106" fill="none" stroke="#E86A8A" stroke-width="9" stroke-linecap="round"/>
+  <!-- tutu -->
+<path d="M125 322 Q258 356 402 322 Q447 336 466 382 Q447.2 416.3 428.4 397.9 Q409.5 430.6 390.7 410.6 Q371.9 441.7 353.1 420.1 Q334.3 449.7 315.5 426.4 Q296.6 454.4 277.8 429.6 Q259.0 456.0 240.2 429.6 Q221.4 454.4 202.5 426.4 Q183.7 449.7 164.9 420.1 Q146.1 441.7 127.3 410.6 Q108.5 430.6 89.6 397.9 Q70.8 416.3 52.0 382.0 Q80 336 125 322Z" fill="#F59FB6" stroke="#E58FA6" stroke-width="3" stroke-linejoin="round"/><path d="M125 322 Q258 356 402 322 Q447 336 438 360 Q420.2 393.6 402.4 374.4 Q384.6 406.4 366.8 385.6 Q349.0 416.0 331.2 393.6 Q313.4 422.4 295.6 398.4 Q277.8 425.6 260.0 400.0 Q242.2 425.6 224.4 398.4 Q206.6 422.4 188.8 393.6 Q171.0 416.0 153.2 385.6 Q135.4 406.4 117.6 374.4 Q99.8 393.6 82.0 360.0 Q80 336 125 322Z" fill="#FBC4D2" stroke="#E58FA6" stroke-width="3" stroke-linejoin="round"/><path d="M165 338 L130 384" stroke="#EE9DB2" stroke-width="3" stroke-linecap="round"/><path d="M205 344 L185 384" stroke="#EE9DB2" stroke-width="3" stroke-linecap="round"/><path d="M258 347 L258 394" stroke="#EE9DB2" stroke-width="3" stroke-linecap="round"/><path d="M311 345 L331 384" stroke="#EE9DB2" stroke-width="3" stroke-linecap="round"/><path d="M361 339 L388 384" stroke="#EE9DB2" stroke-width="3" stroke-linecap="round"/><path d="M125 322 Q258 356 402 322" fill="none" stroke="#E86A8A" stroke-width="14" stroke-linecap="round"/>
+</svg>

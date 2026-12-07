@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Plié et Plume</title>
+  <meta name="description" content="Ton petit studio de danse classique">
+  <meta name="theme-color" content="#FDF0F2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Plié et Plume">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" id="icone-accueil" href="icone-plume-180.png">
+  <link rel="icon" id="icone-onglet" href="icone-plume-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Premier lancement -->
+  <main id="bienvenue" class="ecran" hidden>
+    <img class="noeud" src="noeud.svg" alt="">
+    <h1>Plié et Plume</h1>
+    <p class="sous-titre">Ton petit studio de danse classique</p>
+    <img class="ballerine" src="ballerine.svg" alt="Petite ballerine en tutu rose">
+    <section class="carte">
+      <h2>Choisis ton logo</h2>
+      <div class="choix" role="radiogroup" aria-label="Logo de l'application"></div>
+      <p class="aide">Tu pourras le changer dans les réglages.</p>
+    </section>
+    <button id="commencer" class="bouton" disabled>Commencer</button>
+  </main>
+
+  <!-- Accueil -->
+  <main id="accueil" class="ecran" hidden>
+    <header>
+      <img class="logo-actuel" alt="Logo">
+      <h1>Plié et Plume</h1>
+      <img class="noeud petit" src="noeud.svg" alt="">
+    </header>
+    <section class="carte scene">
+      <img class="ballerine" src="ballerine.svg" alt="Petite ballerine en tutu rose">
+      <p class="mot-doux" id="mot-du-jour">Bonjour, jolie danseuse</p>
+    </section>
+    <section class="carte bleue" id="installer" hidden>
+      <h2>Garde-moi près de toi</h2>
+      <ol>
+        <li>Ouvre cette page dans <strong>Safari</strong>.</li>
+        <li>Touche le bouton <strong>Partager</strong>.</li>
+        <li>Choisis <strong>Sur l'écran d'accueil</strong>.</li>
+      </ol>
+    </section>
+    <p class="etat" id="hors-ligne" hidden></p>
+  </main>
+
+  <!-- Réglages -->
+  <main id="reglages" class="ecran" hidden>
+    <header>
+      <img class="noeud petit" src="noeud.svg" alt="">
+      <h1>Réglages</h1>
+    </header>
+    <section class="carte">
+      <h2>Ton logo</h2>
+      <div class="choix" role="radiogroup" aria-label="Logo de l'application"></div>
+      <p class="aide">Le logo change tout de suite dans l'application. L'icône de l'écran d'accueil, elle, est fixée au moment de l'installation : pour la changer, retire l'application puis ajoute-la de nouveau.</p>
+    </section>
+  </main>
+
+  <nav id="menu" hidden>
+    <button data-ecran="accueil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5v-5H9v5H4z"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button data-ecran="reglages">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>
+      <span>Réglages</span>
+    </button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
