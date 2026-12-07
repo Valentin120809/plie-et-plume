@@ -134,32 +134,70 @@
     try { navigator.vibrate?.([120, 80, 120]); } catch {}
   };
 
-  // ---- Notification à la fin du minuteur (expérimental) ----
-  // Quand on quitte l'appli, l'iPhone la met en pause. Un son muet joué en boucle la garde éveillée
-  // pendant que le minuteur tourne, pour pouvoir envoyer la notification à la fin.
-  let silence = null;
-  function sonMuet() {
-    if (silence) return silence;
-    const n = 8000, donnees = new DataView(new ArrayBuffer(44 + n));
-    const ecrire = (o, t) => [...t].forEach((c, i) => donnees.setUint8(o + i, c.charCodeAt(0)));
-    ecrire(0, "RIFF"); donnees.setUint32(4, 36 + n, true); ecrire(8, "WAVEfmt ");
-    donnees.setUint32(16, 16, true); donnees.setUint16(20, 1, true); donnees.setUint16(22, 1, true);
-    donnees.setUint32(24, 8000, true); donnees.setUint32(28, 8000, true);
-    donnees.setUint16(32, 1, true); donnees.setUint16(34, 8, true);
-    ecrire(36, "data"); donnees.setUint32(40, n, true);
-    for (let i = 0; i < n; i++) donnees.setUint8(44 + i, 128); // 128 = silence en 8 bits
-    silence = new Audio(URL.createObjectURL(new Blob([donnees], { type: "audio/wav" })));
-    silence.loop = true;
-    silence.setAttribute("playsinline", "");
-    return silence;
+  // ---- Notification à la fin du minuteur ----
+  // Quand on quitte l'appli ou qu'on verrouille l'iPhone, il la met en pause. Une note quasi inaudible
+  // jouée en boucle la garde éveillée pendant que le minuteur tourne, pour que la notification parte
+  // à l'heure. Mode « ambient » : la musique d'une autre appli continue, et aucun lecteur n'apparaît
+  // dans la Dynamic Island ni sur l'écran verrouillé. Le carillon de fin passe par ce même élément audio,
+  // ce qui le fait sonner aussi écran verrouillé.
+  function wav(notes, hz, amp, secs) {
+    const sr = 22050, n = Math.round(sr * secs), b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+    const ecrire = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    ecrire(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ecrire(8, "WAVEfmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    ecrire(36, "data"); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+      const x = i / sr;
+      let y = 0;
+      if (notes) {
+        // trois notes qui se suivent, chacune s'éteignant doucement
+        notes.forEach(([f, debut]) => {
+          const d = x - debut;
+          if (d >= 0 && d < 0.9) y += Math.sin(2 * Math.PI * f * d) * amp * Math.exp(-d * 4.5) * Math.min(1, d * 200);
+        });
+      } else y = Math.sin(2 * Math.PI * hz * x) * amp;
+      v.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, y)) * 32767), true);
+    }
+    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+  }
+  let veilleSon = null, urlCalme = null, urlCarillon = null, finSon = 0;
+  function sonVeille() {
+    try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {}
+    if (!urlCalme) {
+      urlCalme = wav(null, 40, 0.0008, 1);
+      urlCarillon = wav([[1319, 0], [1568, 0.16], [2093, 0.32]], 0, 0.5, 1.4);
+    }
+    veilleSon ||= new Audio();
+    veilleSon.setAttribute("playsinline", "");
+    return veilleSon;
   }
   const notifPossible = () => "Notification" in window && "serviceWorker" in navigator;
   const notifActive = () => reglage("notif") && notifPossible() && Notification.permission === "granted";
   function garderEveillee(oui) {
     try {
-      if (oui && notifActive()) sonMuet().play().catch(() => {});
-      else if (silence) silence.pause();
+      if (oui && notifActive()) {
+        const a = sonVeille();
+        finSon++;
+        a.loop = true;
+        if (a.src !== urlCalme) a.src = urlCalme;
+        a.play().catch(() => {});
+      } else if (veilleSon && !veilleSon.paused) {
+        finSon++;
+        veilleSon.pause();
+      }
     } catch {}
+  }
+  // Le carillon de fin joué par l'élément audio (déjà débloqué), puis on l'arrête.
+  function carillonElement() {
+    try {
+      const a = veilleSon, g = ++finSon;
+      a.loop = false;
+      a.src = urlCarillon;
+      a.play().catch(() => carillon());
+      navigator.vibrate?.([120, 80, 120]);
+      setTimeout(() => { if (g === finSon) a.pause(); }, 1700);
+    } catch { carillon(); }
   }
   function notifier(texte) {
     if (!notifActive() || document.visibilityState === "visible") return;
@@ -209,19 +247,20 @@
       const s = Math.ceil(reste);
       if (s <= 3 && s >= 1 && s !== dernierTic) { dernierTic = s; tic(); }
       if (reste <= 0) {
-        arreter();
+        const parElement = veilleSon && !veilleSon.paused;
+        arreter(parElement);
         fini = true;
-        carillon();
+        if (parElement && reglage("son")) carillonElement(); else carillon();
         notifier(texteFin?.() || "Ton minuteur est terminé.");
         surFin?.();
       }
       maj();
     }
-    function arreter() {
+    function arreter(gardeSon = false) {
       clearInterval(minuterie);
       minuterie = null;
       fin = null;
-      if (!unMinuteurTourne()) garderEveillee(false);
+      if (!unMinuteurTourne() && !gardeSon) garderEveillee(false);
       majEcran();
     }
     const m = {
