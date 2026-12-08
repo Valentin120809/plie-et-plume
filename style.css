@@ -116,9 +116,23 @@ nav {
   display: flex;
   gap: 8px;
   padding: 8px;
-  background: var(--blanc);
   border-radius: 999px;
-  box-shadow: 0 10px 30px rgba(168, 79, 105, .20);
+  /* Effet « verre liquide » (comme les barres d'onglets d'iOS 26) : on voit l'écran flouté au travers */
+  background: linear-gradient(180deg, rgba(255, 253, 252, .62), rgba(255, 246, 248, .48));
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  backdrop-filter: blur(18px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .95),
+    inset 0 -2px 6px rgba(244, 182, 194, .18),
+    0 10px 30px rgba(168, 79, 105, .18),
+    0 2px 6px rgba(168, 79, 105, .08);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  nav { background: var(--blanc); }
 }
 nav button {
   font: inherit;
@@ -132,17 +146,41 @@ nav button {
   display: grid;
   justify-items: center;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 nav button[aria-current="page"] { color: var(--rose-fonce); }
-nav button { position: relative; z-index: 1; touch-action: manipulation; transition: color .25s, transform .15s; }
+nav button { position: relative; z-index: 1; touch-action: none; transition: color .25s, transform .2s cubic-bezier(.3, 1.4, .5, 1); }
 nav button:active { transform: scale(.94); }
-/* La pastille bleue qui glisse sous l'onglet choisi */
+nav button[aria-current="page"] svg { transform: scale(1.08); }
+nav button svg { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+/* La goutte de verre qui glisse sous l'onglet choisi (elle s'étire pendant le trajet, comme un liquide) */
 .pastille-menu {
   position: absolute; top: 8px; bottom: 8px; left: 0; width: 0;
-  background: var(--bleu); border-radius: 999px;
-  transition: transform .38s cubic-bezier(.3, 1.25, .5, 1), width .38s cubic-bezier(.3, 1.25, .5, 1);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(221, 239, 247, .95) 0%, rgba(206, 231, 243, .78) 100%);
+  border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, .95),
+    inset 0 -3px 6px rgba(143, 195, 220, .28),
+    0 3px 10px rgba(143, 195, 220, .35);
+  transform-origin: center;
+  transition: transform .42s cubic-bezier(.3, 1.3, .5, 1), width .42s cubic-bezier(.3, 1.3, .5, 1), box-shadow .25s, background .25s;
+  will-change: transform, width;
 }
 .pastille-menu.sans-anim { transition: none; }
+/* Doigt posé : la goutte gonfle un peu et devient plus claire, on peut la faire glisser */
+.pastille-menu.tenue {
+  transition: box-shadow .25s, background .25s, scale .25s cubic-bezier(.3, 1.4, .5, 1);
+  scale: 1.1 1.14;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .7) 0%, rgba(221, 239, 247, .55) 100%);
+  box-shadow:
+    inset 0 1px 3px rgba(255, 255, 255, 1),
+    inset 0 -4px 10px rgba(143, 195, 220, .35),
+    0 8px 22px rgba(143, 195, 220, .45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pastille-menu, .pastille-menu.tenue { transition: none; scale: none; }
+}
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Fiche d'un pas : le bonhomme */
@@ -442,3 +480,20 @@ button:focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 2px
 .compte-details .choix-voix select { background: var(--blanc); }
 .choix-voix select { max-width: 100%; }
 #carte-metronome .choix-voix .essai { background: var(--beige); }
+
+/* Version 15 : le piano */
+.morceau-joue { margin-top: 14px; font-weight: 700; color: var(--rose-fonce); font-size: .95rem; }
+.choix-morceau { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; font-size: .88rem; font-weight: 700; color: var(--rose-fonce); }
+.choix-morceau select {
+  font: inherit; font-size: .85rem; font-weight: 500; color: var(--texte); max-width: 230px;
+  background: var(--beige); border: 0; border-radius: 999px; padding: 9px 14px;
+}
+#metro-pour { margin-top: 8px; }
+.compte-details .morceau-joue { margin: 0 0 4px; }
+.compte-details .rangee.serree { justify-content: center; align-items: center; }
+.compte-details .interrupteur.compact { background: var(--blanc); }
+.compte-details .chiffres { margin-top: 12px; }
+#ex-aide-musique { margin-top: 10px; }
+#liste-morceaux { margin: 6px 0 4px; }
+#liste-morceaux li { font-size: .86rem; }
+nav button.survol { color: var(--rose-fonce); }

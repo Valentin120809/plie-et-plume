@@ -5,14 +5,15 @@
 // Sans le mode automatique : on lance chaque minuteur et on passe à la suite en touchant « Suivant ».
 // La barre de progression en haut montre toute la séance (un morceau par exercice, à la taille de sa durée).
 // Réglages (Réglages › « Pendant les séances ») : bips, écran allumé, mise en veille après 5 min sans rien toucher, notification.
-// « Compter les temps » (réglage `compte`) : le métronome (metronome.js) bat la mesure de l'exercice,
-// selon `mesure` et `tempo` (battements par minute) de chaque exercice ; rien si l'exercice n'a pas de tempo.
+// « Musique pendant l'exercice » (réglage `rythme`) : le piano (piano.js, morceau `morceau`) joue au `tempo`
+// de l'exercice, dans sa `mesure` ; piano coupé (réglage `piano`) : le tic-tac du métronome. La voix peut compter.
+// `compter: false` (échauffement, étirements) : la musique seule, sans compte ni tic-tac.
 (() => {
   const SEANCE = {
     nom: "Première séance à la barre",
     exercices: [
       {
-        nom: "Échauffement", position: "Sans barre", duree: 120,
+        nom: "Échauffement", position: "Sans barre", duree: 120, mesure: "4/4", tempo: 72, morceau: "canon", compter: false,
         consignes: [
           "Marche sur place en déroulant bien les pieds.",
           "Fais rouler tes épaules vers l'arrière, puis penche doucement la tête à droite et à gauche.",
@@ -20,7 +21,7 @@
         ],
       },
       {
-        nom: "Demi-pliés", position: "Face à la barre, deux mains posées", duree: 90, pas: "demi-plie", mesure: "4/4", tempo: 60,
+        nom: "Demi-pliés", position: "Face à la barre, deux mains posées", duree: 90, pas: "demi-plie", mesure: "4/4", tempo: 60, morceau: "bach",
         consignes: [
           "En 1re : 4 demi-pliés, en descendant sur 2 temps et en remontant sur 2 temps.",
           "Passe en 2e et fais-en 4 de plus.",
@@ -28,7 +29,7 @@
         ],
       },
       {
-        nom: "Relevés", position: "Face à la barre, deux mains posées", duree: 60, pas: "releve", mesure: "4/4", tempo: 72,
+        nom: "Relevés", position: "Face à la barre, deux mains posées", duree: 60, pas: "releve", mesure: "4/4", tempo: 72, morceau: "hymne",
         consignes: [
           "En 1re : un demi-plié, puis monte sur demi-pointes en tendant les jambes.",
           "Redescends en retenant les talons. 8 fois.",
@@ -36,7 +37,7 @@
         ],
       },
       {
-        nom: "Battements tendus", cote: "jambe droite", position: "Main gauche à la barre", duree: 90, pas: "battement-tendu", mesure: "2/4", tempo: 96,
+        nom: "Battements tendus", cote: "jambe droite", position: "Main gauche à la barre", duree: 90, pas: "battement-tendu", mesure: "2/4", tempo: 92, morceau: "fee",
         consignes: [
           "Pars de la 1re, le poids sur la jambe gauche.",
           "En croix : 4 devant, 4 à la seconde (sur le côté), 4 derrière, 4 à la seconde.",
@@ -44,14 +45,14 @@
         ],
       },
       {
-        nom: "Battements tendus", cote: "jambe gauche", position: "Main droite à la barre", duree: 90, pas: "battement-tendu", mesure: "2/4", tempo: 96,
+        nom: "Battements tendus", cote: "jambe gauche", position: "Main droite à la barre", duree: 90, pas: "battement-tendu", mesure: "2/4", tempo: 96, morceau: "schubert",
         consignes: [
           "Tourne-toi : le même exercice avec la jambe gauche.",
           "En croix : 4 devant, 4 à la seconde, 4 derrière, 4 à la seconde.",
         ],
       },
       {
-        nom: "Ronds de jambe à terre", cote: "jambe droite", position: "Main gauche à la barre", duree: 75, pas: "rond-de-jambe", mesure: "3/4", tempo: 120,
+        nom: "Ronds de jambe à terre", cote: "jambe droite", position: "Main gauche à la barre", duree: 75, pas: "rond-de-jambe", mesure: "3/4", tempo: 120, morceau: "valse",
         consignes: [
           "En dehors : la pointe dessine un demi-cercle devant, côté, derrière, puis revient en 1re. 4 fois.",
           "En dedans, dans l'autre sens : derrière, côté, devant. 4 fois.",
@@ -59,14 +60,14 @@
         ],
       },
       {
-        nom: "Ronds de jambe à terre", cote: "jambe gauche", position: "Main droite à la barre", duree: 75, pas: "rond-de-jambe", mesure: "3/4", tempo: 120,
+        nom: "Ronds de jambe à terre", cote: "jambe gauche", position: "Main droite à la barre", duree: 75, pas: "rond-de-jambe", mesure: "3/4", tempo: 120, morceau: "elise",
         consignes: [
           "Tourne-toi : le même exercice avec la jambe gauche.",
           "4 en dehors, puis 4 en dedans.",
         ],
       },
       {
-        nom: "Port de bras", position: "Sans barre, pieds en 1re", duree: 60, pas: "positions-bras", mesure: "3/4", tempo: 90,
+        nom: "Port de bras", position: "Sans barre, pieds en 1re", duree: 60, pas: "positions-bras", mesure: "3/4", tempo: 72, morceau: "chopin",
         consignes: [
           "Préparatoire, 1re, couronne, 2e, puis retour en préparatoire, lentement.",
           "4 fois, en suivant tes mains du regard.",
@@ -74,7 +75,7 @@
         ],
       },
       {
-        nom: "Étirements doux", position: "Avec ou sans barre", duree: 120,
+        nom: "Étirements doux", position: "Avec ou sans barre", duree: 120, mesure: "3/4", tempo: 76, morceau: "gymnopedie", compter: false,
         consignes: [
           "Talon posé sur une marche ou une chaise basse, jambe tendue : penche-toi doucement en avant, dos long. 30 secondes par jambe.",
           "Debout, attrape ton pied derrière toi pour étirer le devant de la cuisse. 30 secondes par jambe.",
@@ -95,7 +96,7 @@
   const exposant = (s) => s.replace(/(\d)(re|e)\b/g, "$1<sup>$2</sup>");
 
   // ---- Les réglages (gardés sur le téléphone) ----
-  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true, auto: true, compte: false };
+  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true, auto: true, rythme: true, piano: true };
   const reglage = (cle) => {
     try {
       const v = localStorage.getItem(`reglage-${cle}`) ?? (cle === "son" ? localStorage.getItem("son") : null);
@@ -112,6 +113,7 @@
     $$("[data-reglage]").forEach((b) => b.setAttribute("aria-pressed", String(reglage(b.dataset.reglage))));
     $("#reglage-veille").classList.toggle("eteint", !reglage("ecran"));
     $("#reglage-prepa").classList.toggle("eteint", !reglage("auto"));
+    $("#reglage-piano").classList.toggle("eteint", !reglage("rythme"));
     $$(".prepa-valeur").forEach((s) => { s.textContent = `${prepa()} s`; });
     $$("#prepa-choix button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.prepa) === prepa())));
   }
@@ -410,33 +412,63 @@
   let phase = "exercice"; // "prepa" (Prépare-toi, mode automatique) ou "exercice"
   const nomComplet = (e) => `${e.nom}${e.cote ? ` (${e.cote})` : ""}`;
 
-  // ---- « Compter les temps » : le métronome pendant l'exercice ----
-  // Il tourne seulement pendant l'exercice lui-même (pas pendant « Prépare-toi » ni en pause),
-  // écran Séance affiché et appli au premier plan. Le tempo peut être changé pour cette fois.
-  let tempoEx = 0;
+  // ---- « Musique pendant l'exercice » : le piano (ou le métronome) pendant l'exercice ----
+  // Il joue seulement pendant l'exercice lui-même (pas pendant « Prépare-toi » ni en pause),
+  // écran Séance affiché et appli au premier plan. Le tempo et le morceau peuvent être changés pour cette fois.
+  // Après une pause, la musique reprend au début de la phrase (8 temps) où elle s'était arrêtée.
+  let tempoEx = 0, morceauEx = null, reprise = null;
   const exChiffres = $("#ex-chiffres"), exPoints = $("#ex-temps");
+  const P = window.PIANO;
+  const morceauDe = (id) => (P && id ? P.morceau(id) : null);
   function majLigneCompte() {
     const e = SEANCE.exercices[index];
     $("#ex-compte").hidden = !e.tempo;
     if (!e.tempo) return;
-    $("#ex-mesure").textContent = `${e.mesure}, ${tempoEx} battements par minute`;
-    $("#ex-compte-details").hidden = !reglage("compte");
+    const compte = e.compter !== false, piano = reglage("piano") && morceauDe(morceauEx);
+    const m = morceauDe(morceauEx);
+    $("#ex-compte-texte").textContent = reglage("piano") && m
+      ? `${m.titre} (${m.auteur}) au piano, ${e.mesure}, ${tempoEx} temps par minute.`
+      : compte ? `Le métronome bat la mesure (${e.mesure}, ${tempoEx} temps par minute).` : "Le piano est coupé (Réglages) : rien ne joue pour cet exercice.";
+    $("#ex-compte-details").hidden = !reglage("rythme");
+    $("#ex-titre").textContent = m ? (piano ? `🎹 ${m.titre} · ${m.auteur}` : `🎹 Piano coupé`) : "";
+    $("#ex-autre").hidden = !piano || !P || P.pour(e.mesure).length < 2;
     $("#ex-bpm").textContent = tempoEx;
+    // Échauffement et étirements : la musique seule, sans compte
+    exChiffres.hidden = exPoints.hidden = $("#ex-son").hidden = !compte;
+    $$("#ex-son [data-son]").forEach((b) => {
+      b.textContent = b.dataset.son === "voix" ? (piano ? "Piano + voix" : "Voix 1 à 8") : (piano ? "Piano seul" : "Tic-tac");
+    });
+    $("#ex-aide-musique").textContent = !compte
+      ? "Ici, pas de compte : juste la musique, pour bouger ou respirer tranquillement."
+      : piano ? "« Piano + voix » : une voix compte de 1 à 8 sur la musique, comme un professeur." : "";
+    $("#ex-aide-musique").hidden = !$("#ex-aide-musique").textContent;
     if (exPoints.children.length !== METRONOME.TEMPS[e.mesure]) METRONOME.preparer(exChiffres, exPoints, METRONOME.TEMPS[e.mesure]);
   }
+  // La longueur d'une phrase (8 temps comptés) en battements
+  const phrase = (mesure) => (mesure === "3/4" ? 24 : 8);
   function majCompte(tourne) {
     const e = SEANCE.exercices[index];
-    const doit = seanceActive && !enCours.hidden && phase === "exercice" && tourne && reglage("compte")
-      && Boolean(e.tempo) && document.visibilityState === "visible";
+    const piano = reglage("piano") && morceauDe(morceauEx) ? morceauEx : null;
+    const doit = seanceActive && !enCours.hidden && phase === "exercice" && tourne && reglage("rythme")
+      && Boolean(e.tempo) && (piano || e.compter !== false) && document.visibilityState === "visible";
     const leMien = METRONOME.enMarche && METRONOME.cible === "ex";
-    if (doit && !leMien) METRONOME.demarrer({ mesure: e.mesure, tempo: tempoEx, cible: "ex" });
-    else if (!doit && leMien) METRONOME.arreter();
+    if (doit && !leMien) {
+      const depart = reprise?.index === index ? reprise.k : 0;
+      METRONOME.demarrer({ mesure: e.mesure, tempo: tempoEx, cible: "ex", morceau: piano, compter: e.compter !== false, depart });
+      reprise = null;
+    } else if (!doit && leMien) {
+      // Pause au milieu de l'exercice : on retient où on en était (début de la phrase en cours)
+      const ph = phrase(e.mesure);
+      reprise = phase === "exercice" ? { index, k: Math.floor(METRONOME.position / ph) * ph } : null;
+      METRONOME.arreter();
+    }
   }
   METRONOME.ecouter((info) => { if (info.cible === "ex") METRONOME.allumer(exChiffres, exPoints, info); });
   document.addEventListener("metronome", (e) => {
     if (!e.detail.enMarche && e.detail.cible === "ex") METRONOME.eteindre(exChiffres, exPoints);
     majEcran();
   });
+  document.addEventListener("piano-pret", () => majLigneCompte());
   function changerTempoEx(d) {
     tempoEx = METRONOME.borne(tempoEx + d);
     if (METRONOME.enMarche && METRONOME.cible === "ex") METRONOME.regler({ tempo: tempoEx });
@@ -444,6 +476,17 @@
   }
   $("#ex-lent").addEventListener("click", () => changerTempoEx(-5));
   $("#ex-vite").addEventListener("click", () => changerTempoEx(5));
+  // Un autre morceau de la même mesure, pour cette fois
+  $("#ex-autre").addEventListener("click", () => {
+    const e = SEANCE.exercices[index];
+    const liste = P.pour(e.mesure);
+    const i = liste.findIndex((m) => m.id === morceauEx);
+    morceauEx = liste[(i + 1) % liste.length].id;
+    reprise = null;
+    METRONOME.reveiller();
+    if (METRONOME.enMarche && METRONOME.cible === "ex") METRONOME.regler({ morceau: morceauEx });
+    majLigneCompte();
+  });
 
   // ---- La barre de progression : un morceau par exercice, à la taille de sa durée ----
   $("#ex-barre").innerHTML = SEANCE.exercices.map((e) => `<span style="flex-grow:${e.duree}"><i></i></span>`).join("");
@@ -539,6 +582,8 @@
     $("#ex-suivant").textContent = i === N - 1 ? "Terminer" : "Suivant ›";
     $("#ex-suivant").classList.remove("invite");
     tempoEx = e.tempo || 0;
+    morceauEx = e.morceau || null;
+    reprise = null;
     majLigneCompte();
     if (reglage("auto")) {
       montrerPhase("prepa");
@@ -656,10 +701,15 @@
     regler(cle, oui);
     if (cle === "son" && oui) { reveillerSon(); tic(); }
     if (cle === "notif") garderEveillee(oui && unMinuteurTourne());
-    if (cle === "compte") {
+    if (cle === "rythme" || cle === "piano") {
       if (oui) METRONOME.reveiller();
       majInterrupteurs();
       majLigneCompte();
+      // Couper ou remettre le piano pendant que la musique joue : on change sans s'arrêter
+      const e = SEANCE.exercices[index];
+      if (cle === "piano" && METRONOME.enMarche && METRONOME.cible === "ex") {
+        if (oui || e.compter !== false) METRONOME.regler({ morceau: oui ? morceauEx : null });
+      }
       majCompte(minEx.enCours());
     }
     majInterrupteurs();
@@ -684,4 +734,10 @@
   });
   // Retour dans l'appli : le compte reprend si l'exercice tourne toujours.
   document.addEventListener("visibilitychange", () => majCompte(minEx.enCours()));
+
+  // ---- Réglages › La musique : la liste des morceaux ----
+  if (P) {
+    $("#liste-morceaux").innerHTML = ["2/4", "3/4", "4/4"].map((me) => P.pour(me).map((m) =>
+      `<li><strong>${m.titre}</strong> · ${m.auteur} (${m.oeuvre}) · ${m.mesure}, pour : ${m.pour}</li>`).join("")).join("");
+  }
 })();

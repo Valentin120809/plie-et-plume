@@ -1,12 +1,14 @@
 // Hors ligne : on prend la version en ligne quand il y a du réseau, sinon la copie gardée.
 // À chaque nouvelle étape : ajouter les nouveaux fichiers à la liste et augmenter VERSION.
-const VERSION = "plie-et-plume-v15";
+const VERSION = "plie-et-plume-v16";
 const FICHIERS = [
-  "./", "index.html", "style.css", "app.js", "muscles.js", "bonhomme.js", "pas.js", "metronome.js", "seance.js", "manifest.webmanifest",
+  "./", "index.html", "style.css", "app.js", "muscles.js", "bonhomme.js", "pas.js", "morceaux.js", "piano.js", "metronome.js", "seance.js", "manifest.webmanifest",
   "ballerine.svg", "noeud.svg", "logo-plume.svg", "logo-canard.svg",
   "icone-plume-180.png", "icone-plume-192.png", "icone-plume-512.png",
   "icone-canard-180.png", "icone-canard-192.png", "icone-canard-512.png",
   "parisienne.woff2", "quicksand-500.woff2", "quicksand-700.woff2",
+  // Les notes de piano (Salamander Grand Piano, CC BY 3.0)
+  "piano/A1.mp3", "piano/A2.mp3", "piano/A3.mp3", "piano/A4.mp3", "piano/A5.mp3", "piano/A6.mp3", "piano/C2.mp3", "piano/C3.mp3", "piano/C4.mp3", "piano/C5.mp3", "piano/C6.mp3", "piano/C7.mp3", "piano/Ds2.mp3", "piano/Ds3.mp3", "piano/Ds4.mp3", "piano/Ds5.mp3", "piano/Ds6.mp3", "piano/Fs2.mp3", "piano/Fs3.mp3", "piano/Fs4.mp3", "piano/Fs5.mp3", "piano/Fs6.mp3",
 ];
 
 self.addEventListener("install", (e) => {

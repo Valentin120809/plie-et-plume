@@ -1,0 +1,22 @@
+Plié et Plume : d'où vient la musique
+
+Sons de piano
+  Salamander Grand Piano V3, enregistré par Alexander Holm (Yamaha C5).
+  Licence Creative Commons Attribution 3.0 : https://creativecommons.org/licenses/by/3.0/
+  Fichiers pris dans https://github.com/Tonejs/audio (dossier salamander).
+  Modifications : notes raccourcies (3,5 à 5 s, avec fondu), passées en mono et réencodées en MP3.
+
+Partitions (jouées note par note par l'application)
+  Mutopia Project (https://www.mutopiaproject.org), domaine public sauf mention :
+    Bach, Prélude en do (BWV 846)
+    Beethoven, Lettre à Élise (WoO 59)
+    Brahms, Berceuse (op. 49 n° 4), version piano
+    Chopin, Prélude op. 28 n° 7 ; Valse op. 69 n° 2
+    Satie, Gymnopédie n° 1
+    Schubert, Moment musical n° 3 (D 780)
+    Tchaïkovski, Marche des soldats de bois (op. 39 n° 5) ; Danse napolitaine (Le Lac des cygnes)
+    Pachelbel, Canon en ré : licence CC BY 3.0, Mutopia Project, d'après Jim Paterson (accompagnement ajouté)
+  Tchaïkovski, Danse de la Fée Dragée (Casse-Noisette) : partition simplifiée (mélodie et accords) de
+    https://github.com/neonscribe/lilypond-lead-sheets (domaine public, Unlicense) ; accompagnement écrit pour l'application.
+  Beethoven, Hymne à la joie : mélodie et accords écrits pour l'application.
+  Extraits choisis pour tomber sur des phrases de 8 temps (comme en cours de danse) et joués en boucle.

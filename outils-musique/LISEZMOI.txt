@@ -1,0 +1,7 @@
+Fabriquer morceaux.js (pas utilisé par l'application elle-même)
+1. pip install lilypond mido
+2. Compiler chaque partition en MIDI dans un dossier midi/ :
+   les .ly de Mutopia Project (dossier ftp/ du dépôt github.com/MutopiaProject/MutopiaProject, après convert-ly)
+   + fee.ly et hymne.ly d'ici, avec : lilypond -dno-print-pages -o midi/NOM NOM.ly
+3. python3 construire.py  (vérifie que chaque morceau fait des phrases de 8 temps, écrit ../morceaux.js)
+Les volumes (VOLUMES) ont été mesurés pour que tous les morceaux sonnent aussi fort.

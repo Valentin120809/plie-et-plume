@@ -188,8 +188,13 @@
       <p class="etat-ex" id="ex-etat" aria-live="polite"></p>
       <button type="button" class="petit-bouton plein" id="ex-pret" hidden>Je suis prête, on y va</button>
       <div class="compte-ex" id="ex-compte" hidden>
-        <button type="button" class="interrupteur" data-reglage="compte" aria-pressed="false"><span><strong>🎵 Compter les temps</strong><small>Le métronome bat la mesure pendant l'exercice (<span id="ex-mesure"></span>). Il se tait pendant le « Prépare-toi » et les pauses.</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="rythme" aria-pressed="true"><span><strong>🎹 Musique pendant l'exercice</strong><small><span id="ex-compte-texte"></span> Elle se tait pendant le « Prépare-toi » et les pauses.</small></span></button>
         <div class="compte-details" id="ex-compte-details" hidden>
+          <p class="morceau-joue" id="ex-titre"></p>
+          <div class="rangee serree">
+            <button type="button" class="petit-bouton blanc" id="ex-autre">↻ Un autre morceau</button>
+            <button type="button" class="interrupteur compact" data-reglage="piano" aria-pressed="true"><span><strong>Piano</strong></span></button>
+          </div>
           <div class="chiffres" id="ex-chiffres" aria-hidden="true"></div>
           <div class="temps-mesure" id="ex-temps" aria-hidden="true"></div>
           <div class="rangee serree">
@@ -197,7 +202,7 @@
             <span class="bpm-ex"><strong id="ex-bpm"></strong> /min</span>
             <button type="button" class="petit-bouton blanc" id="ex-vite">Plus vite +</button>
           </div>
-          <div class="segments choix-son" role="group" aria-label="Son du compte">
+          <div class="segments choix-son" id="ex-son" role="group" aria-label="Piano, tic-tac ou voix">
             <button type="button" data-son="tic">Tic-tac</button>
             <button type="button" data-son="voix">Voix 1 à 8</button>
           </div>
@@ -205,6 +210,7 @@
             <label>Voix <select aria-label="Voix du compte"></select></label>
             <button type="button" class="petit-bouton blanc essai">▶ Écouter</button>
           </div>
+          <p class="aide" id="ex-aide-musique"></p>
         </div>
       </div>
       <div class="navigation-ex">
@@ -251,11 +257,14 @@
     </section>
 
     <section class="carte" id="carte-metronome">
-      <h2>Métronome</h2>
-      <p class="intro-carte">Il bat la mesure pour t'aider à garder le rythme quand tu travailles un pas toute seule. Il peut aussi compter à voix haute de 1 à 8, comme un professeur.</p>
+      <h2>Piano et métronome</h2>
+      <p class="intro-carte">Pour travailler un pas toute seule : le piano joue un vrai morceau au tempo que tu choisis, comme la pianiste d'un cours de danse. Sans piano, un métronome bat la mesure. La voix peut aussi compter de 1 à 8 par-dessus, comme un professeur.</p>
       <div class="chiffres" id="metro-chiffres" aria-hidden="true"></div>
       <div class="temps-mesure" id="metro-temps" aria-hidden="true"></div>
-      <button type="button" class="rond" id="metro-lecture" data-etat="lecture" aria-label="Lancer le métronome"></button>
+      <button type="button" class="rond" id="metro-lecture" data-etat="lecture" aria-label="Lancer"></button>
+      <p class="morceau-joue" id="metro-titre"></p>
+      <label class="choix-morceau">Musique <select id="metro-morceau" aria-label="Morceau joué au piano"></select></label>
+      <p class="aide" id="metro-pour"></p>
       <div class="segments" id="metro-mesure" role="group" aria-label="Mesure">
         <button type="button" data-mesure="2/4">2/4</button>
         <button type="button" data-mesure="3/4">3/4</button>
@@ -268,7 +277,7 @@
         <button type="button" class="petit-bouton" data-pas-tempo="5" aria-label="Plus vite">+</button>
       </div>
       <input type="range" id="metro-curseur" min="40" max="180" step="1" value="80" aria-label="Tempo, en battements par minute">
-      <div class="segments choix-son" role="group" aria-label="Son du métronome">
+      <div class="segments choix-son" role="group" aria-label="Piano, tic-tac ou voix">
         <button type="button" data-son="tic">Tic-tac</button>
         <button type="button" data-son="voix">Voix 1 à 8</button>
       </div>
@@ -297,7 +306,8 @@
       <div class="interrupteurs">
         <button type="button" class="interrupteur" data-reglage="auto" aria-pressed="true"><span><strong>Enchaîner les exercices tout seul</strong><small>Un compte « Prépare-toi » avant chaque exercice, puis le minuteur démarre tout seul et la séance avance sans toucher l'écran. Avec les bips activés, un carillon marque la fin de chaque exercice et deux notes vives le départ du suivant, même écran verrouillé.</small></span></button>
         <div class="interrupteur sans-bouton" id="reglage-prepa"><span><strong>Temps pour te placer</strong><small>Entre deux exercices, en mode automatique.</small></span><div class="segments" id="prepa-choix" role="group" aria-label="Temps pour te placer"></div></div>
-        <button type="button" class="interrupteur" data-reglage="compte" aria-pressed="false"><span><strong>Compter les temps pendant les exercices</strong><small>Le métronome bat la mesure de chaque exercice (tempo choisi pour lui), en tic-tac ou à voix haute de 1 à 8. Tu peux aussi l'activer pendant la séance, sous le minuteur.</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="rythme" aria-pressed="true"><span><strong>Musique pendant les exercices</strong><small>Un morceau au piano, réglé sur le tempo de chaque exercice (ou le métronome, si le piano est coupé). La voix peut compter de 1 à 8 par-dessus. Tu peux aussi tout régler pendant la séance, sous le minuteur.</small></span></button>
+        <button type="button" class="interrupteur" id="reglage-piano" data-reglage="piano" aria-pressed="true"><span><strong>Piano</strong><small>Coupé : à la place, le tic-tac du métronome (ou seulement la voix qui compte).</small></span></button>
         <button type="button" class="interrupteur" data-reglage="son" aria-pressed="true"><span><strong>Bips de l'appli</strong><small>Les bips de fin du minuteur. Le mode silencieux de l'iPhone les coupe quand même.</small></span></button>
         <button type="button" class="interrupteur" data-reglage="ecran" aria-pressed="true"><span><strong>Garder l'écran allumé</strong><small>Pendant une séance et quand le minuteur tourne.</small></span></button>
         <button type="button" class="interrupteur" id="reglage-veille" data-reglage="veille" aria-pressed="true"><span><strong>Laisser l'écran s'éteindre si je ne fais rien</strong><small>Après 5 minutes sans toucher l'écran, minuteur arrêté : un message te prévient pendant 30 secondes, puis « Garder l'écran allumé » se décoche et ton iPhone éteint l'écran selon son verrouillage automatique.</small></span></button>
@@ -305,6 +315,12 @@
         <button type="button" class="interrupteur" data-reglage="avertiSon" aria-pressed="true"><span><strong>Rappel du mode silencieux</strong><small>Le message « Avant de commencer » au début de chaque séance.</small></span></button>
       </div>
       <p class="aide" id="notif-etat" aria-live="polite" hidden></p>
+    </section>
+    <section class="carte conseils" id="carte-credits">
+      <h2>La musique</h2>
+      <p class="aide">Le piano joue de vraies partitions, note par note, au tempo de chaque exercice : la musique ne se décale jamais du compte. Tout est gardé sur le téléphone et marche sans réseau.</p>
+      <ul id="liste-morceaux"></ul>
+      <p class="aide">Sons de piano : Salamander Grand Piano, enregistré par Alexander Holm (licence CC BY 3.0 ; notes raccourcies et passées en mono pour l'appli). Partitions : Mutopia Project (domaine public, sauf le Canon : CC BY 3.0, d'après Jim Paterson) ; Casse-Noisette : partition simplifiée de neonscribe (domaine public), accompagnement écrit pour l'appli. Toutes ces œuvres sont libres de droits.</p>
     </section>
     <section class="carte bleue" id="carte-version">
       <h2>Version</h2>
@@ -341,6 +357,8 @@
   <script src="muscles.js"></script>
   <script src="bonhomme.js"></script>
   <script src="pas.js"></script>
+  <script src="morceaux.js"></script>
+  <script src="piano.js"></script>
   <script src="metronome.js"></script>
   <script src="seance.js"></script>
   <script src="app.js"></script>

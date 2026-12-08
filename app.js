@@ -24,7 +24,7 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 14, nom: "métronome, compte à voix haute et choix de la voix", date: "8 décembre 2026" };
+  const VERSION_APPLI = { numero: 15, nom: "musique au piano (dont Casse-Noisette) et onglets en verre liquide", date: "8 décembre 2026" };
   $("#version-appli").innerHTML = `<strong>Version ${VERSION_APPLI.numero}</strong><br>${VERSION_APPLI.nom}<br><small>${VERSION_APPLI.date}</small>`;
 
   let logo = lire();
@@ -44,14 +44,82 @@
   let actuel = null;
   const ongletDe = (id) => (id === "fiche" ? ($("#fiche").dataset.origine || "pas") : id);
 
+  // La goutte de verre sous l'onglet choisi. En changeant d'onglet, elle s'étire vers le nouveau
+  // puis se resserre, comme une goutte de liquide (effet « Liquid Glass » d'iOS 26).
+  const reduit = matchMedia("(prefers-reduced-motion: reduce)");
+  let posPastille = null;
+  function poserPastille(x, w) {
+    const pastille = $("#menu .pastille-menu");
+    pastille.style.width = `${w}px`;
+    pastille.style.transform = `translateX(${x}px)`;
+  }
   function placerPastille(sansAnimation) {
     const bouton = $(`#menu button[data-ecran="${ongletDe(actuel)}"]`);
     const pastille = $("#menu .pastille-menu");
     if (!bouton || $("#menu").hidden) return;
+    const x = bouton.offsetLeft, w = bouton.offsetWidth, avant = posPastille;
+    posPastille = { x, w };
+    if (!sansAnimation && avant && Math.abs(avant.x - x) > 1 && pastille.animate && !reduit.matches) {
+      const d = x - avant.x; // vers la droite si positif
+      const gauche = d > 0 ? avant.x + d * 0.22 : x;
+      const droite = d > 0 ? x + w : avant.x + avant.w + d * 0.22;
+      pastille.classList.add("sans-anim");
+      poserPastille(x, w);
+      pastille.getAnimations?.().forEach((a) => a.cancel());
+      pastille.animate([
+        { transform: `translateX(${avant.x}px) scale(1, 1)`, width: `${avant.w}px` },
+        { transform: `translateX(${gauche}px) scale(1, .84)`, width: `${droite - gauche}px`, offset: 0.42 },
+        { transform: `translateX(${x - (d > 0 ? -3 : 3)}px) scale(1, 1.06)`, width: `${w}px`, offset: 0.78 },
+        { transform: `translateX(${x}px) scale(1, 1)`, width: `${w}px` },
+      ], { duration: 480, easing: "cubic-bezier(.25, .8, .35, 1)" }).onfinish = () => pastille.classList.remove("sans-anim");
+      return;
+    }
     pastille.classList.toggle("sans-anim", Boolean(sansAnimation));
-    pastille.style.width = `${bouton.offsetWidth}px`;
-    pastille.style.transform = `translateX(${bouton.offsetLeft}px)`;
+    poserPastille(x, w);
     if (sansAnimation) requestAnimationFrame(() => pastille.classList.remove("sans-anim"));
+  }
+
+  // Comme sur iPhone : on peut poser le doigt sur la barre et faire glisser la goutte jusqu'à un autre onglet.
+  function brancherGlisse() {
+    const menu = $("#menu"), pastille = $("#menu .pastille-menu");
+    const boutons = () => [...menu.querySelectorAll("button[data-ecran]")];
+    let geste = null;
+    const sous = (clientX) => {
+      const r = menu.getBoundingClientRect(), xi = clientX - r.left;
+      return boutons().reduce((a, b) => (Math.abs(b.offsetLeft + b.offsetWidth / 2 - xi) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - xi) ? b : a));
+    };
+    menu.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest("button[data-ecran]");
+      if (!b || e.button > 0) return;
+      geste = { id: e.pointerId, x0: e.clientX, depart: b, bouge: false };
+      try { menu.setPointerCapture(e.pointerId); } catch {}
+      pastille.classList.add("tenue");
+    });
+    menu.addEventListener("pointermove", (e) => {
+      if (!geste || e.pointerId !== geste.id) return;
+      if (!geste.bouge && Math.abs(e.clientX - geste.x0) < 8) return;
+      geste.bouge = true;
+      const r = menu.getBoundingClientRect(), cible = sous(e.clientX);
+      const w = cible.offsetWidth;
+      const x = Math.min(menu.clientWidth - w - 8, Math.max(8, e.clientX - r.left - w / 2));
+      pastille.classList.add("sans-anim");
+      poserPastille(x, w);
+      boutons().forEach((b) => b.classList.toggle("survol", b === cible));
+    });
+    const fin = (e, annule) => {
+      if (!geste || e.pointerId !== geste.id) return;
+      const choisi = annule ? null : geste.bouge ? sous(e.clientX) : geste.depart;
+      geste = null;
+      pastille.classList.remove("tenue");
+      boutons().forEach((b) => b.classList.remove("survol"));
+      if (choisi) {
+        posPastille = { x: pastille.offsetLeft + new DOMMatrix(getComputedStyle(pastille).transform).m41, w: pastille.offsetWidth };
+        pastille.classList.remove("sans-anim");
+        afficher(choisi.dataset.ecran);
+      } else placerPastille();
+    };
+    menu.addEventListener("pointerup", (e) => fin(e, false));
+    menu.addEventListener("pointercancel", (e) => fin(e, true));
   }
 
   function afficher(id) {
@@ -94,7 +162,9 @@
 
   document.addEventListener("aller", (e) => afficher(e.detail));
   $("#commencer").addEventListener("click", () => afficher("accueil"));
-  $$("#menu button").forEach((b) => b.addEventListener("click", () => afficher(b.dataset.ecran)));
+  // Le toucher passe par la goutte (brancherGlisse) ; le clic reste pour le clavier.
+  $$("#menu button").forEach((b) => b.addEventListener("click", (e) => { if (e.detail === 0) afficher(b.dataset.ecran); }));
+  brancherGlisse();
   $$("[data-aller]").forEach((b) => b.addEventListener("click", () => afficher(b.dataset.aller)));
 
   const installee = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;

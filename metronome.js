@@ -6,6 +6,8 @@
 // - En 2/4 et 4/4 : un chiffre par temps (1 à 8). En 3/4 (valse) : un chiffre par mesure, comme en cours,
 //   les deux autres temps font un tic léger.
 // - Il s'arrête quand on quitte l'appli ou qu'on verrouille l'écran (le téléphone coupe alors le son de la page).
+// - Avec un morceau (option `morceau`), il fait jouer le piano (piano.js) à la place des tic-tac, temps par temps :
+//   la musique suit le tempo, et la voix peut compter par-dessus. `compter: false` = le piano seul, sans voix.
 window.METRONOME = (() => {
   const TEMPS = { "2/4": 2, "3/4": 3, "4/4": 4 };
   const CHIFFRES = ["un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit"];
@@ -21,6 +23,7 @@ window.METRONOME = (() => {
       ctx ||= new (window.AudioContext || window.webkitAudioContext)();
       if (ctx.state !== "running") ctx.resume();
     } catch { ctx = null; }
+    if (ctx) window.PIANO?.charger(ctx); // le piano se prépare dès le premier geste
     return ctx;
   }
   const prevus = new Set(); // tic-tac déjà programmés (pour pouvoir les couper)
@@ -105,6 +108,7 @@ window.METRONOME = (() => {
 
   // ---- Le moteur ----
   let enMarche = false, cible = null, mesure = "4/4", tempo = 80, k = 0, prochain = 0, boucle = null, reprendre = null;
+  let morceau = null, compter = true, k0 = 0; // k0 : temps où le morceau a commencé
   const attentes = new Set();
   const ecouteurs = new Set();
   const plusTard = (f, ms) => { const id = setTimeout(() => { attentes.delete(id); f(); }, Math.max(0, ms)); attentes.add(id); };
@@ -118,8 +122,10 @@ window.METRONOME = (() => {
       const b = TEMPS[mesure], pos = k % b;
       const num = b === 3 ? (Math.floor(k / 3) % 8) + 1 : (k % 8) + 1;
       const compte = b !== 3 || pos === 0; // ce temps porte un chiffre
-      const parle = mode === "voix" && compte && voixPossible();
-      tic(prochain, pos === 0, mode === "voix");
+      const parle = compter && mode === "voix" && compte && voixPossible();
+      const piano = morceau && window.PIANO;
+      if (piano && PIANO.pret) PIANO.temps(morceau, k - k0, prochain, 60 / tempo);
+      else if (!piano || PIANO.echec) { if (compter) tic(prochain, pos === 0, mode === "voix"); } // pas de piano : tic-tac
       const dans = (prochain - ctx.currentTime) * 1000;
       const heure = performance.now() + dans;
       const info = { num, pos, b, compte, cible };
@@ -140,6 +146,7 @@ window.METRONOME = (() => {
     prevus.forEach((o) => { try { o.stop(0); } catch {} });
     prevus.clear();
     try { parole?.cancel(); } catch {}
+    window.PIANO?.couper();
   }
 
   const M = {
@@ -149,6 +156,9 @@ window.METRONOME = (() => {
     get tempo() { return tempo; },
     get mesure() { return mesure; },
     get mode() { return mode; },
+    get morceau() { return morceau; },
+    get position() { return k; },
+    contexte,
     voixPossible,
     // À appeler dans un geste (toucher un bouton) : débloque le son et la voix sur iPhone.
     reveiller() { contexte(); if (mode === "voix") debloquerVoix(); },
@@ -158,7 +168,10 @@ window.METRONOME = (() => {
       mesure = TEMPS[o.mesure] ? o.mesure : "4/4";
       tempo = borne(o.tempo);
       cible = o.cible || "libre";
-      k = 0;
+      morceau = o.morceau && window.PIANO?.morceau(o.morceau) ? o.morceau : null;
+      compter = o.compter !== false;
+      k = Math.max(0, Math.floor(o.depart || 0));
+      k0 = 0;
       prochain = ctx.currentTime + 0.08;
       enMarche = true;
       programmer();
@@ -175,9 +188,16 @@ window.METRONOME = (() => {
       document.dispatchEvent(new CustomEvent("metronome", { detail: { enMarche: false, cible: c } }));
     },
     // Changer pendant qu'il tourne : le tempo s'applique au temps suivant ; une autre mesure repart de « 1 ».
-    regler({ tempo: t, mesure: m } = {}) {
+    // Un autre morceau (ou `null` = plus de piano) : il commence au début de la mesure suivante.
+    regler({ tempo: t, mesure: m, morceau: mo } = {}) {
       if (t !== undefined) tempo = borne(t);
-      if (m && TEMPS[m] && m !== mesure) { mesure = m; k = 0; }
+      if (m && TEMPS[m] && m !== mesure) { mesure = m; k = 0; k0 = 0; }
+      if (mo !== undefined && mo !== morceau) {
+        window.PIANO?.couper();
+        morceau = mo && window.PIANO?.morceau(mo) ? mo : null;
+        const b = TEMPS[mesure];
+        k0 = Math.ceil(k / b) * b;
+      }
     },
     // Choisir une autre voix (par son nom) ; la liste vient du téléphone
     choisirVoixNom(nom) {
@@ -223,7 +243,7 @@ window.METRONOME = (() => {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") {
       if (!enMarche) return;
-      const garde = cible === "libre" ? { mesure, tempo, cible } : null;
+      const garde = cible === "libre" ? { mesure, tempo, cible, morceau, compter } : null;
       M.arreter();
       reprendre = garde;
     } else if (reprendre) {
@@ -246,57 +266,123 @@ window.METRONOME = (() => {
   });
   majListes();
 
-  // ---- La carte « Métronome » (écran Séance) ----
+  // ---- La carte « Piano et métronome » (écran Séance) ----
   const $ = (s) => document.querySelector(s);
   const carte = $("#carte-metronome");
   if (!carte) return M;
   const AIDE = {
     "2/4": "Deux temps, vif et net : souvent pour les battements tendus, les jetés et les petits sauts. La voix compte de 1 à 8, un chiffre par temps.",
-    "3/4": "Trois temps, comme une valse : souvent pour les ronds de jambe, les ports de bras et les balancés. Comme en cours, la voix dit un chiffre par mesure (de 1 à 8) ; les deux autres temps font un tic léger.",
+    "3/4": "Trois temps, comme une valse : souvent pour les ronds de jambe, les ports de bras et les balancés. Comme en cours, la voix dit un chiffre par mesure (de 1 à 8) ; les deux autres temps sont plus légers.",
     "4/4": "Quatre temps, posé : souvent pour les pliés, les relevés et les adages. La voix compte de 1 à 8, un chiffre par temps.",
   };
+  const GROUPES = { "2/4": "2/4 · vif et net", "3/4": "3/4 · valse", "4/4": "4/4 · posé" };
   const allure = (t) => (t < 66 ? "Lent" : t < 96 ? "Modéré" : t < 126 ? "Allant" : "Vif");
+  const P = window.PIANO;
+  const aPiano = Boolean(P?.MORCEAUX.length);
   let mLibre = TEMPS[lire("mesure", "")] ? lire("mesure", "") : "4/4";
   let tLibre = borne(lire("tempo", 80));
-  const chiffres = $("#metro-chiffres"), points = $("#metro-temps"), lecture = $("#metro-lecture");
+  // Le morceau choisi ("" = pas de piano). Premier lancement : la Fée Dragée de Casse-Noisette.
+  let moLibre = lire("morceau", null);
+  if (moLibre === null && aPiano) {
+    const m = P.morceau("fee") || P.MORCEAUX[0];
+    moLibre = m.id; mLibre = m.mesure; tLibre = m.tempo[1];
+  }
+  if (!aPiano || (moLibre && !P.morceau(moLibre))) moLibre = "";
+  const chiffres = $("#metro-chiffres"), points = $("#metro-temps"), lecture = $("#metro-lecture"), choix = $("#metro-morceau");
   const libreEnMarche = () => enMarche && cible === "libre";
+  let attente = false; // le piano se prépare
+
+  if (choix) {
+    choix.innerHTML = `<option value="">Sans piano (métronome)</option>` + Object.keys(GROUPES).map((me) =>
+      `<optgroup label="${GROUPES[me]}">${(aPiano ? P.pour(me) : []).map((m) =>
+        `<option value="${m.id}">${m.titre} · ${m.auteur}</option>`).join("")}</optgroup>`).join("");
+  }
+  function garderTout() { garder("mesure", mLibre); garder("tempo", tLibre); garder("morceau", moLibre); }
 
   function majCarte() {
+    const m = moLibre ? P.morceau(moLibre) : null;
     carte.querySelectorAll("[data-mesure]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mesure === mLibre)));
     $("#metro-aide-mesure").textContent = AIDE[mLibre];
     $("#metro-bpm").textContent = tLibre;
     $("#metro-allure").textContent = allure(tLibre);
     $("#metro-curseur").value = tLibre;
-    lecture.dataset.etat = libreEnMarche() ? "pause" : "lecture";
-    lecture.setAttribute("aria-label", libreEnMarche() ? "Arrêter le métronome" : "Lancer le métronome");
+    if (choix) choix.value = moLibre;
+    $("#metro-titre").textContent = m ? `🎹 ${m.titre} · ${m.auteur}` : "🎵 Métronome seul";
+    $("#metro-pour").textContent = m
+      ? `${m.oeuvre}. Pour : ${m.pour}. Tempo conseillé : ${m.tempo[1]} (de ${m.tempo[0]} à ${m.tempo[2]}).`
+      : "Choisis un morceau pour avoir le piano.";
+    // Avec le piano, le piano remplace les tic-tac
+    carte.querySelectorAll(".choix-son [data-son]").forEach((b) => {
+      b.textContent = b.dataset.son === "voix" ? (m ? "Piano + voix" : "Voix 1 à 8") : (m ? "Piano seul" : "Tic-tac");
+    });
+    lecture.dataset.etat = libreEnMarche() || attente ? "pause" : "lecture";
+    lecture.setAttribute("aria-label", libreEnMarche() ? "Arrêter" : "Lancer");
     if (points.children.length !== TEMPS[mLibre]) M.preparer(chiffres, points, TEMPS[mLibre]);
     const sansVoix = mode === "voix" && !voixPossible();
-    $("#metro-etat").textContent = sansVoix
-      ? "Ton téléphone n'a pas de voix française : tu entendras les tic-tac. Pour en ajouter une : Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix."
-      : mode === "voix"
-        ? "Plus de voix ? Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix › Français : télécharge-en, elles apparaîtront ici. L'iPhone ne dit pas si une voix est de femme ou d'homme : l'appli le devine d'après le prénom. Il continue si tu vas voir une fiche de pas. Il s'arrête si tu quittes l'appli ou verrouilles l'écran."
-      : "Il continue si tu vas voir une fiche de pas. Il s'arrête si tu quittes l'appli ou verrouilles l'écran. Le mode silencieux de l'iPhone peut le couper.";
+    const fin = "Il continue si tu vas voir une fiche de pas, et s'arrête si tu quittes l'appli ou verrouilles l'écran. Le mode silencieux de l'iPhone peut le couper.";
+    $("#metro-etat").textContent = attente
+      ? "Le piano se prépare (la toute première fois, il faut un peu de réseau)…"
+      : m && P.echec
+        ? "Le piano n'a pas pu se charger (pas de réseau ?) : tu entends les tic-tac. Réessaie avec du réseau, ensuite il marchera hors ligne."
+        : sansVoix
+          ? "Ton téléphone n'a pas de voix française : pas de compte à voix haute. Pour en ajouter une : Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix."
+          : mode === "voix"
+            ? `Plus de voix ? Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix › Français : télécharge-en, elles apparaîtront ici (l'appli devine d'après le prénom si c'est une voix de femme ou d'homme). ${fin}`
+            : fin;
   }
   function changerTempo(t) {
     tLibre = borne(t);
-    garder("tempo", tLibre);
+    garderTout();
     if (libreEnMarche()) M.regler({ tempo: tLibre });
     majCarte();
   }
+  // Prendre un morceau : sa mesure et son tempo conseillé viennent avec lui
+  function prendreMorceau(id) {
+    moLibre = id;
+    const m = id ? P.morceau(id) : null;
+    if (m) { mLibre = m.mesure; tLibre = m.tempo[1]; }
+    garderTout();
+    if (libreEnMarche()) M.regler({ mesure: mLibre, tempo: tLibre, morceau: moLibre || null });
+    M.preparer(chiffres, points, TEMPS[mLibre]);
+    majCarte();
+  }
 
+  async function lancer() {
+    M.reveiller();
+    if (moLibre && !P.pret) {
+      attente = true;
+      majCarte();
+      await Promise.race([P.charger(contexte()), new Promise((ok) => setTimeout(ok, 10000))]);
+      attente = false;
+      if (!lecture.isConnected) return;
+    }
+    M.demarrer({ mesure: mLibre, tempo: tLibre, cible: "libre", morceau: moLibre || null });
+  }
   lecture.addEventListener("click", () => {
     if (libreEnMarche()) { M.arreter(); return; }
-    M.reveiller();
-    M.demarrer({ mesure: mLibre, tempo: tLibre, cible: "libre" });
+    if (attente) return;
+    lancer();
   });
+  choix?.addEventListener("change", () => { M.reveiller(); prendreMorceau(choix.value); });
   $("#metro-mesure").addEventListener("click", (e) => {
     const b = e.target.closest("[data-mesure]");
     if (!b) return;
+    const m = moLibre ? P.morceau(moLibre) : null;
+    // Avec le piano : un morceau de cette mesure (le dernier choisi pour elle, sinon le premier)
+    if (m && m.mesure !== b.dataset.mesure) {
+      const garde = lire(`morceau-${b.dataset.mesure}`, "");
+      const autre = P.morceau(garde)?.mesure === b.dataset.mesure ? garde : P.pour(b.dataset.mesure)[0]?.id;
+      if (autre) { prendreMorceau(autre); return; }
+    }
     mLibre = b.dataset.mesure;
-    garder("mesure", mLibre);
+    garderTout();
     if (libreEnMarche()) M.regler({ mesure: mLibre });
     M.preparer(chiffres, points, TEMPS[mLibre]);
     majCarte();
+  });
+  // On retient le dernier morceau choisi pour chaque mesure
+  document.addEventListener("change", (e) => {
+    if (e.target === choix && choix.value) garder(`morceau-${P.morceau(choix.value).mesure}`, choix.value);
   });
   carte.querySelectorAll("[data-pas-tempo]").forEach((b) =>
     b.addEventListener("click", () => changerTempo(tLibre + Number(b.dataset.pasTempo))));
@@ -307,6 +393,7 @@ window.METRONOME = (() => {
     majCarte();
   });
   document.addEventListener("metronome-son", majCarte);
+  document.addEventListener("piano-pret", majCarte);
   if (parole) parole.addEventListener?.("voiceschanged", majCarte);
   M.preparer(chiffres, points, TEMPS[mLibre]);
   majCarte();
