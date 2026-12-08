@@ -24,7 +24,7 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 11, nom: "mise en veille : 30 s puis écran libéré", date: "8 décembre 2026" };
+  const VERSION_APPLI = { numero: 12, nom: "séance automatique, barre de progression, onglets fluides", date: "8 décembre 2026" };
   $("#version-appli").innerHTML = `<strong>Version ${VERSION_APPLI.numero}</strong><br>${VERSION_APPLI.nom}<br><small>${VERSION_APPLI.date}</small>`;
 
   let logo = lire();
@@ -38,18 +38,47 @@
     $("#commencer").disabled = !logo;
   }
 
+  // Changement d'écran fluide : le nouvel écran glisse depuis le côté de l'onglet touché,
+  // et la pastille bleue du menu glisse jusqu'au nouvel onglet.
+  const ORDRE = { bienvenue: -1, accueil: 0, pas: 1, fiche: 1.5, seance: 2, reglages: 3 };
+  let actuel = null;
+  const ongletDe = (id) => (id === "fiche" ? ($("#fiche").dataset.origine || "pas") : id);
+
+  function placerPastille(sansAnimation) {
+    const bouton = $(`#menu button[data-ecran="${ongletDe(actuel)}"]`);
+    const pastille = $("#menu .pastille-menu");
+    if (!bouton || $("#menu").hidden) return;
+    pastille.classList.toggle("sans-anim", Boolean(sansAnimation));
+    pastille.style.width = `${bouton.offsetWidth}px`;
+    pastille.style.transform = `translateX(${bouton.offsetLeft}px)`;
+    if (sansAnimation) requestAnimationFrame(() => pastille.classList.remove("sans-anim"));
+  }
+
   function afficher(id) {
-    $$(".ecran").forEach((e) => { e.hidden = e.id !== id; });
+    const avant = actuel;
+    const sens = avant === null || avant === id ? 0 : Math.sign(ORDRE[id] - ORDRE[avant]);
+    const menuCache = $("#menu").hidden;
+    actuel = id;
+    window.scrollTo(0, 0);
+    $$(".ecran").forEach((e) => {
+      e.hidden = e.id !== id;
+      if (e.id === id) {
+        e.classList.remove("depuis-droite", "depuis-gauche", "fondu");
+        void e.offsetWidth; // relance l'animation même si on revient sur le même écran
+        e.classList.add(sens > 0 ? "depuis-droite" : sens < 0 ? "depuis-gauche" : "fondu");
+      }
+    });
     $("#menu").hidden = id === "bienvenue";
     $$("#menu button").forEach((b) => {
       // Une fiche ouverte depuis la séance garde l'onglet « Séance » allumé.
-      const onglet = id === "fiche" ? ($("#fiche").dataset.origine || "pas") : id;
-      if (b.dataset.ecran === onglet) b.setAttribute("aria-current", "page");
+      if (b.dataset.ecran === ongletDe(id)) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    window.scrollTo(0, 0);
+    placerPastille(menuCache || avant === null);
     document.dispatchEvent(new CustomEvent("ecran", { detail: id }));
   }
+  window.addEventListener("resize", () => placerPastille(true));
+  document.fonts?.ready.then(() => placerPastille(true));
 
   $$(".choix").forEach((zone) => {
     for (const [cle, titre] of Object.entries(LOGOS)) {

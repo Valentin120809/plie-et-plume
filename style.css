@@ -36,9 +36,14 @@ body {
   align-items: center;
   gap: 22px;
   text-align: center;
-  animation: apparition .45s ease both;
 }
-@keyframes apparition { from { opacity: 0; transform: translateY(10px); } }
+/* Changement d'écran : le nouvel écran glisse depuis le côté de l'onglet touché */
+.ecran.fondu { animation: fondu .3s ease-out both; }
+.ecran.depuis-droite { animation: depuis-droite .32s cubic-bezier(.22, .8, .3, 1) both; }
+.ecran.depuis-gauche { animation: depuis-gauche .32s cubic-bezier(.22, .8, .3, 1) both; }
+@keyframes fondu { from { opacity: 0; transform: translateY(6px); } }
+@keyframes depuis-droite { from { opacity: 0; transform: translateX(28px); } }
+@keyframes depuis-gauche { from { opacity: 0; transform: translateX(-28px); } }
 
 h1 {
   font-family: "Parisienne", cursive;
@@ -128,7 +133,16 @@ nav button {
   justify-items: center;
   cursor: pointer;
 }
-nav button[aria-current="page"] { background: var(--bleu); font-weight: 700; }
+nav button[aria-current="page"] { color: var(--rose-fonce); }
+nav button { position: relative; z-index: 1; touch-action: manipulation; transition: color .25s, transform .15s; }
+nav button:active { transform: scale(.94); }
+/* La pastille bleue qui glisse sous l'onglet choisi */
+.pastille-menu {
+  position: absolute; top: 8px; bottom: 8px; left: 0; width: 0;
+  background: var(--bleu); border-radius: 999px;
+  transition: transform .38s cubic-bezier(.3, 1.25, .5, 1), width .38s cubic-bezier(.3, 1.25, .5, 1);
+}
+.pastille-menu.sans-anim { transition: none; }
 nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Fiche d'un pas : le bonhomme */
@@ -363,3 +377,22 @@ button:focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 2px
   text-align: center; box-shadow: 0 20px 60px rgba(168, 79, 105, .35); border: 3px solid var(--rose);
 }
 #alerte-veille strong { color: var(--rose-fonce); font-size: 1.1rem; }
+
+/* Version 12 : mode automatique et barre de progression */
+#seance-intro .interrupteur { margin-bottom: 18px; }
+.progression { margin-bottom: 16px; }
+.barre { display: flex; gap: 3px; height: 12px; }
+.barre span { flex-basis: 0; min-width: 6px; background: var(--beige); border-radius: 999px; overflow: hidden; }
+.barre i { display: block; height: 100%; width: 0; background: var(--rose); border-radius: 999px; transition: width .25s linear; }
+.barre span.actuel i { background: var(--rose-fonce); }
+.progression p { display: flex; justify-content: space-between; font-size: .8rem; opacity: .8; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+/* « Prépare-toi » : l'anneau passe en bleu */
+.minuteur.prepa .arc { stroke: var(--bleu-fonce); }
+.minuteur.prepa .temps { color: #4F8DAE; }
+#ex-pret { display: block; margin: -4px auto 14px; }
+
+.interrupteur.sans-bouton { cursor: default; grid-template-columns: 1fr; }
+.interrupteur.sans-bouton::after { content: none; }
+#prepa-choix { justify-self: start; background: var(--blanc); }
+#prepa-choix button { padding: 6px 12px; }

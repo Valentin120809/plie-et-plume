@@ -1,6 +1,9 @@
 // Plié et Plume : le minuteur et la séance guidée à la barre
 // Pour changer la séance : modifier SEANCE (durée en secondes, `pas` = id d'une fiche de pas.js, facultatif).
-// Pour l'instant on passe d'un exercice à l'autre en touchant « Suivant » (l'enchaînement automatique viendra plus tard).
+// Mode automatique (réglage `auto`, activé par défaut) : avant chaque exercice, un compte « Prépare-toi »
+// (réglage `prepa`, 10 s par défaut) puis l'exercice démarre tout seul ; à la fin, on passe au suivant.
+// Sans le mode automatique : on lance chaque minuteur et on passe à la suite en touchant « Suivant ».
+// La barre de progression en haut montre toute la séance (un morceau par exercice, à la taille de sa durée).
 // Réglages (Réglages › « Pendant les séances ») : bips, écran allumé, mise en veille après 5 min sans rien toucher, notification.
 (() => {
   const SEANCE = {
@@ -90,7 +93,7 @@
   const exposant = (s) => s.replace(/(\d)(re|e)\b/g, "$1<sup>$2</sup>");
 
   // ---- Les réglages (gardés sur le téléphone) ----
-  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true };
+  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true, auto: true };
   const reglage = (cle) => {
     try {
       const v = localStorage.getItem(`reglage-${cle}`) ?? (cle === "son" ? localStorage.getItem("son") : null);
@@ -98,9 +101,17 @@
     } catch { return DEFAUTS[cle]; }
   };
   const regler = (cle, oui) => { try { localStorage.setItem(`reglage-${cle}`, oui ? "oui" : "non"); } catch {} };
+  // Le temps pour se placer avant chaque exercice, en mode automatique
+  const CHOIX_PREPA = [5, 10, 15, 20];
+  const prepa = () => {
+    try { const v = Number(localStorage.getItem("reglage-prepa")); return CHOIX_PREPA.includes(v) ? v : 10; } catch { return 10; }
+  };
   function majInterrupteurs() {
     $$("[data-reglage]").forEach((b) => b.setAttribute("aria-pressed", String(reglage(b.dataset.reglage))));
     $("#reglage-veille").classList.toggle("eteint", !reglage("ecran"));
+    $("#reglage-prepa").classList.toggle("eteint", !reglage("auto"));
+    $$(".prepa-valeur").forEach((s) => { s.textContent = `${prepa()} s`; });
+    $$("#prepa-choix button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.prepa) === prepa())));
   }
 
   // ---- Les sons : de petites notes fabriquées par le téléphone (pas de fichier audio) ----
@@ -129,10 +140,18 @@
     osc.stop(t0 + duree + 0.05);
   }
   const tic = () => note(988, 0, 0.12, 0.12);
+  // Fin d'un exercice : trois notes qui montent
   const carillon = () => {
     [1319, 1568, 2093].forEach((f, i) => note(f, i * 0.16, 1.1, 0.16));
     try { navigator.vibrate?.([120, 80, 120]); } catch {}
   };
+  // Départ d'un exercice (après « Prépare-toi ») : deux notes vives, différentes du carillon
+  const depart = () => {
+    note(1175, 0, 0.18, 0.16);
+    note(1760, 0.14, 0.45, 0.16);
+    try { navigator.vibrate?.(200); } catch {}
+  };
+  const SONS = { carillon, depart };
 
   // ---- Notification à la fin du minuteur ----
   // Quand on quitte l'appli ou qu'on verrouille l'iPhone, il la met en pause. Une note quasi inaudible
@@ -161,12 +180,17 @@
     }
     return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
   }
-  let veilleSon = null, urlCalme = null, urlCarillon = null, finSon = 0;
+  // En mode automatique, la note quasi inaudible tourne aussi sans la notification (si les bips sont activés) :
+  // c'est ce qui permet au carillon de fin et au signal de départ de sonner écran verrouillé.
+  let veilleSon = null, urlCalme = null, URLS = null, finSon = 0, veilleVoulue = false, sonEnCours = false;
   function sonVeille() {
     try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {}
     if (!urlCalme) {
       urlCalme = wav(null, 40, 0.0008, 1);
-      urlCarillon = wav([[1319, 0], [1568, 0.16], [2093, 0.32]], 0, 0.5, 1.4);
+      URLS = {
+        carillon: wav([[1319, 0], [1568, 0.16], [2093, 0.32]], 0, 0.5, 1.4),
+        depart: wav([[1175, 0], [1760, 0.14]], 0, 0.5, 1.1),
+      };
     }
     veilleSon ||= new Audio();
     veilleSon.setAttribute("playsinline", "");
@@ -174,30 +198,42 @@
   }
   const notifPossible = () => "Notification" in window && "serviceWorker" in navigator;
   const notifActive = () => reglage("notif") && notifPossible() && Notification.permission === "granted";
-  function garderEveillee(oui) {
+  const gardeUtile = () => notifActive() || (reglage("auto") && reglage("son") && seanceActive);
+  // Met l'élément audio dans l'état voulu (sauf pendant qu'il joue un son : on attend la fin du son).
+  function appliquerVeille() {
+    if (sonEnCours) return;
     try {
-      if (oui && notifActive()) {
+      if (veilleVoulue) {
         const a = sonVeille();
-        finSon++;
         a.loop = true;
         if (a.src !== urlCalme) a.src = urlCalme;
-        a.play().catch(() => {});
+        if (a.paused) a.play().catch(() => {});
       } else if (veilleSon && !veilleSon.paused) {
-        finSon++;
         veilleSon.pause();
       }
     } catch {}
   }
-  // Le carillon de fin joué par l'élément audio (déjà débloqué), puis on l'arrête.
-  function carillonElement() {
+  function garderEveillee(oui) {
+    veilleVoulue = oui && gardeUtile();
+    appliquerVeille();
+  }
+  // Un son (carillon ou départ) joué par l'élément audio déjà débloqué, puis on revient à la note calme
+  // si un minuteur tourne encore (enchaînement automatique), sinon on l'arrête.
+  function sonElement(cle) {
     try {
       const a = veilleSon, g = ++finSon;
+      sonEnCours = true;
       a.loop = false;
-      a.src = urlCarillon;
-      a.play().catch(() => carillon());
-      navigator.vibrate?.([120, 80, 120]);
-      setTimeout(() => { if (g === finSon) a.pause(); }, 1700);
-    } catch { carillon(); }
+      a.src = URLS[cle];
+      a.play().catch(() => SONS[cle]());
+      navigator.vibrate?.(cle === "depart" ? 200 : [120, 80, 120]);
+      setTimeout(() => {
+        if (g !== finSon) return;
+        sonEnCours = false;
+        veilleVoulue = unMinuteurTourne() && gardeUtile();
+        appliquerVeille();
+      }, cle === "depart" ? 1200 : 1600);
+    } catch { sonEnCours = false; SONS[cle](); }
   }
   function notifier(texte) {
     if (!notifActive() || document.visibilityState === "visible") return;
@@ -226,7 +262,8 @@
   // donc il reste juste même si le téléphone met l'application en veille. ----
   const tous = [];
   const unMinuteurTourne = () => tous.some((m) => m.enCours());
-  function creerMinuteur(zone, { surFin, surEtat, texteFin } = {}) {
+  // sonFin() : "carillon" (par défaut) ou "depart" ; texteFin() : texte de la notification (rien = pas de notification)
+  function creerMinuteur(zone, { surFin, surEtat, texteFin, sonFin } = {}) {
     const arc = zone.querySelector(".arc");
     const affichage = zone.querySelector(".temps");
     const bouton = zone.querySelector(".rond");
@@ -239,7 +276,7 @@
       bouton.dataset.etat = fin ? "pause" : "lecture";
       bouton.setAttribute("aria-label", fin ? "Pause" : "Lancer le minuteur");
       zone.classList.toggle("fini", fini);
-      surEtat?.(fin !== null, fini, reste < duree);
+      surEtat?.(fin !== null, fini, reste < duree, reste);
     }
     function avancer() {
       if (!fin) return;
@@ -250,8 +287,10 @@
         const parElement = veilleSon && !veilleSon.paused;
         arreter(parElement);
         fini = true;
-        if (parElement && reglage("son")) carillonElement(); else carillon();
-        notifier(texteFin?.() || "Ton minuteur est terminé.");
+        const cle = sonFin?.() || "carillon";
+        if (parElement && reglage("son")) sonElement(cle); else SONS[cle]();
+        const texte = texteFin ? texteFin() : "Ton minuteur est terminé.";
+        if (texte) notifier(texte);
         surFin?.();
       }
       maj();
@@ -298,6 +337,7 @@
       },
       avancer,
       get duree() { return duree; },
+      get reste() { return reste; },
     };
     bouton.addEventListener("click", () => m.basculer());
     zone.querySelectorAll("[data-ajout]").forEach((b) => b.addEventListener("click", () => m.ajouter(Number(b.dataset.ajout))));
@@ -362,23 +402,66 @@
 
   // ---- La séance guidée ----
   const intro = $("#seance-intro"), avant = $("#seance-avant"), enCours = $("#seance-en-cours"), finSeance = $("#seance-fin");
+  const N = SEANCE.exercices.length;
+  const TOTAL = SEANCE.exercices.reduce((s, e) => s + e.duree, 0);
   let index = 0;
+  let phase = "exercice"; // "prepa" (Prépare-toi, mode automatique) ou "exercice"
+  const nomComplet = (e) => `${e.nom}${e.cote ? ` (${e.cote})` : ""}`;
+
+  // ---- La barre de progression : un morceau par exercice, à la taille de sa durée ----
+  $("#ex-barre").innerHTML = SEANCE.exercices.map((e) => `<span style="flex-grow:${e.duree}"><i></i></span>`).join("");
+  const morceaux = [...$$("#ex-barre span")];
+  // (créée avant le minuteur de l'exercice, qui la met à jour à chaque instant)
+  function majProgression(reste = minEx.reste) {
+    const e = SEANCE.exercices[index];
+    const faitIci = phase === "prepa" ? 0 : Math.max(0, e.duree - reste);
+    const avant = SEANCE.exercices.slice(0, index).reduce((s, x) => s + x.duree, 0);
+    const fait = Math.min(TOTAL, avant + faitIci);
+    morceaux.forEach((m, k) => {
+      m.className = k < index ? "fait" : k === index ? "actuel" : "";
+      m.firstChild.style.width = k < index ? "100%" : k === index ? `${(100 * faitIci) / e.duree}%` : "0%";
+    });
+    const pct = Math.floor((100 * fait) / TOTAL);
+    const r = Math.ceil(TOTAL - fait);
+    $("#ex-progression").setAttribute("aria-valuenow", String(pct));
+    $("#ex-pourcent").textContent = `${pct} % de la séance`;
+    $("#ex-restant").textContent = r < 60 ? `encore ${r} s` : `encore ≈ ${Math.ceil(r / 60)} min`;
+  }
+
   const minEx = creerMinuteur($("#ex-minuteur"), {
+    sonFin: () => (phase === "prepa" ? "depart" : "carillon"),
     surFin() {
+      if (phase === "prepa") { commencerExercice(); return; }
+      const dernier = index === N - 1;
+      if (reglage("auto")) {
+        if (dernier) montrer(finSeance);
+        else ouvrirExercice(index + 1);
+        return;
+      }
       $("#ex-suivant").classList.add("invite");
-      $("#ex-etat").textContent = index === SEANCE.exercices.length - 1
+      $("#ex-etat").textContent = dernier
         ? "Dernier exercice terminé : touche « Terminer »."
         : "Exercice terminé : touche « Suivant » quand tu es prête.";
     },
-    surEtat(tourne, fini, entame) {
+    surEtat(tourne, fini, entame, reste) {
+      majProgression(reste);
       if (fini) return;
-      const texte = tourne ? "C'est parti, à toi de danser !"
-        : entame ? "En pause : relance quand tu es prête." : "Mets-toi en place, puis lance le minuteur.";
+      let texte;
+      if (phase === "prepa") {
+        texte = tourne ? "Place-toi : l'exercice démarre tout seul à la fin du compte."
+          : "En pause : relance le compte quand tu es prête.";
+      } else {
+        texte = tourne ? "C'est parti, à toi de danser !"
+          : entame ? "En pause : relance quand tu es prête." : "Mets-toi en place, puis lance le minuteur.";
+      }
       if ($("#ex-etat").textContent !== texte) $("#ex-etat").textContent = texte;
     },
     texteFin: () => {
+      if (phase === "prepa") return null; // le départ ne fait qu'un petit son
       const e = SEANCE.exercices[index];
-      return `${e.nom}${e.cote ? ` (${e.cote})` : ""} : terminé ! Reviens dans l'appli pour la suite.`;
+      if (!reglage("auto")) return `${nomComplet(e)} : terminé ! Reviens dans l'appli pour la suite.`;
+      if (index === N - 1) return "Séance terminée, bravo !";
+      return `${nomComplet(e)} : terminé ! Place-toi pour : ${nomComplet(SEANCE.exercices[index + 1])}.`;
     },
   });
 
@@ -387,7 +470,6 @@
   $("#seance-liste").innerHTML = SEANCE.exercices.map((e) =>
     `<li><span>${e.nom}${e.cote ? `<small>${e.cote}</small>` : ""}</span><small>${enMots(e.duree)}</small></li>`).join("");
   $("#accueil-seance").textContent = `${SEANCE.nom} · ${MINUTES} min`;
-  $("#ex-points").innerHTML = SEANCE.exercices.map(() => "<span></span>").join("");
 
   // Une seule chose à la fois : le programme (avec le minuteur libre), l'avertissement, l'exercice ou le bravo.
   function montrer(zone) {
@@ -402,11 +484,10 @@
     majEcran();
     window.scrollTo(0, 0);
   }
+  // Affiche un exercice. En mode automatique, il commence par le compte « Prépare-toi », lancé tout de suite.
   function ouvrirExercice(i) {
     index = i;
     const e = SEANCE.exercices[i];
-    const n = SEANCE.exercices.length;
-    $("#ex-num").textContent = `Exercice ${i + 1} sur ${n}`;
     $("#ex-nom").textContent = e.nom;
     $("#ex-cote").textContent = e.cote || "";
     $("#ex-cote").hidden = !e.cote;
@@ -414,10 +495,29 @@
     $("#ex-consignes").innerHTML = e.consignes.map((c) => `<li>${exposant(c)}</li>`).join("");
     $("#ex-voir").hidden = !e.pas;
     $("#ex-precedent").disabled = i === 0;
-    $("#ex-suivant").textContent = i === n - 1 ? "Terminer" : "Suivant ›";
+    $("#ex-suivant").textContent = i === N - 1 ? "Terminer" : "Suivant ›";
     $("#ex-suivant").classList.remove("invite");
-    $$("#ex-points span").forEach((p, k) => { p.className = k < i ? "fait" : k === i ? "actuel" : ""; });
-    minEx.regler(e.duree);
+    if (reglage("auto")) {
+      montrerPhase("prepa");
+      minEx.regler(prepa());
+      minEx.lancer();
+    } else {
+      montrerPhase("exercice");
+      minEx.regler(e.duree);
+    }
+  }
+  function montrerPhase(p) {
+    phase = p;
+    const prep = p === "prepa";
+    $("#ex-minuteur").classList.toggle("prepa", prep);
+    $("#ex-pret").hidden = !prep;
+    $("#ex-num").textContent = `${prep ? "Prépare-toi · " : ""}Exercice ${index + 1} sur ${N}`;
+  }
+  // Fin du « Prépare-toi » (ou « Je suis prête ») : l'exercice démarre.
+  function commencerExercice() {
+    montrerPhase("exercice");
+    minEx.regler(SEANCE.exercices[index].duree);
+    minEx.lancer();
   }
   function demarrer() {
     montrer(enCours);
@@ -439,9 +539,15 @@
   $("#avant-plus").addEventListener("click", () => { regler("avertiSon", false); demarrer(); });
   $("#avant-retour").addEventListener("click", () => montrer(intro));
 
+  $("#ex-pret").addEventListener("click", () => {
+    if (phase !== "prepa") return;
+    reveillerSon();
+    depart();
+    commencerExercice();
+  });
   $("#ex-precedent").addEventListener("click", () => { if (index > 0) ouvrirExercice(index - 1); });
   $("#ex-suivant").addEventListener("click", () => {
-    if (index < SEANCE.exercices.length - 1) { ouvrirExercice(index + 1); return; }
+    if (index < N - 1) { ouvrirExercice(index + 1); return; }
     minEx.pause();
     montrer(finSeance);
   });
@@ -507,6 +613,14 @@
     if (cle === "notif") garderEveillee(oui && unMinuteurTourne());
     majInterrupteurs();
     majEcran();
+  });
+  // Le temps pour se placer (Réglages)
+  $("#prepa-choix").innerHTML = CHOIX_PREPA.map((s) => `<button type="button" data-prepa="${s}">${s} s</button>`).join("");
+  $("#prepa-choix").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-prepa]");
+    if (!b) return;
+    try { localStorage.setItem("reglage-prepa", b.dataset.prepa); } catch {}
+    majInterrupteurs();
   });
   majInterrupteurs();
 

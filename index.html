@@ -141,6 +141,7 @@
       <h2 id="seance-titre"></h2>
       <div class="etiquettes centre"><span class="niveau debutant">Débutant</span><span class="niveau anime" id="seance-duree"></span></div>
       <ol id="seance-liste" class="programme"></ol>
+      <button type="button" class="interrupteur" data-reglage="auto" aria-pressed="true"><span><strong>Enchaîner tout seul</strong><small>Avant chaque exercice, un compte de <span class="prepa-valeur">10 s</span> pour te placer, puis le minuteur démarre tout seul. Désactivé : tu lances chaque minuteur et tu touches « Suivant ».</small></span></button>
       <button type="button" class="bouton" id="seance-commencer">Commencer</button>
       <p class="aide">Pas de barre ? Le dossier d'une chaise bien stable ou un plan de travail suffit.</p>
     </section>
@@ -164,7 +165,10 @@
     </section>
 
     <section class="carte" id="seance-en-cours" hidden>
-      <div id="ex-points" class="points-seance" aria-hidden="true"></div>
+      <div class="progression" id="ex-progression" role="progressbar" aria-label="Avancée de la séance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="barre" id="ex-barre"></div>
+        <p><span id="ex-pourcent"></span><span id="ex-restant"></span></p>
+      </div>
       <p class="petit-titre" id="ex-num"></p>
       <h2 id="ex-nom"></h2>
       <span class="niveau intermediaire" id="ex-cote"></span>
@@ -182,6 +186,7 @@
         </div>
       </div>
       <p class="etat-ex" id="ex-etat" aria-live="polite"></p>
+      <button type="button" class="petit-bouton plein" id="ex-pret" hidden>Je suis prête, on y va</button>
       <div class="navigation-ex">
         <button type="button" class="petit-bouton" id="ex-precedent">‹ Précédent</button>
         <button type="button" class="petit-bouton" id="ex-suivant">Suivant ›</button>
@@ -241,6 +246,8 @@
     <section class="carte" id="carte-reglages-seance">
       <h2>Pendant les séances</h2>
       <div class="interrupteurs">
+        <button type="button" class="interrupteur" data-reglage="auto" aria-pressed="true"><span><strong>Enchaîner les exercices tout seul</strong><small>Un compte « Prépare-toi » avant chaque exercice, puis le minuteur démarre tout seul et la séance avance sans toucher l'écran. Avec les bips activés, un carillon marque la fin de chaque exercice et deux notes vives le départ du suivant, même écran verrouillé.</small></span></button>
+        <div class="interrupteur sans-bouton" id="reglage-prepa"><span><strong>Temps pour te placer</strong><small>Entre deux exercices, en mode automatique.</small></span><div class="segments" id="prepa-choix" role="group" aria-label="Temps pour te placer"></div></div>
         <button type="button" class="interrupteur" data-reglage="son" aria-pressed="true"><span><strong>Bips de l'appli</strong><small>Les bips de fin du minuteur. Le mode silencieux de l'iPhone les coupe quand même.</small></span></button>
         <button type="button" class="interrupteur" data-reglage="ecran" aria-pressed="true"><span><strong>Garder l'écran allumé</strong><small>Pendant une séance et quand le minuteur tourne.</small></span></button>
         <button type="button" class="interrupteur" id="reglage-veille" data-reglage="veille" aria-pressed="true"><span><strong>Laisser l'écran s'éteindre si je ne fais rien</strong><small>Après 5 minutes sans toucher l'écran, minuteur arrêté : un message te prévient pendant 30 secondes, puis « Garder l'écran allumé » se décoche et ton iPhone éteint l'écran selon son verrouillage automatique.</small></span></button>
@@ -262,6 +269,7 @@
   </div>
 
   <nav id="menu" hidden>
+    <span class="pastille-menu" aria-hidden="true"></span>
     <button data-ecran="accueil">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20h-5v-5H9v5H4z"/></svg>
       <span>Accueil</span>
