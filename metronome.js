@@ -40,14 +40,36 @@ window.METRONOME = (() => {
   }
 
   // ---- La voix ----
+  let mode = lire("son", "tic") === "voix" ? "voix" : "tic";
   const parole = "speechSynthesis" in window ? window.speechSynthesis : null;
   let voix = null, voixDebloquee = false, latence = 0.15; // retard de la voix, en secondes
+  // L'iPhone ne dit pas si une voix est féminine ou masculine : on se fie aux prénoms connus des voix françaises.
+  const FEMININES = /amélie|amelie|audrey|aurélie|aurelie|marie|julie|chantal|céline|celine|virginie|denise|eloise|élodie|sandy|shelley|flo|lucie/i;
+  const MASCULINES = /thomas|daniel|nicolas|jacques|paul|henri|rocko|reed|eddy|grandpa|remy|rémy|antoine/i;
+  const genre = (v) => (FEMININES.test(v.name) ? "voix de femme" : MASCULINES.test(v.name) ? "voix d'homme" : "");
+  let liste = [];
   function choisirVoix() {
     try {
       const fr = parole.getVoices().filter((v) => /^fr/i.test(v.lang));
       const note = (v) => (/fr[-_]FR/i.test(v.lang) ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
-      voix = fr.sort((a, b) => note(b) - note(a))[0] || null;
-    } catch { voix = null; }
+      liste = fr.sort((a, b) => note(b) - note(a));
+      const gardee = lire("voix", "");
+      voix = liste.find((v) => v.name === gardee) || liste[0] || null;
+    } catch { voix = null; liste = []; }
+    majListes();
+  }
+  // Les menus « Voix » (carte Métronome et pendant les exercices)
+  function majListes() {
+    document.querySelectorAll(".choix-voix").forEach((zone) => {
+      zone.hidden = !(mode === "voix" && liste.length);
+      const sel = zone.querySelector("select");
+      if (!sel) return;
+      sel.innerHTML = liste.map((v) => {
+        const g = genre(v);
+        return `<option value="${v.name}">${v.name}${g ? ` · ${g}` : ""}${/fr[-_]CA/i.test(v.lang) ? " · québécois" : /fr[-_]BE/i.test(v.lang) ? " · belge" : ""}</option>`;
+      }).join("");
+      if (voix) sel.value = voix.name;
+    });
   }
   if (parole) { choisirVoix(); parole.addEventListener?.("voiceschanged", choisirVoix); }
   // Pas de voix française dans la liste du téléphone : on garde les tic-tac.
@@ -83,7 +105,6 @@ window.METRONOME = (() => {
 
   // ---- Le moteur ----
   let enMarche = false, cible = null, mesure = "4/4", tempo = 80, k = 0, prochain = 0, boucle = null, reprendre = null;
-  let mode = lire("son", "tic") === "voix" ? "voix" : "tic";
   const attentes = new Set();
   const ecouteurs = new Set();
   const plusTard = (f, ms) => { const id = setTimeout(() => { attentes.delete(id); f(); }, Math.max(0, ms)); attentes.add(id); };
@@ -158,9 +179,27 @@ window.METRONOME = (() => {
       if (t !== undefined) tempo = borne(t);
       if (m && TEMPS[m] && m !== mesure) { mesure = m; k = 0; }
     },
+    // Choisir une autre voix (par son nom) ; la liste vient du téléphone
+    choisirVoixNom(nom) {
+      const v = liste.find((x) => x.name === nom);
+      if (!v) return;
+      voix = v;
+      garder("voix", nom);
+      majListes();
+    },
+    // Un petit essai : la voix dit « un, deux, trois »
+    essayer() {
+      if (!parole) return;
+      debloquerVoix();
+      try {
+        parole.cancel();
+        ["un", "deux", "trois"].forEach((m) => parole.speak(phrase(m)));
+      } catch {}
+    },
     choisirSon(m) {
       mode = m === "voix" ? "voix" : "tic";
       garder("son", mode);
+      majListes();
       if (mode === "voix") debloquerVoix();
       document.querySelectorAll(".choix-son button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.son === mode)));
       document.dispatchEvent(new CustomEvent("metronome-son", { detail: mode }));
@@ -199,6 +238,13 @@ window.METRONOME = (() => {
     if (b) { contexte(); M.choisirSon(b.dataset.son); }
   });
   document.querySelectorAll(".choix-son button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.son === mode)));
+  document.addEventListener("change", (e) => {
+    if (e.target.matches(".choix-voix select")) { M.reveiller(); M.choisirVoixNom(e.target.value); M.essayer(); }
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".choix-voix .essai")) { M.reveiller(); M.essayer(); }
+  });
+  majListes();
 
   // ---- La carte « Métronome » (écran Séance) ----
   const $ = (s) => document.querySelector(s);
@@ -227,6 +273,8 @@ window.METRONOME = (() => {
     const sansVoix = mode === "voix" && !voixPossible();
     $("#metro-etat").textContent = sansVoix
       ? "Ton téléphone n'a pas de voix française : tu entendras les tic-tac. Pour en ajouter une : Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix."
+      : mode === "voix"
+        ? "Plus de voix ? Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix › Français : télécharge-en, elles apparaîtront ici. L'iPhone ne dit pas si une voix est de femme ou d'homme : l'appli le devine d'après le prénom. Il continue si tu vas voir une fiche de pas. Il s'arrête si tu quittes l'appli ou verrouilles l'écran."
       : "Il continue si tu vas voir une fiche de pas. Il s'arrête si tu quittes l'appli ou verrouilles l'écran. Le mode silencieux de l'iPhone peut le couper.";
   }
   function changerTempo(t) {

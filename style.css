@@ -431,3 +431,14 @@ button:focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 2px
 .rangee.serree .petit-bouton { padding: 8px 12px; font-size: .85rem; }
 .bpm-ex { font-size: .85rem; white-space: nowrap; }
 .bpm-ex strong { font-size: 1.15rem; color: var(--rose-fonce); font-variant-numeric: tabular-nums; }
+
+/* Version 13b : choix de la voix */
+.choix-voix { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 14px; }
+.choix-voix label { display: inline-flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 700; color: var(--rose-fonce); }
+.choix-voix select {
+  font: inherit; font-size: .85rem; font-weight: 500; color: var(--texte); max-width: 190px;
+  background: var(--beige); border: 0; border-radius: 999px; padding: 8px 12px;
+}
+.compte-details .choix-voix select { background: var(--blanc); }
+.choix-voix select { max-width: 100%; }
+#carte-metronome .choix-voix .essai { background: var(--beige); }
