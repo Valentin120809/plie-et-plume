@@ -396,3 +396,38 @@ button:focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 2px
 .interrupteur.sans-bouton::after { content: none; }
 #prepa-choix { justify-self: start; background: var(--blanc); }
 #prepa-choix button { padding: 6px 12px; }
+
+/* Version 13 : métronome et compte à voix haute */
+.intro-carte { font-size: .92rem; margin: -6px 0 18px; }
+.chiffres { display: flex; justify-content: center; gap: 5px; }
+.chiffres span {
+  width: 29px; height: 29px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; font-size: .88rem; background: var(--beige); color: var(--texte);
+  transition: background .1s, color .1s, transform .1s;
+}
+.chiffres span.actif { background: var(--rose-fonce); color: var(--blanc); transform: scale(1.18); }
+.temps-mesure { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.temps-mesure i { width: 11px; height: 11px; border-radius: 50%; background: var(--rose); opacity: .35; transition: opacity .08s, transform .08s; }
+.temps-mesure i:first-child { background: var(--rose-fonce); }
+.temps-mesure i.actif { opacity: 1; transform: scale(1.4); }
+#metro-lecture { margin: 18px auto 4px; }
+#carte-metronome .segments { display: inline-flex; margin-top: 16px; }
+#metro-mesure button { padding: 8px 16px; font-weight: 700; }
+#metro-aide-mesure { margin-top: 10px; }
+.metro-tempo { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-top: 18px; }
+.metro-tempo .petit-bouton { width: 46px; height: 46px; padding: 0; font-size: 1.3rem; }
+.metro-bpm strong { display: block; font-size: 2.1rem; line-height: 1.1; color: var(--rose-fonce); font-variant-numeric: tabular-nums; }
+.metro-bpm small { font-size: .78rem; opacity: .8; }
+#metro-curseur { width: 100%; margin-top: 12px; accent-color: var(--rose-fonce); }
+.choix-son button { padding: 8px 14px; }
+
+.compte-ex { margin: 0 0 14px; }
+.compte-details { margin-top: 10px; background: var(--rose-pale); border-radius: 20px; padding: 14px 8px; }
+.compte-details .chiffres span { background: var(--blanc); }
+.compte-details .chiffres span.actif { background: var(--rose-fonce); }
+.compte-details .segments { display: inline-flex; margin-top: 12px; background: var(--blanc); }
+.compte-details .segments button[aria-pressed="true"] { background: var(--rose-pale); }
+.rangee.serree { gap: 8px; margin-top: 12px; flex-wrap: nowrap; }
+.rangee.serree .petit-bouton { padding: 8px 12px; font-size: .85rem; }
+.bpm-ex { font-size: .85rem; white-space: nowrap; }
+.bpm-ex strong { font-size: 1.15rem; color: var(--rose-fonce); font-variant-numeric: tabular-nums; }

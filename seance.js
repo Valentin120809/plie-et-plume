@@ -5,6 +5,8 @@
 // Sans le mode automatique : on lance chaque minuteur et on passe à la suite en touchant « Suivant ».
 // La barre de progression en haut montre toute la séance (un morceau par exercice, à la taille de sa durée).
 // Réglages (Réglages › « Pendant les séances ») : bips, écran allumé, mise en veille après 5 min sans rien toucher, notification.
+// « Compter les temps » (réglage `compte`) : le métronome (metronome.js) bat la mesure de l'exercice,
+// selon `mesure` et `tempo` (battements par minute) de chaque exercice ; rien si l'exercice n'a pas de tempo.
 (() => {
   const SEANCE = {
     nom: "Première séance à la barre",
@@ -18,7 +20,7 @@
         ],
       },
       {
-        nom: "Demi-pliés", position: "Face à la barre, deux mains posées", duree: 90, pas: "demi-plie",
+        nom: "Demi-pliés", position: "Face à la barre, deux mains posées", duree: 90, pas: "demi-plie", mesure: "4/4", tempo: 60,
         consignes: [
           "En 1re : 4 demi-pliés, en descendant sur 2 temps et en remontant sur 2 temps.",
           "Passe en 2e et fais-en 4 de plus.",
@@ -26,7 +28,7 @@
         ],
       },
       {
-        nom: "Relevés", position: "Face à la barre, deux mains posées", duree: 60, pas: "releve",
+        nom: "Relevés", position: "Face à la barre, deux mains posées", duree: 60, pas: "releve", mesure: "4/4", tempo: 72,
         consignes: [
           "En 1re : un demi-plié, puis monte sur demi-pointes en tendant les jambes.",
           "Redescends en retenant les talons. 8 fois.",
@@ -34,7 +36,7 @@
         ],
       },
       {
-        nom: "Battements tendus", cote: "jambe droite", position: "Main gauche à la barre", duree: 90, pas: "battement-tendu",
+        nom: "Battements tendus", cote: "jambe droite", position: "Main gauche à la barre", duree: 90, pas: "battement-tendu", mesure: "2/4", tempo: 96,
         consignes: [
           "Pars de la 1re, le poids sur la jambe gauche.",
           "En croix : 4 devant, 4 à la seconde (sur le côté), 4 derrière, 4 à la seconde.",
@@ -42,14 +44,14 @@
         ],
       },
       {
-        nom: "Battements tendus", cote: "jambe gauche", position: "Main droite à la barre", duree: 90, pas: "battement-tendu",
+        nom: "Battements tendus", cote: "jambe gauche", position: "Main droite à la barre", duree: 90, pas: "battement-tendu", mesure: "2/4", tempo: 96,
         consignes: [
           "Tourne-toi : le même exercice avec la jambe gauche.",
           "En croix : 4 devant, 4 à la seconde, 4 derrière, 4 à la seconde.",
         ],
       },
       {
-        nom: "Ronds de jambe à terre", cote: "jambe droite", position: "Main gauche à la barre", duree: 75, pas: "rond-de-jambe",
+        nom: "Ronds de jambe à terre", cote: "jambe droite", position: "Main gauche à la barre", duree: 75, pas: "rond-de-jambe", mesure: "3/4", tempo: 120,
         consignes: [
           "En dehors : la pointe dessine un demi-cercle devant, côté, derrière, puis revient en 1re. 4 fois.",
           "En dedans, dans l'autre sens : derrière, côté, devant. 4 fois.",
@@ -57,14 +59,14 @@
         ],
       },
       {
-        nom: "Ronds de jambe à terre", cote: "jambe gauche", position: "Main droite à la barre", duree: 75, pas: "rond-de-jambe",
+        nom: "Ronds de jambe à terre", cote: "jambe gauche", position: "Main droite à la barre", duree: 75, pas: "rond-de-jambe", mesure: "3/4", tempo: 120,
         consignes: [
           "Tourne-toi : le même exercice avec la jambe gauche.",
           "4 en dehors, puis 4 en dedans.",
         ],
       },
       {
-        nom: "Port de bras", position: "Sans barre, pieds en 1re", duree: 60, pas: "positions-bras",
+        nom: "Port de bras", position: "Sans barre, pieds en 1re", duree: 60, pas: "positions-bras", mesure: "3/4", tempo: 90,
         consignes: [
           "Préparatoire, 1re, couronne, 2e, puis retour en préparatoire, lentement.",
           "4 fois, en suivant tes mains du regard.",
@@ -93,7 +95,7 @@
   const exposant = (s) => s.replace(/(\d)(re|e)\b/g, "$1<sup>$2</sup>");
 
   // ---- Les réglages (gardés sur le téléphone) ----
-  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true, auto: true };
+  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true, auto: true, compte: false };
   const reglage = (cle) => {
     try {
       const v = localStorage.getItem(`reglage-${cle}`) ?? (cle === "son" ? localStorage.getItem("son") : null);
@@ -282,7 +284,7 @@
       if (!fin) return;
       reste = Math.max(0, (fin - Date.now()) / 1000);
       const s = Math.ceil(reste);
-      if (s <= 3 && s >= 1 && s !== dernierTic) { dernierTic = s; tic(); }
+      if (s <= 3 && s >= 1 && s !== dernierTic) { dernierTic = s; if (!METRONOME.enMarche) tic(); }
       if (reste <= 0) {
         const parElement = veilleSon && !veilleSon.paused;
         arreter(parElement);
@@ -352,7 +354,7 @@
   // et que le minuteur est arrêté : un message prévient, puis on laisse l'iPhone éteindre l'écran.
   let seanceActive = false, derniereAction = Date.now(), veillePermise = false, compteVeille = null;
   function majEcran() {
-    const allume = reglage("ecran") && !veillePermise && (seanceActive || unMinuteurTourne());
+    const allume = reglage("ecran") && !veillePermise && (seanceActive || unMinuteurTourne() || METRONOME.enMarche);
     garderEcran(allume);
   }
   function actif() {
@@ -408,6 +410,41 @@
   let phase = "exercice"; // "prepa" (Prépare-toi, mode automatique) ou "exercice"
   const nomComplet = (e) => `${e.nom}${e.cote ? ` (${e.cote})` : ""}`;
 
+  // ---- « Compter les temps » : le métronome pendant l'exercice ----
+  // Il tourne seulement pendant l'exercice lui-même (pas pendant « Prépare-toi » ni en pause),
+  // écran Séance affiché et appli au premier plan. Le tempo peut être changé pour cette fois.
+  let tempoEx = 0;
+  const exChiffres = $("#ex-chiffres"), exPoints = $("#ex-temps");
+  function majLigneCompte() {
+    const e = SEANCE.exercices[index];
+    $("#ex-compte").hidden = !e.tempo;
+    if (!e.tempo) return;
+    $("#ex-mesure").textContent = `${e.mesure}, ${tempoEx} battements par minute`;
+    $("#ex-compte-details").hidden = !reglage("compte");
+    $("#ex-bpm").textContent = tempoEx;
+    if (exPoints.children.length !== METRONOME.TEMPS[e.mesure]) METRONOME.preparer(exChiffres, exPoints, METRONOME.TEMPS[e.mesure]);
+  }
+  function majCompte(tourne) {
+    const e = SEANCE.exercices[index];
+    const doit = seanceActive && !enCours.hidden && phase === "exercice" && tourne && reglage("compte")
+      && Boolean(e.tempo) && document.visibilityState === "visible";
+    const leMien = METRONOME.enMarche && METRONOME.cible === "ex";
+    if (doit && !leMien) METRONOME.demarrer({ mesure: e.mesure, tempo: tempoEx, cible: "ex" });
+    else if (!doit && leMien) METRONOME.arreter();
+  }
+  METRONOME.ecouter((info) => { if (info.cible === "ex") METRONOME.allumer(exChiffres, exPoints, info); });
+  document.addEventListener("metronome", (e) => {
+    if (!e.detail.enMarche && e.detail.cible === "ex") METRONOME.eteindre(exChiffres, exPoints);
+    majEcran();
+  });
+  function changerTempoEx(d) {
+    tempoEx = METRONOME.borne(tempoEx + d);
+    if (METRONOME.enMarche && METRONOME.cible === "ex") METRONOME.regler({ tempo: tempoEx });
+    majLigneCompte();
+  }
+  $("#ex-lent").addEventListener("click", () => changerTempoEx(-5));
+  $("#ex-vite").addEventListener("click", () => changerTempoEx(5));
+
   // ---- La barre de progression : un morceau par exercice, à la taille de sa durée ----
   $("#ex-barre").innerHTML = SEANCE.exercices.map((e) => `<span style="flex-grow:${e.duree}"><i></i></span>`).join("");
   const morceaux = [...$$("#ex-barre span")];
@@ -445,6 +482,7 @@
     },
     surEtat(tourne, fini, entame, reste) {
       majProgression(reste);
+      majCompte(tourne);
       if (fini) return;
       let texte;
       if (phase === "prepa") {
@@ -475,6 +513,8 @@
   function montrer(zone) {
     for (const z of [intro, avant, enCours, finSeance]) z.hidden = z !== zone;
     $("#carte-minuteur").hidden = zone !== intro;
+    $("#carte-metronome").hidden = zone !== intro;
+    if (zone !== intro && METRONOME.cible === "libre") METRONOME.arreter();
     seanceActive = zone === enCours;
     $("#confirmer-quitter").hidden = true;
     $("#seance-quitter").hidden = false;
@@ -482,6 +522,7 @@
     veillePermise = false;
     derniereAction = Date.now();
     majEcran();
+    majCompte(false);
     window.scrollTo(0, 0);
   }
   // Affiche un exercice. En mode automatique, il commence par le compte « Prépare-toi », lancé tout de suite.
@@ -497,6 +538,8 @@
     $("#ex-precedent").disabled = i === 0;
     $("#ex-suivant").textContent = i === N - 1 ? "Terminer" : "Suivant ›";
     $("#ex-suivant").classList.remove("invite");
+    tempoEx = e.tempo || 0;
+    majLigneCompte();
     if (reglage("auto")) {
       montrerPhase("prepa");
       minEx.regler(prepa());
@@ -526,6 +569,7 @@
 
   $("#seance-commencer").addEventListener("click", () => {
     reveillerSon();
+    METRONOME.reveiller();
     if (reglage("avertiSon")) montrer(avant);
     else demarrer();
   });
@@ -535,13 +579,14 @@
     carillon();
     $("#avant-resultat").textContent = "Tu as entendu le carillon ? Sinon : enlève le mode silencieux ou monte le volume.";
   });
-  $("#avant-go").addEventListener("click", demarrer);
+  $("#avant-go").addEventListener("click", () => { METRONOME.reveiller(); demarrer(); });
   $("#avant-plus").addEventListener("click", () => { regler("avertiSon", false); demarrer(); });
   $("#avant-retour").addEventListener("click", () => montrer(intro));
 
   $("#ex-pret").addEventListener("click", () => {
     if (phase !== "prepa") return;
     reveillerSon();
+    METRONOME.reveiller();
     depart();
     commencerExercice();
   });
@@ -611,6 +656,12 @@
     regler(cle, oui);
     if (cle === "son" && oui) { reveillerSon(); tic(); }
     if (cle === "notif") garderEveillee(oui && unMinuteurTourne());
+    if (cle === "compte") {
+      if (oui) METRONOME.reveiller();
+      majInterrupteurs();
+      majLigneCompte();
+      majCompte(minEx.enCours());
+    }
     majInterrupteurs();
     majEcran();
   });
@@ -629,5 +680,8 @@
     if (e.detail !== "seance") minEx.pause();
     seanceActive = e.detail === "seance" && !enCours.hidden;
     majEcran();
+    majCompte(minEx.enCours());
   });
+  // Retour dans l'appli : le compte reprend si l'exercice tourne toujours.
+  document.addEventListener("visibilitychange", () => majCompte(minEx.enCours()));
 })();
