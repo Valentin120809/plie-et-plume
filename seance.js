@@ -23,7 +23,7 @@
   const exposant = (s) => s.replace(/(\d)(re|e)\b/g, "$1<sup>$2</sup>");
 
   // ---- Les réglages (gardés sur le téléphone) ----
-  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true, auto: true, rythme: true, piano: true, annonces: true };
+  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true, auto: true, rythme: true, piano: true, annonces: true, cote: false };
   const reglage = (cle) => {
     try {
       const v = localStorage.getItem(`reglage-${cle}`) ?? (cle === "son" ? localStorage.getItem("son") : null);
@@ -41,6 +41,7 @@
     $("#reglage-veille").classList.toggle("eteint", !reglage("ecran"));
     $("#reglage-prepa").classList.toggle("eteint", !reglage("auto"));
     $("#reglage-piano").classList.toggle("eteint", !reglage("rythme"));
+    $("#reglage-annonces-mot").classList.toggle("eteint", !reglage("annonces"));
     $$(".prepa-valeur").forEach((s) => { s.textContent = `${prepa()} s`; });
     $$("#prepa-choix button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.prepa) === prepa())));
   }
@@ -560,7 +561,7 @@
     morceauEx = e.morceau || null;
     reprise = null;
     majLigneCompte();
-    montrerDirection(e.annonces?.find(Boolean) || "", "");
+    montrerDirection(METRONOME.mot(e.annonces?.find(Boolean) || ""), "");
     annoncerExercice(i);
     if (reglage("auto")) {
       montrerPhase("prepa");
@@ -575,7 +576,7 @@
   function annoncerExercice(i) {
     if (!reglage("annonces") || !seanceActive || document.visibilityState !== "visible") return;
     const e = SEANCE.exercices[i];
-    const debut = e.annonces?.find(Boolean);
+    const debut = METRONOME.mot(e.annonces?.find(Boolean) || "");
     METRONOME.dire(`${i === 0 ? "Premier exercice" : i === N - 1 ? "Dernier exercice" : "Exercice suivant"} : ${e.nom}${e.cote ? `, ${e.cote}` : ""}.${debut ? ` Pour commencer : ${debut}.` : ""}`);
   }
   function montrerPhase(p) {

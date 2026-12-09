@@ -6,13 +6,14 @@ Adresse : https://valentin120809.github.io/plie-et-plume/
 
 ## Fichiers
 - `index.html`, `style.css`, `app.js` : les écrans
-- `bonhomme.js` : la petite danseuse animée (squelette 3D vu de face ou de profil), avec les muscles en couleur
+- `bonhomme.js` : la petite danseuse animée (squelette 3D vu de face ou de profil, 28 pas), avec les muscles en couleur
 - `muscles.js` : la liste des muscles (nom, emplacement, couleur)
 - `metronome.js` : le métronome (2/4, 3/4, 4/4, tempo) et le compte à voix haute de 1 à 8
 - `seances.js` : le catalogue des exercices, les séances toutes prêtes et le questionnaire qui crée une séance
 - `seance.js` : le minuteur et la séance guidée (la séance choisie), annonces à voix haute, réglages des séances (bips, écran, notification)
 - `seances-ui.js` : choisir une séance, créer ou modifier la sienne (gardée sur le téléphone), le questionnaire
 - `miroir.js` : le miroir (caméra), la grille d'alignement, le tracé de lignes et d'angles
+- `vocabulaire.js` : le vocabulaire (lexique avec recherche), le quiz « Teste-toi » et le pas du jour de l'accueil
 - `sw.js` : fonctionnement hors ligne (augmenter `VERSION` à chaque mise à jour)
 - `manifest.webmanifest` : installation sur l'écran d'accueil
 - `logo-*.svg`, `icone-*.png`, `ballerine.svg`, `noeud.svg` : dessins

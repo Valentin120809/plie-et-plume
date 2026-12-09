@@ -24,7 +24,7 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 16, nom: "11 séances toutes prêtes, tes séances et le questionnaire, annonces à voix haute, 15 nouveaux pas, musique plus longue, miroir et angles", date: "9 décembre 2026" };
+  const VERSION_APPLI = { numero: 17, nom: "Tous les pas animés (28 sur 28), recherche et favoris, vocabulaire avec quiz, pas du jour, réglages rangés par catégorie", date: "9 décembre 2026" };
   $("#version-appli").innerHTML = `<strong>Version ${VERSION_APPLI.numero}</strong><br>${VERSION_APPLI.nom}<br><small>${VERSION_APPLI.date}</small>`;
 
   let logo = lire();
@@ -40,11 +40,11 @@
 
   // Changement d'écran fluide : le nouvel écran glisse depuis le côté de l'onglet touché,
   // et la pastille bleue du menu glisse jusqu'au nouvel onglet.
-  const ORDRE = { bienvenue: -1, accueil: 0, pas: 1, fiche: 1.5, seance: 2, reglages: 3 };
+  const ORDRE = { bienvenue: -1, accueil: 0, pas: 1, vocabulaire: 1.2, fiche: 1.5, seance: 2, reglages: 3 };
   // Le miroir s'ouvre depuis l'accueil ou la séance : il glisse juste après cet onglet
   const ordreDe = (id) => (id === "miroir" ? (ORDRE[$("#miroir").dataset.origine] ?? 0) + 0.5 : ORDRE[id]);
   let actuel = null;
-  const ongletDe = (id) => (id === "fiche" ? ($("#fiche").dataset.origine || "pas") : id === "miroir" ? ($("#miroir").dataset.origine || "accueil") : id);
+  const ongletDe = (id) => (id === "vocabulaire" ? "pas" : id === "fiche" ? ($("#fiche").dataset.origine || "pas") : id === "miroir" ? ($("#miroir").dataset.origine || "accueil") : id);
 
   // La goutte de verre sous l'onglet choisi. En changeant d'onglet, elle s'étire vers le nouveau
   // puis se resserre, comme une goutte de liquide (effet « Liquid Glass » d'iOS 26).
@@ -168,6 +168,10 @@
   $$("#menu button").forEach((b) => b.addEventListener("click", (e) => { if (e.detail === 0) afficher(b.dataset.ecran); }));
   brancherGlisse();
   $$("[data-aller]").forEach((b) => b.addEventListener("click", () => afficher(b.dataset.aller)));
+  // Raccourcis en haut des Réglages : défilent jusqu'à la catégorie touchée
+  $$("[data-vers]").forEach((b) => b.addEventListener("click", () => {
+    $(`#${b.dataset.vers}`)?.scrollIntoView({ behavior: reduit.matches ? "auto" : "smooth", block: "start" });
+  }));
 
   const installee = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   $("#installer").hidden = installee;

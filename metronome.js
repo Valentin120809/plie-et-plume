@@ -112,6 +112,10 @@ window.METRONOME = (() => {
   // Annonces (pendant les exercices) : à « 7 » de chaque phrase de 8 temps, la voix annonce la suite
   // (« devant », « à la seconde »…) à la place de « sept, huit », comme un professeur.
   let annonces = null, annoncer = false, annonceFaite = -1;
+  // Réglage « Mot pour le côté » : la voix dit « à la seconde » (mot de la méthode française) ou « côté »
+  const motCote = (a) => {
+    try { return a === "à la seconde" && localStorage.getItem("reglage-cote") === "oui" ? "côté" : a; } catch { return a; }
+  };
   const annonceDe = (p) => {
     if (!annonces?.length) return "";
     const n = annonces.length;
@@ -177,6 +181,7 @@ window.METRONOME = (() => {
     voixPossible,
     // À appeler dans un geste (toucher un bouton) : débloque le son et la voix sur iPhone.
     reveiller() { contexte(); debloquerVoix(); },
+    mot: motCote,
     // Pendant les exercices : allumer ou éteindre les annonces sans arrêter la musique
     reglerAnnonces(oui) { annoncer = Boolean(oui) && Boolean(annonces); },
     // Dire une phrase tout de suite (annonce de l'exercice suivant, par exemple)
@@ -198,7 +203,7 @@ window.METRONOME = (() => {
       cible = o.cible || "libre";
       morceau = o.morceau && window.PIANO?.morceau(o.morceau) ? o.morceau : null;
       compter = o.compter !== false;
-      annonces = Array.isArray(o.annonces) && o.annonces.some(Boolean) ? o.annonces : null;
+      annonces = Array.isArray(o.annonces) && o.annonces.some(Boolean) ? o.annonces.map(motCote) : null;
       annoncer = Boolean(o.annoncer) && Boolean(annonces);
       annonceFaite = -1;
       k = Math.max(0, Math.floor(o.depart || 0));

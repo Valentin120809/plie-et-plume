@@ -47,6 +47,13 @@
       <button type="button" class="bouton petit" data-aller="seance">C'est parti</button>
       <button type="button" class="lien discret" id="accueil-choisir">Choisir une autre séance (11 toutes prêtes, ou la tienne)</button>
     </section>
+    <section class="carte" id="pas-du-jour">
+      <h2>✨ Le pas du jour</h2>
+      <p class="aide">Un pas différent chaque jour, tiré de la liste. Il change à minuit.</p>
+      <p><strong id="pdj-nom"></strong></p>
+      <p id="pdj-sens"></p>
+      <button type="button" class="bouton petit" id="pdj-voir">Voir la fiche</button>
+    </section>
     <section class="carte bleue">
       <h2>🪞 Le miroir</h2>
       <p>La caméra de devant comme un miroir de studio, avec une grille pour vérifier ton alignement. Tu peux figer l'image et mesurer un angle (hauteur de jambe, genou, dos).</p>
@@ -75,13 +82,66 @@
       <button type="button" data-niveau="intermediaire">Inter.</button>
       <button type="button" data-niveau="avance">Avancé</button>
     </div>
+    <div class="outils-pas">
+      <input type="search" id="recherche-pas" placeholder="Chercher un pas…" aria-label="Chercher un pas" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" class="puce" id="filtre-favoris" aria-pressed="false">♥ Mes favoris</button>
+    </div>
     <p class="etat" id="compte-pas" aria-live="polite"></p>
     <ul id="liste-pas"></ul>
+    <section class="carte bleue lien-vocabulaire">
+      <h2>📖 Vocabulaire et quiz</h2>
+      <p>Que veulent dire « tendu », « en dehors », « croisé » ? Retrouve les mots de la danse classique, puis teste-toi.</p>
+      <button type="button" class="bouton petit" data-aller="vocabulaire">Ouvrir le vocabulaire</button>
+    </section>
+  </main>
+
+  <!-- Vocabulaire et quiz -->
+  <main id="vocabulaire" class="ecran" hidden>
+    <button type="button" id="vocab-retour" data-aller="pas">‹ Tous les pas</button>
+    <header>
+      <h1>Vocabulaire</h1>
+    </header>
+    <p class="aide">Les mots de la danse classique, expliqués simplement. Touche un mot pour voir le détail et la fiche du pas qui va avec. Dans « Quiz », dix questions tirées au hasard pour vérifier que tu les connais.</p>
+    <div class="segments" id="vocab-onglets" role="group" aria-label="Lexique ou quiz">
+      <button type="button" data-vue="lexique" aria-pressed="true">Lexique</button>
+      <button type="button" data-vue="quiz" aria-pressed="false">Quiz</button>
+    </div>
+    <div id="vue-lexique">
+      <input type="search" id="recherche-mot" placeholder="Chercher un mot (tendu, croisé, saut…)" aria-label="Chercher un mot" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <p class="etat" id="compte-mots" aria-live="polite"></p>
+      <ul id="liste-mots"></ul>
+    </div>
+    <div id="vue-quiz" hidden>
+      <section class="carte" id="quiz-intro">
+        <h2>Teste-toi</h2>
+        <p>Dix questions tirées du lexique : tantôt on te donne le mot, tantôt sa définition. À la fin, tu vois les mots à revoir.</p>
+        <p class="aide" id="quiz-meilleur"></p>
+        <button type="button" class="bouton petit" id="quiz-lancer">Commencer le quiz</button>
+      </section>
+      <section class="carte" id="quiz-jeu" hidden>
+        <p class="aide" id="quiz-progres"></p>
+        <div class="barre-quiz" aria-hidden="true"><span id="quiz-barre"></span></div>
+        <p id="quiz-enonce" class="enonce-quiz"></p>
+        <div id="quiz-options"></div>
+        <p id="quiz-retour" class="retour-quiz" aria-live="polite" hidden></p>
+        <button type="button" class="bouton petit" id="quiz-suite" hidden>Question suivante</button>
+      </section>
+      <section class="carte scene" id="quiz-fin" hidden>
+        <h2>Ton score</h2>
+        <p class="grand-score" id="quiz-score"></p>
+        <p class="mot-doux" id="quiz-mot-doux"></p>
+        <div id="quiz-rates"></div>
+        <button type="button" class="bouton petit" id="quiz-relancer">Rejouer</button>
+      </section>
+    </div>
   </main>
 
   <!-- Pas : une fiche -->
   <main id="fiche" class="ecran" hidden>
-    <button type="button" id="retour">‹ Tous les pas</button>
+    <div class="barre-fiche">
+      <button type="button" id="retour">‹ Tous les pas</button>
+      <button type="button" class="coeur" id="fiche-coeur" aria-pressed="false" aria-label="Ajouter aux favoris">♥</button>
+    </div>
     <header>
       <h1 id="fiche-nom"></h1>
       <span id="fiche-niveau" class="niveau"></span>
@@ -430,26 +490,50 @@
       <img class="noeud petit" src="noeud.svg" alt="">
       <h1>Réglages</h1>
     </header>
-    <section class="carte">
+    <nav class="saut-reglages" aria-label="Aller à une catégorie de réglages">
+      <button type="button" data-vers="carte-logo">Logo</button>
+      <button type="button" data-vers="carte-deroulement">Séance</button>
+      <button type="button" data-vers="carte-musique-voix">Musique et voix</button>
+      <button type="button" data-vers="carte-sons">Sons</button>
+      <button type="button" data-vers="carte-ecran">Écran</button>
+      <button type="button" data-vers="carte-version">Version</button>
+    </nav>
+    <section class="carte" id="carte-logo">
       <h2>Ton logo</h2>
       <div class="choix" role="radiogroup" aria-label="Logo de l'application"></div>
       <p class="aide">Le logo change tout de suite dans l'application. L'icône de l'écran d'accueil, elle, est fixée au moment de l'installation : pour la changer, retire l'application puis ajoute-la de nouveau.</p>
     </section>
-    <section class="carte" id="carte-reglages-seance">
-      <h2>Pendant les séances</h2>
+    <section class="carte" id="carte-deroulement">
+      <h2>Déroulement de la séance</h2>
       <div class="interrupteurs">
         <button type="button" class="interrupteur" data-reglage="auto" aria-pressed="true"><span><strong>Enchaîner les exercices tout seul</strong><small>Un compte « Prépare-toi » avant chaque exercice, puis le minuteur démarre tout seul et la séance avance sans toucher l'écran. Avec les bips activés, un carillon marque la fin de chaque exercice et deux notes vives le départ du suivant, même écran verrouillé.</small></span></button>
         <div class="interrupteur sans-bouton" id="reglage-prepa"><span><strong>Temps pour te placer</strong><small>Entre deux exercices, en mode automatique.</small></span><div class="segments" id="prepa-choix" role="group" aria-label="Temps pour te placer"></div></div>
+      </div>
+    </section>
+    <section class="carte" id="carte-musique-voix">
+      <h2>Musique et voix</h2>
+      <div class="interrupteurs">
         <button type="button" class="interrupteur" data-reglage="rythme" aria-pressed="true"><span><strong>Musique pendant les exercices</strong><small>Un morceau au piano, réglé sur le tempo de chaque exercice (ou le métronome, si le piano est coupé). La voix peut compter de 1 à 8 par-dessus. Tu peux aussi tout régler pendant la séance, sous le minuteur.</small></span></button>
-        <button type="button" class="interrupteur" data-reglage="annonces" aria-pressed="true"><span><strong>Annonces à voix haute</strong><small>Pendant « Prépare-toi », la voix dit le nom de l'exercice. Pour les exercices en croix, elle annonce la direction suivante (« devant », « à la seconde », « derrière ») à la place de « 7, 8 », quand la musique joue. Le mode silencieux de l'iPhone peut la couper.</small></span></button>
         <button type="button" class="interrupteur" id="reglage-piano" data-reglage="piano" aria-pressed="true"><span><strong>Piano</strong><small>Coupé : à la place, le tic-tac du métronome (ou seulement la voix qui compte).</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="annonces" aria-pressed="true"><span><strong>Annonces à voix haute</strong><small>Pendant « Prépare-toi », la voix dit le nom de l'exercice. Pour les exercices en croix, elle annonce la direction suivante (« devant », « à la seconde », « derrière ») à la place de « 7, 8 », quand la musique joue. Le mode silencieux de l'iPhone peut la couper.</small></span></button>
+        <button type="button" class="interrupteur" id="reglage-annonces-mot" data-reglage="cote" aria-pressed="false"><span><strong>Dire « côté » au lieu de « à la seconde »</strong><small>« À la seconde » est le mot de la méthode française pour la direction sur le côté. Si tu préfères un mot plus simple, la voix et l'écran diront « côté ».</small></span></button>
+      </div>
+    </section>
+    <section class="carte" id="carte-sons">
+      <h2>Sons et notifications</h2>
+      <div class="interrupteurs">
         <button type="button" class="interrupteur" data-reglage="son" aria-pressed="true"><span><strong>Bips de l'appli</strong><small>Les bips de fin du minuteur. Le mode silencieux de l'iPhone les coupe quand même.</small></span></button>
-        <button type="button" class="interrupteur" data-reglage="ecran" aria-pressed="true"><span><strong>Garder l'écran allumé</strong><small>Pendant une séance et quand le minuteur tourne.</small></span></button>
-        <button type="button" class="interrupteur" id="reglage-veille" data-reglage="veille" aria-pressed="true"><span><strong>Laisser l'écran s'éteindre si je ne fais rien</strong><small>Après 5 minutes sans toucher l'écran, minuteur arrêté : un message te prévient pendant 30 secondes, puis « Garder l'écran allumé » se décoche et ton iPhone éteint l'écran selon son verrouillage automatique.</small></span></button>
         <button type="button" class="interrupteur" data-reglage="notif" aria-pressed="false"><span><strong>Notification à la fin du minuteur</strong><small>Pour être prévenue même si tu quittes l'appli ou verrouilles l'iPhone. Ta musique continue, et rien ne s'affiche sur l'écran verrouillé. L'appli doit être installée sur l'écran d'accueil.</small></span></button>
         <button type="button" class="interrupteur" data-reglage="avertiSon" aria-pressed="true"><span><strong>Rappel du mode silencieux</strong><small>Le message « Avant de commencer » au début de chaque séance.</small></span></button>
       </div>
       <p class="aide" id="notif-etat" aria-live="polite" hidden></p>
+    </section>
+    <section class="carte" id="carte-ecran">
+      <h2>Écran</h2>
+      <div class="interrupteurs">
+        <button type="button" class="interrupteur" data-reglage="ecran" aria-pressed="true"><span><strong>Garder l'écran allumé</strong><small>Pendant une séance et quand le minuteur tourne.</small></span></button>
+        <button type="button" class="interrupteur" id="reglage-veille" data-reglage="veille" aria-pressed="true"><span><strong>Laisser l'écran s'éteindre si je ne fais rien</strong><small>Après 5 minutes sans toucher l'écran, minuteur arrêté : un message te prévient pendant 30 secondes, puis « Garder l'écran allumé » se décoche et ton iPhone éteint l'écran selon son verrouillage automatique.</small></span></button>
+      </div>
     </section>
     <section class="carte conseils" id="carte-credits">
       <h2>La musique</h2>
@@ -499,6 +583,7 @@
   <script src="seance.js"></script>
   <script src="seances-ui.js"></script>
   <script src="miroir.js"></script>
+  <script src="vocabulaire.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

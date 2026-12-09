@@ -122,7 +122,7 @@
       ],
     },
     {
-      id: "releve", nom: "Relevé", niveau: "debutant", famille: "Barre et milieu",
+      id: "releve", nom: "Relevé", niveau: "debutant", famille: "Barre et milieu", anime: true,
       muscles: {
         mollets: "soulèvent les talons et tiennent la demi-pointe, avec les petits muscles du pied",
         quadriceps: "gardent les genoux tendus",
@@ -149,7 +149,7 @@
       ],
     },
     {
-      id: "battement-tendu", nom: "Battement tendu", niveau: "debutant", famille: "Barre et milieu",
+      id: "battement-tendu", nom: "Battement tendu", niveau: "debutant", famille: "Barre et milieu", anime: true,
       muscles: {
         quadriceps: "gardent les deux genoux tendus",
         mollets: "tendent le pied jusqu'à la pointe",
@@ -176,7 +176,7 @@
       ],
     },
     {
-      id: "rond-de-jambe", nom: "Rond de jambe à terre", niveau: "debutant", famille: "Barre",
+      id: "rond-de-jambe", nom: "Rond de jambe à terre", niveau: "debutant", famille: "Barre", anime: true,
       muscles: {
         fessiers: "font tourner la jambe depuis la hanche et gardent l'en-dehors",
         adducteurs: "ramènent la jambe en 1re position",
@@ -203,7 +203,7 @@
       ],
     },
     {
-      id: "pas-de-bourree", nom: "Pas de bourrée dessous", niveau: "intermediaire", famille: "Milieu",
+      id: "pas-de-bourree", nom: "Pas de bourrée dessous", niveau: "intermediaire", famille: "Milieu", anime: true,
       muscles: {
         mollets: "tiennent les demi-pointes",
         quadriceps: "plient et tendent les genoux à chaque appui",
@@ -230,7 +230,7 @@
       ],
     },
     {
-      id: "battement-frappe", nom: "Battement frappé", niveau: "intermediaire", famille: "Barre",
+      id: "battement-frappe", nom: "Battement frappé", niveau: "intermediaire", famille: "Barre", anime: true,
       muscles: {
         quadriceps: "tendent le genou d'un coup",
         ischios: "replient la jambe pour revenir au cou-de-pied",
@@ -256,7 +256,7 @@
       ],
     },
     {
-      id: "developpe", nom: "Développé", niveau: "intermediaire", famille: "Barre et milieu",
+      id: "developpe", nom: "Développé", niveau: "intermediaire", famille: "Barre et milieu", anime: true,
       muscles: {
         quadriceps: "tendent le genou ; devant, ils aident aussi à tenir la jambe en l'air, avec le psoas (un muscle profond qui relie le bas du dos au haut de la cuisse)",
         fessiers: "lèvent la jambe sur le côté et derrière, et gardent l'en-dehors",
@@ -283,7 +283,7 @@
       ],
     },
     {
-      id: "pirouette", nom: "Pirouette en dehors", niveau: "avance", famille: "Tours",
+      id: "pirouette", nom: "Pirouette en dehors", niveau: "avance", famille: "Tours", anime: true,
       muscles: {
         mollets: "tiennent la demi-pointe",
         abdos: "gainent le buste (le rendent solide) pour tourner d'un seul bloc",
@@ -311,7 +311,7 @@
       ],
     },
     {
-      id: "entrechat-quatre", nom: "Entrechat quatre", niveau: "avance", famille: "Sauts",
+      id: "entrechat-quatre", nom: "Entrechat quatre", niveau: "avance", famille: "Sauts", anime: true,
       muscles: {
         quadriceps: "poussent pour sauter et amortissent la réception",
         fessiers: "poussent pour sauter et gardent l'en-dehors",
@@ -339,7 +339,7 @@
       ],
     },
     {
-      id: "grand-jete", nom: "Grand jeté", niveau: "avance", famille: "Sauts",
+      id: "grand-jete", nom: "Grand jeté", niveau: "avance", famille: "Sauts", anime: true,
       muscles: {
         quadriceps: "lancent la jambe avant et amortissent la réception",
         fessiers: "poussent dans le sol et lèvent la jambe arrière",
@@ -368,7 +368,7 @@
     },
     // ---- Ajoutés en version 16 ----
     {
-      id: "grand-plie", nom: "Grand plié", niveau: "intermediaire", famille: "Barre",
+      id: "grand-plie", nom: "Grand plié", niveau: "intermediaire", famille: "Barre", anime: true,
       muscles: {
         quadriceps: "freinent la longue descente et poussent pour remonter",
         fessiers: "gardent les genoux bien ouverts au-dessus des pieds",
@@ -395,7 +395,7 @@
       ],
     },
     {
-      id: "sous-sus", nom: "Sous-sus", niveau: "debutant", famille: "Barre et milieu",
+      id: "sous-sus", nom: "Sous-sus", niveau: "debutant", famille: "Barre et milieu", anime: true,
       muscles: {
         mollets: "montent et tiennent les demi-pointes",
         adducteurs: "serrent les jambes l'une contre l'autre",
@@ -420,7 +420,7 @@
       ],
     },
     {
-      id: "battement-jete", nom: "Battement jeté", niveau: "debutant", famille: "Barre et milieu",
+      id: "battement-jete", nom: "Battement jeté", niveau: "debutant", famille: "Barre et milieu", anime: true,
       muscles: {
         quadriceps: "gardent les deux genoux tendus",
         mollets: "tendent le pied jusqu'à la pointe",
@@ -445,7 +445,7 @@
       ],
     },
     {
-      id: "retire", nom: "Retiré (passé)", niveau: "debutant", famille: "Barre et milieu",
+      id: "retire", nom: "Retiré (passé)", niveau: "debutant", famille: "Barre et milieu", anime: true,
       muscles: {
         fessiers: "gardent le genou ouvert sur le côté",
         quadriceps: "tendent la jambe de terre",
@@ -470,7 +470,7 @@
       ],
     },
     {
-      id: "battement-fondu", nom: "Battement fondu", niveau: "intermediaire", famille: "Barre",
+      id: "battement-fondu", nom: "Battement fondu", niveau: "intermediaire", famille: "Barre", anime: true,
       muscles: {
         quadriceps: "plient et tendent la jambe de terre en douceur",
         fessiers: "gardent l'en-dehors des deux jambes",
@@ -494,7 +494,7 @@
       ],
     },
     {
-      id: "grand-battement", nom: "Grand battement", niveau: "debutant", famille: "Barre et milieu",
+      id: "grand-battement", nom: "Grand battement", niveau: "debutant", famille: "Barre et milieu", anime: true,
       muscles: {
         quadriceps: "lèvent la jambe devant et gardent les genoux tendus",
         fessiers: "lèvent la jambe derrière et gardent l'en-dehors",
@@ -519,7 +519,7 @@
       ],
     },
     {
-      id: "cambre", nom: "Port de bras cambré", niveau: "intermediaire", famille: "Bras",
+      id: "cambre", nom: "Port de bras cambré", niveau: "intermediaire", famille: "Bras", anime: true,
       muscles: {
         dos: "cambrent le haut du dos et te ramènent",
         abdos: "protègent le bas du dos pendant le cambré",
@@ -544,7 +544,7 @@
       ],
     },
     {
-      id: "temps-lie", nom: "Temps lié", niveau: "intermediaire", famille: "Milieu",
+      id: "temps-lie", nom: "Temps lié", niveau: "intermediaire", famille: "Milieu", anime: true,
       muscles: {
         quadriceps: "plient et poussent pour faire passer le poids",
         fessiers: "gardent l'en-dehors",
@@ -569,7 +569,7 @@
       ],
     },
     {
-      id: "arabesque", nom: "Arabesque", niveau: "intermediaire", famille: "Milieu",
+      id: "arabesque", nom: "Arabesque", niveau: "intermediaire", famille: "Milieu", anime: true,
       muscles: {
         fessiers: "lèvent la jambe derrière",
         dos: "soutiennent le buste et la jambe",
@@ -595,7 +595,7 @@
       ],
     },
     {
-      id: "balance", nom: "Balancé", niveau: "intermediaire", famille: "Milieu",
+      id: "balance", nom: "Balancé", niveau: "intermediaire", famille: "Milieu", anime: true,
       muscles: {
         quadriceps: "plient et amortissent chaque pas",
         mollets: "montent sur demi-pointes",
@@ -620,7 +620,7 @@
       ],
     },
     {
-      id: "saute", nom: "Sauté (temps levé)", niveau: "debutant", famille: "Sauts",
+      id: "saute", nom: "Sauté (temps levé)", niveau: "debutant", famille: "Sauts", anime: true,
       muscles: {
         mollets: "donnent l'impulsion et amortissent la réception",
         quadriceps: "poussent dans le sol et plient à la réception",
@@ -645,7 +645,7 @@
       note: "Saute sur un sol qui amortit un peu (parquet, tapis fin), jamais sur du carrelage, et arrête-toi dès que tu fatigues.",
     },
     {
-      id: "changement", nom: "Changement de pieds", niveau: "debutant", famille: "Sauts",
+      id: "changement", nom: "Changement de pieds", niveau: "debutant", famille: "Sauts", anime: true,
       muscles: {
         mollets: "donnent l'impulsion et amortissent",
         quadriceps: "poussent et plient",
@@ -671,7 +671,7 @@
       note: "Saute sur un sol qui amortit un peu, jamais sur du carrelage.",
     },
     {
-      id: "echappe-saute", nom: "Échappé sauté", niveau: "intermediaire", famille: "Sauts",
+      id: "echappe-saute", nom: "Échappé sauté", niveau: "intermediaire", famille: "Sauts", anime: true,
       muscles: {
         mollets: "donnent l'impulsion et amortissent",
         quadriceps: "poussent et amortissent en 2e",
@@ -696,7 +696,7 @@
       note: "Saute sur un sol qui amortit un peu, jamais sur du carrelage.",
     },
     {
-      id: "glissade", nom: "Glissade", niveau: "intermediaire", famille: "Sauts",
+      id: "glissade", nom: "Glissade", niveau: "intermediaire", famille: "Sauts", anime: true,
       muscles: {
         quadriceps: "plient et poussent",
         mollets: "tendent les pieds et amortissent",
@@ -720,7 +720,7 @@
       ],
     },
     {
-      id: "assemble", nom: "Assemblé", niveau: "intermediaire", famille: "Sauts",
+      id: "assemble", nom: "Assemblé", niveau: "intermediaire", famille: "Sauts", anime: true,
       muscles: {
         quadriceps: "poussent et amortissent",
         fessiers: "lancent la jambe et gardent l'en-dehors",
@@ -768,19 +768,45 @@
   let filtre = lireFiltre();
   let hauteurListe = 0;
 
+  // Favoris et recherche (gardés sur le téléphone)
+  const lireFavoris = () => { try { const v = JSON.parse(localStorage.getItem("pas-favoris")); return Array.isArray(v) ? v : []; } catch { return []; } };
+  let favoris = lireFavoris();
+  const ecrireFavoris = () => { try { localStorage.setItem("pas-favoris", JSON.stringify(favoris)); } catch {} };
+  let seulementFavoris = false, recherche = "";
+  // Sans accents ni majuscules, pour que « plie » trouve « Plié »
+  const simple = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
   function dessinerListe() {
-    const choisis = PAS.filter((p) => filtre === "tous" || p.niveau === filtre);
+    const q = simple(recherche.trim());
+    const choisis = PAS.filter((p) => (filtre === "tous" || p.niveau === filtre)
+      && (!seulementFavoris || favoris.includes(p.id))
+      && (!q || simple(`${p.nom} ${p.famille} ${p.sens}`).includes(q)));
     $("#liste-pas").innerHTML = choisis.map((p) => `
-      <li><button type="button" class="vignette" data-pas="${p.id}">
+      <li class="ligne-pas"><button type="button" class="vignette" data-pas="${p.id}">
         <span class="nom">${p.nom}</span>
         <span class="famille">${p.famille}</span>
         <span class="etiquettes">
           <span class="niveau ${p.niveau}">${NIVEAUX[p.niveau]}</span>
           ${p.anime ? '<span class="niveau anime">Animé</span>' : ""}
         </span>
-      </button></li>`).join("");
-    $("#compte-pas").textContent = `${choisis.length} pas`;
+      </button><button type="button" class="coeur" data-coeur="${p.id}" aria-pressed="${favoris.includes(p.id)}" aria-label="${favoris.includes(p.id) ? "Retirer des favoris" : "Ajouter aux favoris"} : ${p.nom}">♥</button></li>`).join("");
+    $("#compte-pas").textContent = choisis.length
+      ? `${choisis.length} pas`
+      : seulementFavoris && !favoris.length ? "Pas encore de favori : touche le cœur d'un pas pour le retrouver ici." : "Aucun pas ne correspond.";
     $$("#filtre button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.niveau === filtre)));
+    $("#filtre-favoris").setAttribute("aria-pressed", String(seulementFavoris));
+  }
+  function basculerFavori(id) {
+    favoris = favoris.includes(id) ? favoris.filter((x) => x !== id) : [...favoris, id];
+    ecrireFavoris();
+    dessinerListe();
+    majCoeurFiche();
+  }
+  function majCoeurFiche() {
+    const id = $("#animation").dataset.pas, oui = favoris.includes(id);
+    const b = $("#fiche-coeur");
+    b.setAttribute("aria-pressed", String(oui));
+    b.setAttribute("aria-label", oui ? "Retirer des favoris" : "Ajouter aux favoris");
   }
 
   // depuis : l'écran où revenir avec « retour » (la liste des pas, ou la séance)
@@ -789,7 +815,7 @@
     if (!p) return;
     hauteurListe = depuis === "pas" ? window.scrollY : 0;
     $("#fiche").dataset.origine = depuis;
-    $("#retour").textContent = depuis === "seance" ? "‹ Retour à la séance" : "‹ Tous les pas";
+    $("#retour").textContent = { seance: "‹ Retour à la séance", accueil: "‹ Retour à l'accueil", vocabulaire: "‹ Retour au vocabulaire" }[depuis] || "‹ Tous les pas";
     $("#fiche-nom").textContent = p.nom;
     $("#fiche-niveau").textContent = NIVEAUX[p.niveau];
     $("#fiche-niveau").className = `niveau ${p.niveau}`;
@@ -805,14 +831,20 @@
     $("#fiche-prudence").hidden = !prudence;
     $("#animation").hidden = !p.anime;
     $("#animation").dataset.pas = p.id;
+    majCoeurFiche();
     history.pushState({ fiche: id }, "");
     aller("fiche");
   }
 
   $("#liste-pas").addEventListener("click", (e) => {
+    const coeur = e.target.closest("[data-coeur]");
+    if (coeur) { basculerFavori(coeur.dataset.coeur); return; }
     const bouton = e.target.closest("[data-pas]");
     if (bouton) ouvrir(bouton.dataset.pas);
   });
+  $("#fiche-coeur").addEventListener("click", () => basculerFavori($("#animation").dataset.pas));
+  $("#filtre-favoris").addEventListener("click", () => { seulementFavoris = !seulementFavoris; dessinerListe(); });
+  $("#recherche-pas").addEventListener("input", (e) => { recherche = e.target.value; dessinerListe(); });
   $$("#filtre button").forEach((b) => b.addEventListener("click", () => {
     filtre = b.dataset.niveau;
     try { localStorage.setItem("niveau", filtre); } catch {}
@@ -829,5 +861,7 @@
   // La séance demande d'ouvrir la fiche d'un pas
   document.addEventListener("voir-pas", (e) => ouvrir(e.detail.id, e.detail.depuis));
 
+  // Pour le vocabulaire, le quiz et le pas du jour
+  window.PLIE_PAS = { PAS, NIVEAUX, ouvrir, simple };
   dessinerListe();
 })();
