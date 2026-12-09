@@ -24,7 +24,7 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 17, nom: "Tous les pas animés (28 sur 28), recherche et favoris, vocabulaire avec quiz, pas du jour, réglages rangés par catégorie", date: "9 décembre 2026" };
+  const VERSION_APPLI = { numero: 18, nom: "4 nouveaux morceaux de piano de Tchaïkovski (16 en tout), utilisés dans les séances", date: "9 décembre 2026" };
   $("#version-appli").innerHTML = `<strong>Version ${VERSION_APPLI.numero}</strong><br>${VERSION_APPLI.nom}<br><small>${VERSION_APPLI.date}</small>`;
 
   let logo = lire();

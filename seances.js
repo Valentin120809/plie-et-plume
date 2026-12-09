@@ -87,7 +87,7 @@
         "Le genou reste ouvert sur le côté, la hanche ne monte pas.",
       ] },
     { id: "fondus", nom: "Battements fondus", famille: "barre", niveau: 2, barre: true, cotes: true, position: "Main {main} à la barre", duree: 90,
-      pas: "battement-fondu", mesure: "3/4", tempo: 72, morceau: "berceuse", tempo2: 72, morceau2: "chopin", annonces: CROIX,
+      pas: "battement-fondu", mesure: "3/4", tempo: 72, morceau: "berceuse", tempo2: 72, morceau2: "janvier", annonces: CROIX,
       consignes: [
         "La jambe de terre plie pendant que l'autre pied vient sur le cou-de-pied (1 mesure).",
         "Les deux jambes se tendent ensemble, la jambe libre s'allonge à terre ou un peu en l'air (1 mesure).",
@@ -138,7 +138,7 @@
       ] },
     // ---- Milieu ----
     { id: "tendus-milieu", nom: "Tendus au milieu", famille: "milieu", niveau: 2, cotes: true, position: "Au milieu, en 5e, en croisé", duree: 60,
-      pas: "battement-tendu", mesure: "2/4", tempo: 92, morceau: "fee", tempo2: 96, morceau2: "schubert", annonces: CROIX,
+      pas: "battement-tendu", mesure: "2/4", tempo: 92, morceau: "fee", tempo2: 88, morceau2: "chanson", annonces: CROIX,
       consignes: [
         "Sans barre : le poids bien sur la jambe de terre, les bras en 2e.",
         "En croix : 4 devant, 4 à la seconde, 4 derrière, 4 à la seconde.",
@@ -203,7 +203,7 @@
         "Les talons se posent à chaque fois, sans rebondir sur les pointes.",
       ] },
     { id: "echappes", nom: "Échappés sautés", famille: "sauts", niveau: 2, saut: true, position: "Au milieu, en 5e", duree: 60,
-      pas: "echappe-saute", mesure: "2/4", tempo: 100, morceau: "soldats",
+      pas: "echappe-saute", mesure: "2/4", tempo: 100, morceau: "fevrier",
       consignes: [
         "Demi-plié en 5e, saute et atterris en 2e en plié (2 temps).",
         "Saute de nouveau et referme en 5e, en changeant de pied (2 temps).",
@@ -232,7 +232,7 @@
         "Respire calmement, sans jamais forcer ni rebondir.",
       ] },
     { id: "etirements-sol", nom: "Étirements au sol", famille: "etirements", niveau: 1, position: "Assise au sol", duree: 180,
-      mesure: "3/4", tempo: 66, morceau: "gymnopedie", compter: false,
+      mesure: "3/4", tempo: 66, morceau: "priere", compter: false,
       consignes: [
         "Le papillon : plantes de pieds l'une contre l'autre, genoux qui s'ouvrent vers le sol, dos long. 45 secondes.",
         "Jambes écartées : penche-toi d'abord vers une jambe, puis vers l'autre, puis au centre. 30 secondes chacune.",

@@ -62,7 +62,7 @@ def varier(ev, L, haut=12, douceur=0.88):
     return ev + deux, 2 * L
 
 M = []
-VOLUMES = {"bach": 2.68, "hymne": 3.7, "canon": 3.63, "fee": 3.29, "schubert": 1.67, "soldats": 2.81, "napolitaine": 2.21, "chopin": 2.94, "berceuse": 2.21, "valse": 2.22, "elise": 4.47, "gymnopedie": 2.74}  # mesurés pour que tous les morceaux sonnent aussi fort
+VOLUMES = {"bach": 2.68, "hymne": 3.7, "canon": 3.63, "fee": 3.29, "schubert": 1.67, "soldats": 2.81, "napolitaine": 2.21, "chopin": 2.94, "berceuse": 2.21, "valse": 2.22, "elise": 4.47, "gymnopedie": 2.74, "priere": 2.77, "janvier": 2.06, "chanson": 2.94, "fevrier": 1.97}  # mesurés pour que tous les morceaux sonnent aussi fort
 def morceau(id, titre, auteur, oeuvre, mesure, tempo, pour, ev, L, unite=1.0, licence="Domaine public", source="Mutopia Project"):
     b = {"2/4": 2, "3/4": 3, "4/4": 4}[mesure]
     comptes = L / unite
@@ -113,6 +113,17 @@ ev, L = prendre("fur_Elise_WoO59", [(0, 12), (22, 58)], rotation=0.5, roles={1: 
 morceau("elise", "Lettre à Élise", "Beethoven", "Für Elise", "3/4", [96, 120, 150], "ronds de jambe, port de bras", ev, L, unite=0.5)
 ev, L = prendre("gymnopedie_1", [(0, 120)], roles={1: "m", 2: "a"})
 morceau("gymnopedie", "Gymnopédie n° 1", "Satie", "Trois Gymnopédies", "3/4", [60, 76, 92], "étirements, retour au calme", ev, L)
+
+# Ajouts de la version 18 (Mutopia Project, domaine public : Tchaïkovski)
+ev, L = prendre("01MorningPrayer", [(0, 72)], roles={1: "m", 2: "a"})
+morceau("priere", "Prière du matin", "Tchaïkovski", "Album pour enfants, op. 39 n° 1", "3/4", [54, 66, 80], "port de bras, adage, étirements", ev, L)
+ev, L = prendre("Tschaikowsky-op37.1", [(0, 72)], roles={1: "m", 2: "a"})
+morceau("janvier", "Janvier : au coin du feu", "Tchaïkovski", "Les Saisons, op. 37a n° 1", "3/4", [60, 72, 90], "fondus, développés, port de bras", ev, L)
+ev, L = prendre("16OldFrenchSong", [(0, 64)], roles={1: "m", 2: "a"})
+ev, L = varier(ev, L)
+morceau("chanson", "Vieille chanson française", "Tchaïkovski", "Album pour enfants, op. 39 n° 16", "2/4", [72, 88, 104], "battements tendus, fondus", ev, L)
+ev, L = prendre("Tschaikowsky-op37.2", [(0, 48)], roles={1: "m", 2: "a"})
+morceau("fevrier", "Février : carnaval", "Tchaïkovski", "Les Saisons, op. 37a n° 2", "2/4", [88, 104, 126], "petits sauts, allegro", ev, L)
 
 entete = "// Plié et Plume : les morceaux de piano (fichier fabriqué par un script, ne pas modifier à la main)\n" \
          "// Partitions du domaine public (Mutopia Project ; Casse-Noisette : lead sheet de neonscribe), sauf mention.\n" \

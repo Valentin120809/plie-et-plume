@@ -15,6 +15,7 @@ Partitions (jouées note par note par l'application)
     Satie, Gymnopédie n° 1
     Schubert, Moment musical n° 3 (D 780)
     Tchaïkovski, Marche des soldats de bois (op. 39 n° 5) ; Danse napolitaine (Le Lac des cygnes)
+    Tchaïkovski, Prière du matin (op. 39 n° 1) ; Vieille chanson française (op. 39 n° 16) ; Janvier et Février des Saisons (op. 37a)
     Pachelbel, Canon en ré : licence CC BY 3.0, Mutopia Project, d'après Jim Paterson (accompagnement ajouté)
   Tchaïkovski, Danse de la Fée Dragée (Casse-Noisette) : partition simplifiée (mélodie et accords) de
     https://github.com/neonscribe/lilypond-lead-sheets (domaine public, Unlicense) ; accompagnement écrit pour l'application.
