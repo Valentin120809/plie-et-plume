@@ -497,3 +497,127 @@ button:focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 2px
 #liste-morceaux { margin: 6px 0 4px; }
 #liste-morceaux li { font-size: .86rem; }
 nav button.survol { color: var(--rose-fonce); }
+
+/* Version 16 : choix des séances, questionnaire, éditeur */
+.haut-seance { margin: 0 0 14px; gap: 8px; }
+.haut-seance .petit-bouton { padding: 8px 12px; font-size: .85rem; }
+.description-seance { font-size: .9rem; margin: -6px 0 14px; opacity: .9; }
+.niveau.perso { background: var(--bleu-fonce); color: var(--blanc); }
+.niveau.en-cours { background: var(--rose-fonce); color: var(--blanc); }
+#intro-perso { margin-top: 10px; }
+.titre-liste { font-size: .9rem; text-transform: uppercase; letter-spacing: .05em; color: var(--rose-fonce); text-align: left; margin: 22px 0 10px; }
+.liste-seances { list-style: none; display: grid; gap: 10px; }
+.seance-vignette { text-align: left; }
+.seance-vignette .famille { line-height: 1.35; }
+.seance-vignette.choisie { border: 2px solid var(--rose-fonce); }
+.question { text-align: left; margin-top: 16px; }
+.question > p { font-weight: 700; color: var(--rose-fonce); font-size: .95rem; margin-bottom: 8px; }
+.question small { display: block; font-weight: 500; color: var(--texte); font-size: .8rem; opacity: .85; }
+.question .segments { display: inline-flex; flex-wrap: wrap; }
+.question .segments button { padding: 8px 12px; }
+.cases { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cases button {
+  font: inherit; font-size: .85rem; color: var(--texte); background: var(--beige); border: 2px solid transparent;
+  border-radius: 16px; padding: 10px 8px; cursor: pointer; transition: background .15s, border-color .15s;
+}
+.cases button[aria-pressed="true"] { background: var(--rose-pale); border-color: var(--rose-fonce); color: var(--rose-fonce); font-weight: 700; }
+#qcm-creer, #editeur-garder { margin-top: 18px; }
+.champ { display: grid; gap: 6px; text-align: left; font-size: .9rem; font-weight: 700; color: var(--rose-fonce); }
+.champ input, .champ select {
+  font: inherit; font-weight: 500; color: var(--texte); background: var(--beige); border: 0; border-radius: 14px; padding: 11px 14px; width: 100%;
+}
+.total-editeur { font-size: .85rem; margin: 14px 0 6px; opacity: .85; }
+.total-editeur:empty { display: none; }
+.liste-editeur { list-style: none; display: grid; gap: 8px; margin-top: 8px; }
+.carte ol.liste-editeur { list-style: none; }
+.liste-editeur li { background: var(--rose-pale); border-radius: 16px; padding: 10px 10px 8px; text-align: left; }
+.ligne-nom strong { color: var(--rose-fonce); font-size: .92rem; }
+.ligne-nom small { margin-left: 6px; font-size: .8rem; opacity: .85; }
+.ligne-outils { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.ligne-outils .duree { min-width: 70px; text-align: center; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.mini {
+  font: inherit; font-weight: 700; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--blanc); color: var(--rose-fonce);
+}
+.mini:disabled { opacity: .35; cursor: default; }
+.mini.rouge { margin-left: auto; background: var(--beige); }
+.ajouter-ex { margin-top: 16px; }
+
+/* Version 16 : l'écran pendant l'exercice, tout l'essentiel en haut */
+#seance.en-seance > header { display: none; }
+#seance.en-seance { padding-top: max(14px, env(safe-area-inset-top)); }
+#seance-en-cours { padding-top: 16px; }
+#seance-en-cours .progression { margin-bottom: 8px; }
+#seance-en-cours .barre { height: 8px; }
+#seance-en-cours h2 { margin-bottom: 4px; }
+.ex-infos { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; }
+.ex-infos .position { margin-top: 0; font-size: .85rem; padding: 3px 12px; }
+#ex-cote { margin: 0; }
+.minuteur.compact { grid-template-columns: auto auto; grid-template-rows: auto auto; justify-content: center; align-items: center; column-gap: 16px; row-gap: 8px; margin: 12px 0 6px; }
+.minuteur.compact .anneau { width: 124px; height: 124px; grid-row: 1 / span 2; }
+.minuteur.compact .anneau .temps { font-size: 1.8rem; }
+.minuteur.compact.fini .temps { font-size: 1.7rem; }
+.minuteur.compact .rond { justify-self: center; }
+.minuteur.compact .reglage-min { gap: 6px; margin: 0; }
+.minuteur.compact .reglage-min .petit-bouton { padding: 7px 10px; font-size: .82rem; }
+.direction {
+  display: inline-grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 8px; margin: 4px auto 8px;
+  background: var(--bleu); border-radius: 18px; padding: 6px 16px;
+}
+.direction span { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; opacity: .8; }
+.direction strong { font-size: 1.25rem; color: var(--rose-fonce); }
+.direction small { grid-column: 1 / -1; font-size: .8rem; opacity: .85; }
+#seance-en-cours .chiffres { margin-top: 4px; }
+#seance-en-cours .temps-mesure { margin-top: 8px; }
+#seance-en-cours .etat-ex { margin: 6px 0 8px; }
+#seance-en-cours .ex-consignes { margin: 4px 0 14px; background: var(--rose-pale); border-radius: 18px; padding: 12px 12px 12px 8px; }
+#seance-en-cours .ex-consignes ul { gap: 8px; font-size: .93rem; }
+#seance-en-cours #ex-voir { margin-top: 10px; }
+.ex-musique { margin: 16px 0 0; text-align: left; }
+.ex-musique > summary {
+  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--beige); border-radius: 16px; padding: 10px 14px; font-weight: 700; color: var(--rose-fonce);
+}
+.ex-musique > summary::-webkit-details-marker { display: none; }
+.ex-musique > summary::after { content: "▾"; transition: transform .2s; }
+.ex-musique[open] > summary::after { transform: rotate(180deg); }
+.ex-musique > summary small { font-weight: 500; font-size: .8rem; color: var(--texte); opacity: .85; margin-left: auto; text-align: right; }
+.ex-musique > .interrupteur { margin-top: 8px; }
+.ex-musique .compte-details { text-align: center; }
+
+/* Version 16 : le miroir */
+#miroir-retour {
+  align-self: flex-start; font: inherit; font-weight: 700; color: var(--rose-fonce); background: var(--blanc);
+  border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer;
+}
+.miroir-carte { padding: 12px; }
+.cadre-miroir { position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 62vh; margin: 0 auto; border-radius: 20px; overflow: hidden; background: #2b1d22; }
+.cadre-miroir video, .cadre-miroir canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cadre-miroir video.retourne { transform: scaleX(-1); }
+#miroir-grille, #miroir-traces { position: absolute; inset: 0; width: 100%; height: 100%; }
+#miroir-grille line { stroke: rgba(255, 253, 252, .55); stroke-width: 1; }
+#miroir-grille line.axe { stroke: var(--bleu-fonce); stroke-width: 2; stroke-dasharray: 8 6; }
+#miroir-traces { pointer-events: none; }
+#miroir-traces.actif { pointer-events: auto; touch-action: none; cursor: crosshair; }
+#miroir-traces .trait { fill: none; stroke: var(--rose); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#miroir-traces .trait.en-cours { stroke-dasharray: 6 5; }
+#miroir-traces .reference { stroke: var(--bleu-fonce); stroke-width: 2; stroke-dasharray: 5 5; }
+#miroir-traces .point { fill: var(--blanc); stroke: var(--rose-fonce); stroke-width: 3; }
+#miroir-traces .etiquette rect { fill: var(--rose-fonce); opacity: .92; }
+#miroir-traces .etiquette text { fill: var(--blanc); font: 700 13px "Quicksand", sans-serif; text-anchor: middle; dominant-baseline: middle; }
+.compte-photo {
+  position: absolute; inset: 0; display: grid; place-items: center; font-size: 6rem; font-weight: 700;
+  color: var(--blanc); text-shadow: 0 4px 20px rgba(0, 0, 0, .4); pointer-events: none;
+}
+.miroir-attente {
+  position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center;
+  color: var(--blanc); background: linear-gradient(180deg, #5a3a45, #2b1d22);
+}
+.miroir-attente p { font-size: .92rem; }
+.outils-miroir { flex-wrap: wrap; }
+#miroir-grilles { display: inline-flex; }
+#miroir-grilles button, #miroir-outil button { padding: 7px 12px; font-size: .85rem; }
+#miroir-mesure { margin-top: 12px; }
+#miroir-outil { display: inline-flex; }
+#miroir-consigne { margin-top: 8px; }
+.ex-musique > summary span { white-space: nowrap; }

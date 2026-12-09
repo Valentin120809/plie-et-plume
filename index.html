@@ -45,6 +45,12 @@
       <h2>Ta séance du jour</h2>
       <p id="accueil-seance"></p>
       <button type="button" class="bouton petit" data-aller="seance">C'est parti</button>
+      <button type="button" class="lien discret" id="accueil-choisir">Choisir une autre séance (11 toutes prêtes, ou la tienne)</button>
+    </section>
+    <section class="carte bleue">
+      <h2>🪞 Le miroir</h2>
+      <p>La caméra de devant comme un miroir de studio, avec une grille pour vérifier ton alignement. Tu peux figer l'image et mesurer un angle (hauteur de jambe, genou, dos).</p>
+      <button type="button" class="bouton petit" data-miroir="accueil">Ouvrir le miroir</button>
     </section>
     <section class="carte bleue" id="installer" hidden>
       <h2>Garde-moi près de toi</h2>
@@ -137,13 +143,83 @@
       <h1>Séance</h1>
     </header>
 
+    <div class="rangee haut-seance" id="seance-actions">
+      <button type="button" class="petit-bouton blanc" id="ouvrir-choix">📚 Changer de séance</button>
+      <button type="button" class="petit-bouton blanc" id="ouvrir-qcm">✨ Une séance pour moi</button>
+      <button type="button" class="petit-bouton blanc" data-miroir="seance">🪞 Miroir</button>
+    </div>
+
+    <section class="carte" id="seance-choix" hidden>
+      <h2>Choisis ta séance</h2>
+      <p class="intro-carte">Touche une séance pour voir son programme. Tu peux aussi répondre à quelques questions pour qu'on t'en prépare une, ou créer la tienne exercice par exercice.</p>
+      <div class="rangee">
+        <button type="button" class="petit-bouton plein" id="choix-qcm">✨ Questionnaire</button>
+        <button type="button" class="petit-bouton" id="choix-creer">＋ Créer ma séance</button>
+      </div>
+      <h3 class="titre-liste" id="titre-mes-seances" hidden>Mes séances</h3>
+      <ul class="liste-seances" id="liste-mes-seances"></ul>
+      <h3 class="titre-liste">Toutes prêtes</h3>
+      <ul class="liste-seances" id="liste-seances-pretes"></ul>
+      <button type="button" class="lien discret" id="choix-fermer">‹ Revenir à ma séance</button>
+    </section>
+
+    <section class="carte" id="seance-qcm" hidden>
+      <h2>Une séance pour moi</h2>
+      <p class="intro-carte">Réponds à ces questions : l'appli choisit les exercices dans le bon ordre (comme un cours) et règle leur durée pour tenir dans ton temps.</p>
+      <div class="question"><p>Ton niveau</p><div class="segments" data-q="niveau"><button type="button" data-v="1">Débutante</button><button type="button" data-v="2">Inter.</button><button type="button" data-v="3">Avancée</button></div></div>
+      <div class="question"><p>Combien de temps as-tu ?</p><div class="segments" data-q="minutes"><button type="button" data-v="10">10 min</button><button type="button" data-v="20">20 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="45">45 min</button></div></div>
+      <div class="question"><p>As-tu une barre (ou une chaise bien stable) ?</p><div class="segments" data-q="barre"><button type="button" data-v="oui">Oui</button><button type="button" data-v="non">Non</button></div></div>
+      <div class="question"><p>Peux-tu sauter ? <small>Sol pas glissant, pas de carrelage, personne qui dort en dessous</small></p><div class="segments" data-q="sauts"><button type="button" data-v="oui">Oui</button><button type="button" data-v="non">Non</button></div></div>
+      <div class="question"><p>Qu'as-tu envie de travailler ? <small>Plusieurs choix possibles</small></p>
+        <div class="cases" data-q="envies">
+          <button type="button" data-v="barre" aria-pressed="false">Technique à la barre</button>
+          <button type="button" data-v="pieds" aria-pressed="false">Pieds et chevilles</button>
+          <button type="button" data-v="bras" aria-pressed="false">Bras et grâce</button>
+          <button type="button" data-v="milieu" aria-pressed="false">Milieu, équilibres</button>
+          <button type="button" data-v="sauts" aria-pressed="false">Sauts</button>
+          <button type="button" data-v="souplesse" aria-pressed="false">Souplesse et détente</button>
+        </div>
+      </div>
+      <p class="aide" id="qcm-aide" aria-live="polite"></p>
+      <button type="button" class="bouton" id="qcm-creer">Créer ma séance</button>
+      <button type="button" class="lien discret" id="qcm-fermer">‹ Annuler</button>
+    </section>
+
+    <section class="carte" id="seance-editeur" hidden>
+      <h2 id="editeur-titre">Créer ma séance</h2>
+      <p class="intro-carte">Ajoute des exercices, change leur ordre avec les flèches et leur durée avec − et +. Tout est gardé sur ton téléphone.</p>
+      <label class="champ">Nom de la séance <input type="text" id="editeur-nom" maxlength="40" placeholder="Ma séance"></label>
+      <p class="total-editeur" id="editeur-total"></p>
+      <ol class="liste-editeur" id="editeur-liste"></ol>
+      <p class="aide" id="editeur-vide">Aucun exercice pour l'instant : choisis-en un juste en dessous.</p>
+      <div class="ajouter-ex">
+        <label class="champ">Ajouter un exercice <select id="editeur-ajout"></select></label>
+        <p class="aide">Les exercices « des deux côtés » s'ajoutent jambe droite puis jambe gauche : tu peux en enlever un.</p>
+      </div>
+      <p class="aide" id="editeur-aide" aria-live="polite"></p>
+      <button type="button" class="bouton" id="editeur-garder">Enregistrer</button>
+      <button type="button" class="lien discret" id="editeur-annuler">‹ Annuler</button>
+    </section>
+
     <section class="carte" id="seance-intro">
       <h2 id="seance-titre"></h2>
-      <div class="etiquettes centre"><span class="niveau debutant">Débutant</span><span class="niveau anime" id="seance-duree"></span></div>
+      <div class="etiquettes centre"><span class="niveau debutant" id="seance-niveau">Débutant</span><span class="niveau anime" id="seance-duree"></span><span class="niveau perso" id="seance-perso" hidden>Ma séance</span></div>
+      <p class="description-seance" id="seance-description"></p>
       <ol id="seance-liste" class="programme"></ol>
       <button type="button" class="interrupteur" data-reglage="auto" aria-pressed="true"><span><strong>Enchaîner tout seul</strong><small>Avant chaque exercice, un compte de <span class="prepa-valeur">10 s</span> pour te placer, puis le minuteur démarre tout seul. Désactivé : tu lances chaque minuteur et tu touches « Suivant ».</small></span></button>
       <button type="button" class="bouton" id="seance-commencer">Commencer</button>
       <p class="aide">Pas de barre ? Le dossier d'une chaise bien stable ou un plan de travail suffit.</p>
+      <div class="rangee" id="intro-perso">
+        <button type="button" class="petit-bouton blanc" id="intro-modifier">✏️ Modifier</button>
+        <button type="button" class="petit-bouton blanc" id="intro-supprimer" hidden>🗑 Supprimer</button>
+      </div>
+      <div class="confirmer" id="confirmer-supprimer" hidden>
+        <p><strong>Supprimer cette séance ?</strong><br>Elle disparaîtra de « Mes séances ». Les séances toutes prêtes ne changent pas.</p>
+        <div class="rangee">
+          <button type="button" class="petit-bouton" id="supprimer-non">Non, je la garde</button>
+          <button type="button" class="petit-bouton plein" id="supprimer-oui">Oui, supprimer</button>
+        </div>
+      </div>
     </section>
 
     <section class="carte bleue" id="seance-avant" hidden>
@@ -171,9 +247,8 @@
       </div>
       <p class="petit-titre" id="ex-num"></p>
       <h2 id="ex-nom"></h2>
-      <span class="niveau intermediaire" id="ex-cote"></span>
-      <p class="position" id="ex-position"></p>
-      <div class="minuteur" id="ex-minuteur">
+      <div class="ex-infos"><span class="niveau intermediaire" id="ex-cote"></span><span class="position" id="ex-position"></span></div>
+      <div class="minuteur compact" id="ex-minuteur">
         <div class="anneau">
           <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="piste" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" pathLength="100"/></svg>
           <span class="temps" role="timer"></span>
@@ -185,18 +260,29 @@
           <button type="button" class="petit-bouton" data-ajout="15">+ 15 s</button>
         </div>
       </div>
+      <p class="direction" id="ex-direction" aria-live="polite" hidden></p>
+      <div class="chiffres" id="ex-chiffres" aria-hidden="true"></div>
+      <div class="temps-mesure" id="ex-temps" aria-hidden="true"></div>
       <p class="etat-ex" id="ex-etat" aria-live="polite"></p>
       <button type="button" class="petit-bouton plein" id="ex-pret" hidden>Je suis prête, on y va</button>
-      <div class="compte-ex" id="ex-compte" hidden>
-        <button type="button" class="interrupteur" data-reglage="rythme" aria-pressed="true"><span><strong>🎹 Musique pendant l'exercice</strong><small><span id="ex-compte-texte"></span> Elle se tait pendant le « Prépare-toi » et les pauses.</small></span></button>
+      <div class="conseils ex-consignes">
+        <ul id="ex-consignes"></ul>
+      </div>
+      <div class="navigation-ex">
+        <button type="button" class="petit-bouton" id="ex-precedent">‹ Précédent</button>
+        <button type="button" class="petit-bouton" id="ex-suivant">Suivant ›</button>
+      </div>
+      <button type="button" class="lien" id="ex-voir">Revoir la fiche du pas</button>
+      <details class="ex-musique compte-ex" id="ex-compte">
+        <summary><span>🎹 Musique et voix</span><small id="ex-resume"></small></summary>
+        <button type="button" class="interrupteur" data-reglage="rythme" aria-pressed="true"><span><strong>Musique pendant l'exercice</strong><small><span id="ex-compte-texte"></span> Elle se tait pendant le « Prépare-toi » et les pauses.</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="annonces" aria-pressed="true"><span><strong>Annonces à voix haute</strong><small>La voix annonce chaque exercice et, sur « 7, 8 », la suite : « devant », « à la seconde », « derrière »… comme un professeur.</small></span></button>
         <div class="compte-details" id="ex-compte-details" hidden>
           <p class="morceau-joue" id="ex-titre"></p>
           <div class="rangee serree">
             <button type="button" class="petit-bouton blanc" id="ex-autre">↻ Un autre morceau</button>
             <button type="button" class="interrupteur compact" data-reglage="piano" aria-pressed="true"><span><strong>Piano</strong></span></button>
           </div>
-          <div class="chiffres" id="ex-chiffres" aria-hidden="true"></div>
-          <div class="temps-mesure" id="ex-temps" aria-hidden="true"></div>
           <div class="rangee serree">
             <button type="button" class="petit-bouton blanc" id="ex-lent">− Plus lent</button>
             <span class="bpm-ex"><strong id="ex-bpm"></strong> /min</span>
@@ -212,15 +298,7 @@
           </div>
           <p class="aide" id="ex-aide-musique"></p>
         </div>
-      </div>
-      <div class="navigation-ex">
-        <button type="button" class="petit-bouton" id="ex-precedent">‹ Précédent</button>
-        <button type="button" class="petit-bouton" id="ex-suivant">Suivant ›</button>
-      </div>
-      <div class="conseils">
-        <ul id="ex-consignes"></ul>
-      </div>
-      <button type="button" class="lien" id="ex-voir">Revoir la fiche du pas</button>
+      </details>
       <button type="button" class="bouton-quitter" id="seance-quitter">✕ Quitter la séance</button>
       <div class="confirmer" id="confirmer-quitter" role="alertdialog" aria-labelledby="quitter-question" hidden>
         <p id="quitter-question"><strong>Quitter la séance ?</strong><br>Tu reviendras au programme et tu recommenceras au début la prochaine fois.</p>
@@ -290,6 +368,62 @@
 
   </main>
 
+  <!-- Miroir -->
+  <main id="miroir" class="ecran" hidden>
+    <button type="button" id="miroir-retour">‹ Retour</button>
+    <header>
+      <h1>Le miroir</h1>
+    </header>
+    <section class="carte miroir-carte">
+      <div class="cadre-miroir" id="cadre-miroir">
+        <video id="miroir-video" playsinline muted autoplay></video>
+        <canvas id="miroir-photo" hidden></canvas>
+        <svg id="miroir-grille" aria-hidden="true"></svg>
+        <svg id="miroir-traces" aria-label="Lignes et angles tracés"></svg>
+        <p class="compte-photo" id="miroir-compte" hidden></p>
+        <div class="miroir-attente" id="miroir-attente">
+          <p id="miroir-message">Touche « Allumer la caméra ». Ton iPhone te demandera la permission : rien n'est enregistré ni envoyé, l'image reste sur l'écran.</p>
+          <button type="button" class="bouton petit" id="miroir-allumer">Allumer la caméra</button>
+        </div>
+      </div>
+      <p class="aide" id="miroir-etat" aria-live="polite"></p>
+      <div class="rangee serree outils-miroir" id="miroir-outils">
+        <div class="segments" id="miroir-grilles" role="group" aria-label="Grille">
+          <button type="button" data-grille="aucune">Sans grille</button>
+          <button type="button" data-grille="aplomb">Aplomb</button>
+          <button type="button" data-grille="carreaux">Carreaux</button>
+        </div>
+      </div>
+      <div class="rangee serree outils-miroir">
+        <button type="button" class="petit-bouton plein" id="miroir-figer">📸 Figer</button>
+        <button type="button" class="petit-bouton" id="miroir-retardateur">⏱ Figer dans 5 s</button>
+        <button type="button" class="petit-bouton blanc" id="miroir-camera" aria-label="Changer de caméra">🔄</button>
+      </div>
+      <div id="miroir-mesure" hidden>
+        <div class="segments" id="miroir-outil" role="group" aria-label="Outil de mesure">
+          <button type="button" data-outil="ligne">📏 Ligne</button>
+          <button type="button" data-outil="angle">📐 Angle</button>
+        </div>
+        <p class="aide" id="miroir-consigne"></p>
+        <div class="rangee serree">
+          <button type="button" class="petit-bouton blanc" id="miroir-effacer">Effacer les traits</button>
+          <button type="button" class="petit-bouton" id="miroir-reprendre">▶ Revenir au miroir</button>
+        </div>
+      </div>
+    </section>
+    <section class="carte conseils">
+      <h2>Comment t'en servir</h2>
+      <ul>
+        <li>Pose ton iPhone debout à environ 2 à 3 mètres, à hauteur de hanches, pour te voir en entier.</li>
+        <li><strong>Aplomb</strong> : la ligne du milieu doit passer par ta tête, ton bassin et ta cheville de terre.</li>
+        <li><strong>Figer dans 5 s</strong> : le temps de te mettre en position, puis l'image s'arrête.</li>
+        <li><strong>Ligne</strong> : touche deux points (par exemple la hanche et la cheville) : l'appli donne l'angle avec la verticale.</li>
+        <li><strong>Angle</strong> : touche trois points, le sommet au milieu (hanche, genou, cheville) : l'appli donne l'angle au genou. 180° = jambe tendue.</li>
+        <li>Une mesure sur photo est approximative : elle sert à progresser, pas à se juger.</li>
+      </ul>
+    </section>
+  </main>
+
   <!-- Réglages -->
   <main id="reglages" class="ecran" hidden>
     <header>
@@ -307,6 +441,7 @@
         <button type="button" class="interrupteur" data-reglage="auto" aria-pressed="true"><span><strong>Enchaîner les exercices tout seul</strong><small>Un compte « Prépare-toi » avant chaque exercice, puis le minuteur démarre tout seul et la séance avance sans toucher l'écran. Avec les bips activés, un carillon marque la fin de chaque exercice et deux notes vives le départ du suivant, même écran verrouillé.</small></span></button>
         <div class="interrupteur sans-bouton" id="reglage-prepa"><span><strong>Temps pour te placer</strong><small>Entre deux exercices, en mode automatique.</small></span><div class="segments" id="prepa-choix" role="group" aria-label="Temps pour te placer"></div></div>
         <button type="button" class="interrupteur" data-reglage="rythme" aria-pressed="true"><span><strong>Musique pendant les exercices</strong><small>Un morceau au piano, réglé sur le tempo de chaque exercice (ou le métronome, si le piano est coupé). La voix peut compter de 1 à 8 par-dessus. Tu peux aussi tout régler pendant la séance, sous le minuteur.</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="annonces" aria-pressed="true"><span><strong>Annonces à voix haute</strong><small>Pendant « Prépare-toi », la voix dit le nom de l'exercice. Pour les exercices en croix, elle annonce la direction suivante (« devant », « à la seconde », « derrière ») à la place de « 7, 8 », quand la musique joue. Le mode silencieux de l'iPhone peut la couper.</small></span></button>
         <button type="button" class="interrupteur" id="reglage-piano" data-reglage="piano" aria-pressed="true"><span><strong>Piano</strong><small>Coupé : à la place, le tic-tac du métronome (ou seulement la voix qui compte).</small></span></button>
         <button type="button" class="interrupteur" data-reglage="son" aria-pressed="true"><span><strong>Bips de l'appli</strong><small>Les bips de fin du minuteur. Le mode silencieux de l'iPhone les coupe quand même.</small></span></button>
         <button type="button" class="interrupteur" data-reglage="ecran" aria-pressed="true"><span><strong>Garder l'écran allumé</strong><small>Pendant une séance et quand le minuteur tourne.</small></span></button>
@@ -360,7 +495,10 @@
   <script src="morceaux.js"></script>
   <script src="piano.js"></script>
   <script src="metronome.js"></script>
+  <script src="seances.js"></script>
   <script src="seance.js"></script>
+  <script src="seances-ui.js"></script>
+  <script src="miroir.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

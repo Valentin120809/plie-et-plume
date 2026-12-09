@@ -56,6 +56,11 @@ def accompagner(spans, style):
             i += 1
     return ev
 
+def varier(ev, L, haut=12, douceur=0.88):
+    """Une 2e fois : la mélodie une octave plus haut, un peu plus légère (comme une pianiste qui reprend la phrase)."""
+    deux = [[e[0] + L, e[1] + (haut if e[4] == "m" and e[1] + haut <= 96 else 0), e[2], e[3] * douceur, e[4]] for e in ev]
+    return ev + deux, 2 * L
+
 M = []
 VOLUMES = {"bach": 2.68, "hymne": 3.7, "canon": 3.63, "fee": 3.29, "schubert": 1.67, "soldats": 2.81, "napolitaine": 2.21, "chopin": 2.94, "berceuse": 2.21, "valse": 2.22, "elise": 4.47, "gymnopedie": 2.74}  # mesurés pour que tous les morceaux sonnent aussi fort
 def morceau(id, titre, auteur, oeuvre, mesure, tempo, pour, ev, L, unite=1.0, licence="Domaine public", source="Mutopia Project"):
@@ -70,37 +75,43 @@ def morceau(id, titre, auteur, oeuvre, mesure, tempo, pour, ev, L, unite=1.0, li
               "pour": pour, "longueur": round(comptes), "licence": licence, "source": source, "notes": flat})
 
 # 4/4
-ev, L = prendre("wtk1-prelude1", [(0, 56), (68, 76)], roles={1: "m", 2: "a"})
+ev, L = prendre("wtk1-prelude1", [(0, 132), (136, 140)], roles={1: "m", 2: "a"})
 morceau("bach", "Prélude en do", "Bach", "Le Clavier bien tempéré, prélude n° 1", "4/4", [50, 60, 76], "pliés, adage", ev, L)
 ev, L = prendre("hymne", [(0, 64)], pistes=[1])
 ev += accompagner(accords_de("hymne", 2, 0, 64), "arpege")
+ev, L = varier(ev, L)
 morceau("hymne", "Hymne à la joie", "Beethoven", "Symphonie n° 9", "4/4", [60, 72, 96], "relevés, pliés", ev, L, source="arrangement de Plié et Plume")
-ev, L = prendre("CanonInD", [(0, 64)])
+ev, L = prendre("CanonInD", [(0, 176)])
 cycle = [[62, 66, 69], [57, 61, 64], [59, 62, 66], [54, 57, 61], [55, 59, 62], [50, 54, 57], [55, 59, 62], [57, 61, 64]]
-ev += accompagner([(2 * i, 2, cycle[i % 8]) for i in range(32)], "canon")
+ev += accompagner([(2 * i, 2, cycle[i % 8]) for i in range(88)], "canon")
 morceau("canon", "Canon", "Pachelbel", "Canon en ré", "4/4", [50, 66, 84], "échauffement, adage, port de bras", ev, L,
         licence="CC BY 3.0 (Mutopia Project, d'après Jim Paterson)")
 # 2/4
 ev, L = prendre("fee", [(8, 72)], pistes=[1])
 ev += accompagner(accords_de("fee", 2, 8, 72), "pizz")
+ev, L = varier(ev, L)
 morceau("fee", "Danse de la Fée Dragée", "Tchaïkovski", "Casse-Noisette", "2/4", [72, 92, 112], "battements tendus, dégagés", ev, L,
         source="lead sheet de neonscribe (domaine public), accompagnement de Plié et Plume")
-ev, L = prendre("MomentsNo3", [(4, 36)], roles={1: "m", 2: "a"})
+ev, L = prendre("MomentsNo3", [(4, 100)], roles={1: "m", 2: "a"})
 morceau("schubert", "Moment musical n° 3", "Schubert", "Moments musicaux, op. 94", "2/4", [80, 96, 116], "battements tendus", ev, L)
-ev, L = prendre("05MarchOfTheWoodenSoldiers", [(0, 32)], roles={1: "m", 2: "a"})
+ev, L = prendre("05MarchOfTheWoodenSoldiers", [(0, 64)], roles={1: "m", 2: "a"})
+ev, L = varier(ev, L)
 morceau("soldats", "Marche des soldats de bois", "Tchaïkovski", "Album pour enfants, op. 39", "2/4", [88, 104, 126], "petits sauts, marche", ev, L)
 ev, L = prendre("dansenapolitaine", [(0, 32)], pistes=[1, 3, 4], roles={1: "m", 3: "a", 4: "a"})
+ev, L = varier(ev, L)
 morceau("napolitaine", "Danse napolitaine", "Tchaïkovski", "Le Lac des cygnes", "2/4", [96, 112, 132], "petits sauts, allegro", ev, L)
 # 3/4
 ev, L = prendre("chopin_prelude_op28_no7", [(0, 48)], rotation=1, roles={1: "m", 2: "a"})
+ev, L = varier(ev, L)
 morceau("chopin", "Prélude n° 7", "Chopin", "Préludes, op. 28", "3/4", [60, 72, 90], "port de bras, pliés lents", ev, L)
 ev, L = prendre("Wiegenlied_piano_SATB", [(5.5, 53.5)], pistes=[1, 5, 6], rotation=1, roles={1: "m", 5: "a", 6: "a"})
+ev, L = varier(ev, L)
 morceau("berceuse", "Berceuse", "Brahms", "Wiegenlied, op. 49 n° 4", "3/4", [66, 84, 100], "port de bras, adage", ev, L)
-ev, L = prendre("w10-h-moll-cfi", [(0, 48)], rotation=1, roles={1: "m", 2: "a"})
+ev, L = prendre("w10-h-moll-cfi", [(0, 144)], rotation=1, roles={1: "m", 2: "a"})
 morceau("valse", "Valse en si mineur", "Chopin", "Valse op. 69 n° 2", "3/4", [100, 120, 156], "ronds de jambe", ev, L)
-ev, L = prendre("fur_Elise_WoO59", [(0, 12)], rotation=0.5, roles={1: "m", 2: "a"})
+ev, L = prendre("fur_Elise_WoO59", [(0, 12), (22, 58)], rotation=0.5, roles={1: "m", 2: "a"})
 morceau("elise", "Lettre à Élise", "Beethoven", "Für Elise", "3/4", [96, 120, 150], "ronds de jambe, port de bras", ev, L, unite=0.5)
-ev, L = prendre("gymnopedie_1", [(0, 48)], roles={1: "m", 2: "a"})
+ev, L = prendre("gymnopedie_1", [(0, 120)], roles={1: "m", 2: "a"})
 morceau("gymnopedie", "Gymnopédie n° 1", "Satie", "Trois Gymnopédies", "3/4", [60, 76, 92], "étirements, retour au calme", ev, L)
 
 entete = "// Plié et Plume : les morceaux de piano (fichier fabriqué par un script, ne pas modifier à la main)\n" \

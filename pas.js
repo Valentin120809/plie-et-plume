@@ -366,6 +366,384 @@
         "Forcer l'écart sans être échauffée : risque de blessure.",
       ],
     },
+    // ---- Ajoutés en version 16 ----
+    {
+      id: "grand-plie", nom: "Grand plié", niveau: "intermediaire", famille: "Barre",
+      muscles: {
+        quadriceps: "freinent la longue descente et poussent pour remonter",
+        fessiers: "gardent les genoux bien ouverts au-dessus des pieds",
+        adducteurs: "rapprochent les cuisses en remontant",
+        abdos: "gardent le dos droit et le bassin à sa place",
+        mollets: ["s'étirent au fond du plié", "etire"],
+      },
+      sens: "« Grand plié » : on plie les genoux jusqu'en bas, en laissant les talons se soulever (sauf en 2e).",
+      depart: "1re position, une main à la barre, l'autre bras en 2e.",
+      etapes: [
+        "Commence par un demi-plié, puis continue à descendre : les talons quittent le sol à la fin du demi-plié.",
+        "Descends jusqu'à ce que les cuisses soient presque à l'horizontale, le dos bien droit.",
+        "Remonte en reposant les talons le plus tôt possible, puis tends les jambes.",
+        "En 2e, les talons restent au sol pendant tout le grand plié.",
+      ],
+      sentir: [
+        "Le mouvement est continu, sans s'asseoir en bas.",
+        "Les genoux restent au-dessus des pointes de pieds.",
+        "La tête reste haute, comme si tu glissais le long d'un mur.",
+      ],
+      erreurs: [
+        "S'écraser en bas du plié : garde de la tenue dans les cuisses.",
+        "Pencher le buste en avant pour remonter.",
+      ],
+    },
+    {
+      id: "sous-sus", nom: "Sous-sus", niveau: "debutant", famille: "Barre et milieu",
+      muscles: {
+        mollets: "montent et tiennent les demi-pointes",
+        adducteurs: "serrent les jambes l'une contre l'autre",
+        fessiers: "gardent l'en-dehors",
+        abdos: "tiennent le buste bien droit au-dessus des pieds",
+      },
+      sens: "« Dessous-dessus » : un relevé en 5e où les deux pieds se resserrent l'un contre l'autre.",
+      depart: "5e position, en demi-plié, mains à la barre.",
+      etapes: [
+        "Pars d'un demi-plié en 5e.",
+        "Monte sur demi-pointes en rapprochant les pieds sous toi, jambes serrées.",
+        "Tiens un instant, les deux pieds comme un seul.",
+        "Redescends en demi-plié, en gardant le même pied devant.",
+      ],
+      sentir: [
+        "Les jambes se croisent bien haut, jusqu'en haut des cuisses.",
+        "Le poids est au centre, entre les deux pieds.",
+      ],
+      erreurs: [
+        "Les pieds s'écartent en montant : resserre-les sous toi.",
+        "Les chevilles tombent vers l'extérieur.",
+      ],
+    },
+    {
+      id: "battement-jete", nom: "Battement jeté", niveau: "debutant", famille: "Barre et milieu",
+      muscles: {
+        quadriceps: "gardent les deux genoux tendus",
+        mollets: "tendent le pied jusqu'à la pointe",
+        fessiers: "gardent l'en-dehors et lancent la jambe",
+        adducteurs: "ramènent la jambe en fermant la position",
+        abdos: "gardent les hanches immobiles",
+      },
+      sens: "« Battement jeté » (on dit aussi « dégagé ») : un battement tendu qui quitte le sol, juste un peu.",
+      depart: "5e ou 1re position, une main à la barre.",
+      etapes: [
+        "Glisse le pied comme pour un tendu, en brossant le sol.",
+        "Continue : la pointe quitte le sol et s'arrête à hauteur de cheville, environ.",
+        "Repose la pointe au sol et reviens en glissant jusqu'à fermer la position.",
+      ],
+      sentir: [
+        "Le pied brosse le sol à l'aller et au retour.",
+        "Le mouvement est vif et précis, la jambe s'arrête net en l'air.",
+      ],
+      erreurs: [
+        "Lancer trop haut : la hanche monte avec la jambe.",
+        "Plier le genou de la jambe de terre.",
+      ],
+    },
+    {
+      id: "retire", nom: "Retiré (passé)", niveau: "debutant", famille: "Barre et milieu",
+      muscles: {
+        fessiers: "gardent le genou ouvert sur le côté",
+        quadriceps: "tendent la jambe de terre",
+        mollets: "tendent le pied qui monte",
+        abdos: "empêchent la hanche de monter",
+      },
+      sens: "« Retiré » : le pied de la jambe libre vient se poser contre l'autre jambe, sous le genou, genou ouvert. Quand le pied change de côté en passant par là, on dit « passé ».",
+      depart: "5e position, une main à la barre.",
+      etapes: [
+        "Le cou-de-pied : pose d'abord la pointe juste au-dessus de la cheville de la jambe de terre.",
+        "Fais glisser la pointe le long de la jambe jusque sous le genou.",
+        "Le genou s'ouvre sur le côté, le pied reste tendu.",
+        "Redescends par le même chemin et ferme en 5e, devant ou derrière.",
+      ],
+      sentir: [
+        "Les deux hanches restent à la même hauteur.",
+        "La jambe de terre est bien tendue et grande.",
+      ],
+      erreurs: [
+        "Le genou part vers l'avant : ouvre-le sur le côté.",
+        "Le pied est en « faucille » (tordu vers l'intérieur) : garde-le dans l'alignement de la jambe.",
+      ],
+    },
+    {
+      id: "battement-fondu", nom: "Battement fondu", niveau: "intermediaire", famille: "Barre",
+      muscles: {
+        quadriceps: "plient et tendent la jambe de terre en douceur",
+        fessiers: "gardent l'en-dehors des deux jambes",
+        mollets: "tendent le pied qui s'allonge",
+        abdos: "gardent le bassin calme",
+      },
+      sens: "« Fondu » : la jambe de terre plie en même temps que l'autre se replie, puis les deux se tendent ensemble, comme si elles fondaient.",
+      depart: "Pied de travail sur le cou-de-pied, une main à la barre.",
+      etapes: [
+        "Plie la jambe de terre et ramène le pied de travail sur le cou-de-pied.",
+        "Tends les deux jambes en même temps : la jambe libre s'allonge devant, à la seconde ou derrière.",
+        "Pour débuter, la pointe finit au sol ; ensuite, un peu en l'air.",
+      ],
+      sentir: [
+        "Les deux jambes arrivent tendues au même moment.",
+        "Le mouvement est lié, sans à-coup.",
+      ],
+      erreurs: [
+        "Tendre la jambe libre avant la jambe de terre.",
+        "S'asseoir dans la hanche de terre.",
+      ],
+    },
+    {
+      id: "grand-battement", nom: "Grand battement", niveau: "debutant", famille: "Barre et milieu",
+      muscles: {
+        quadriceps: "lèvent la jambe devant et gardent les genoux tendus",
+        fessiers: "lèvent la jambe derrière et gardent l'en-dehors",
+        ischios: ["s'étirent quand la jambe monte devant", "etire"],
+        abdos: "gardent le buste droit pendant que la jambe monte",
+        dos: "soutiennent le buste, surtout quand la jambe est derrière",
+      },
+      sens: "« Grand battement » : la jambe tendue est lancée haut, puis redescend en contrôlant.",
+      depart: "1re ou 5e position, une main à la barre.",
+      etapes: [
+        "Passe par le battement tendu.",
+        "Lance la jambe vers le haut, d'un coup, genou et pied tendus.",
+        "Redescends en freinant, repasse par le tendu et ferme la position.",
+      ],
+      sentir: [
+        "La montée est vive, la descente est contrôlée.",
+        "Le buste reste droit et les épaules basses.",
+      ],
+      erreurs: [
+        "Laisser tomber la jambe : elle doit redescendre en douceur.",
+        "Se pencher en arrière quand la jambe monte devant.",
+      ],
+    },
+    {
+      id: "cambre", nom: "Port de bras cambré", niveau: "intermediaire", famille: "Bras",
+      muscles: {
+        dos: "cambrent le haut du dos et te ramènent",
+        abdos: "protègent le bas du dos pendant le cambré",
+        deltoides: "portent le bras en couronne",
+        ischios: ["s'étirent quand tu te penches en avant", "etire"],
+      },
+      sens: "« Cambré » : le buste se penche en avant ou en arrière, accompagné par le bras.",
+      depart: "5e position, une main à la barre, le bras libre en 2e.",
+      etapes: [
+        "En avant : monte le bras en couronne, puis penche le buste en avant, dos long, jusqu'où tu peux.",
+        "Remonte en déroulant, le bras toujours en couronne.",
+        "En arrière : grandis-toi d'abord, puis cambre le haut du dos, le regard vers ta main.",
+        "Reviens droite, puis ouvre le bras en 2e.",
+      ],
+      sentir: [
+        "Tu t'allonges vers le haut avant de te pencher.",
+        "Le bassin reste au-dessus des pieds.",
+      ],
+      erreurs: [
+        "Plier le bas du dos au lieu du haut.",
+        "Laisser partir les hanches vers l'avant quand tu cambres.",
+      ],
+    },
+    {
+      id: "temps-lie", nom: "Temps lié", niveau: "intermediaire", famille: "Milieu",
+      muscles: {
+        quadriceps: "plient et poussent pour faire passer le poids",
+        fessiers: "gardent l'en-dehors",
+        adducteurs: "referment la position",
+        abdos: "gardent le buste calme pendant le transfert",
+      },
+      sens: "« Temps lié » : un enchaînement fluide où le poids passe d'un pied à l'autre, en avant puis sur le côté.",
+      depart: "5e position, au milieu, bras en préparatoire.",
+      etapes: [
+        "Demi-plié en 5e, les bras en 1re.",
+        "La jambe de devant glisse en 4e devant, toujours plié.",
+        "Fais passer le poids dessus et tends les jambes, l'autre pied pointé derrière, puis ferme en 5e.",
+        "Même chose à la seconde : glisse sur le côté, passe le poids par la 2e et referme.",
+      ],
+      sentir: [
+        "Le poids passe sans à-coup, au niveau du bassin.",
+        "Les bras et la tête accompagnent tout le mouvement.",
+      ],
+      erreurs: [
+        "Monter et descendre pendant le transfert : reste à la même hauteur.",
+        "Oublier le plié au départ.",
+      ],
+    },
+    {
+      id: "arabesque", nom: "Arabesque", niveau: "intermediaire", famille: "Milieu",
+      muscles: {
+        fessiers: "lèvent la jambe derrière",
+        dos: "soutiennent le buste et la jambe",
+        ischios: "aident à lever la jambe arrière",
+        abdos: "évitent de trop cambrer le bas du dos",
+        quadriceps: "tendent la jambe de terre",
+      },
+      sens: "« Arabesque » : une pose sur une jambe, l'autre tendue derrière, le corps allongé de la main à la pointe du pied.",
+      depart: "5e position, au milieu ou une main à la barre.",
+      etapes: [
+        "Fais un tendu derrière.",
+        "Lève la jambe tendue derrière toi, le genou et le pied tournés vers l'extérieur.",
+        "Le buste reste haut et vient juste un peu en avant quand la jambe monte.",
+        "Un bras en avant, l'autre sur le côté, le regard au loin.",
+      ],
+      sentir: [
+        "Une longue ligne du bout des doigts au bout du pied.",
+        "La jambe de terre est bien tendue et le poids dessus.",
+      ],
+      erreurs: [
+        "Ouvrir la hanche de la jambe levée vers le plafond : garde le bassin le plus droit possible.",
+        "Plier le genou de la jambe levée.",
+      ],
+    },
+    {
+      id: "balance", nom: "Balancé", niveau: "intermediaire", famille: "Milieu",
+      muscles: {
+        quadriceps: "plient et amortissent chaque pas",
+        mollets: "montent sur demi-pointes",
+        obliques: "font balancer le buste",
+        abdos: "gardent le centre stable",
+      },
+      sens: "« Balancé » : un pas de valse qui se balance d'un côté à l'autre, sur trois temps.",
+      depart: "5e position, au milieu.",
+      etapes: [
+        "Temps 1 : un pas sur le côté en demi-plié.",
+        "Temps 2 : l'autre pied vient derrière, sur demi-pointe.",
+        "Temps 3 : reviens sur le premier pied, en demi-plié.",
+        "Recommence de l'autre côté, en laissant le buste et les bras suivre.",
+      ],
+      sentir: [
+        "Le premier temps est plus grand, les deux suivants plus petits.",
+        "Le haut du corps accompagne le balancement.",
+      ],
+      erreurs: [
+        "Rester raide : laisse le buste et la tête danser.",
+        "Faire trois pas de même taille.",
+      ],
+    },
+    {
+      id: "saute", nom: "Sauté (temps levé)", niveau: "debutant", famille: "Sauts",
+      muscles: {
+        mollets: "donnent l'impulsion et amortissent la réception",
+        quadriceps: "poussent dans le sol et plient à la réception",
+        fessiers: "gardent l'en-dehors en l'air",
+        abdos: "gardent le buste droit",
+      },
+      sens: "« Sauté » : un petit saut sur place, en gardant la même position des pieds.",
+      depart: "1re position, demi-plié.",
+      etapes: [
+        "Pars du demi-plié et pousse le sol avec tout le pied.",
+        "En l'air, tends les jambes et les pieds.",
+        "Retombe en déroulant : pointes, demi-pointes, puis talons, et finis en demi-plié.",
+      ],
+      sentir: [
+        "Le saut part du plié, pas du haut du corps.",
+        "La réception est douce et silencieuse.",
+      ],
+      erreurs: [
+        "Retomber jambes tendues : plie toujours pour protéger tes genoux.",
+        "Garder les talons levés entre deux sauts.",
+      ],
+      note: "Saute sur un sol qui amortit un peu (parquet, tapis fin), jamais sur du carrelage, et arrête-toi dès que tu fatigues.",
+    },
+    {
+      id: "changement", nom: "Changement de pieds", niveau: "debutant", famille: "Sauts",
+      muscles: {
+        mollets: "donnent l'impulsion et amortissent",
+        quadriceps: "poussent et plient",
+        adducteurs: "serrent les jambes en l'air",
+        fessiers: "gardent l'en-dehors",
+      },
+      sens: "« Changement » : un saut en 5e où le pied de devant passe derrière, en l'air.",
+      depart: "5e position, demi-plié.",
+      etapes: [
+        "Demi-plié en 5e.",
+        "Saute en tendant les jambes, serrées l'une contre l'autre.",
+        "En l'air, échange les pieds : celui de devant passe derrière.",
+        "Retombe en 5e en demi-plié, l'autre pied devant.",
+      ],
+      sentir: [
+        "Les jambes restent serrées en l'air.",
+        "Le changement se fait au dernier moment, pas en écartant les jambes.",
+      ],
+      erreurs: [
+        "Ouvrir les jambes en l'air.",
+        "Atterrir en 1re ou en 3e au lieu de la 5e.",
+      ],
+      note: "Saute sur un sol qui amortit un peu, jamais sur du carrelage.",
+    },
+    {
+      id: "echappe-saute", nom: "Échappé sauté", niveau: "intermediaire", famille: "Sauts",
+      muscles: {
+        mollets: "donnent l'impulsion et amortissent",
+        quadriceps: "poussent et amortissent en 2e",
+        adducteurs: "referment les jambes en 5e",
+        fessiers: "gardent l'en-dehors",
+      },
+      sens: "« Échappé » : les jambes « s'échappent » de la 5e vers la 2e en sautant, puis se referment.",
+      depart: "5e position, demi-plié.",
+      etapes: [
+        "Saute depuis la 5e et ouvre les jambes en l'air.",
+        "Retombe en 2e, en demi-plié.",
+        "Saute de nouveau et referme en 5e, souvent en changeant de pied.",
+      ],
+      sentir: [
+        "Les jambes s'ouvrent à la même largeur à chaque fois.",
+        "Le buste reste immobile au-dessus des jambes.",
+      ],
+      erreurs: [
+        "Ouvrir trop large : les genoux ne sont plus au-dessus des pieds.",
+        "Retomber jambes tendues.",
+      ],
+      note: "Saute sur un sol qui amortit un peu, jamais sur du carrelage.",
+    },
+    {
+      id: "glissade", nom: "Glissade", niveau: "intermediaire", famille: "Sauts",
+      muscles: {
+        quadriceps: "plient et poussent",
+        mollets: "tendent les pieds et amortissent",
+        adducteurs: "referment la 5e",
+        fessiers: "gardent l'en-dehors",
+      },
+      sens: "« Glissade » : un petit pas glissé et sauté sur le côté, qui sert souvent d'élan pour un autre saut.",
+      depart: "5e position, demi-plié.",
+      etapes: [
+        "La jambe de derrière glisse sur le côté, pointe tendue.",
+        "Pousse avec l'autre jambe : les deux jambes sont tendues un instant, près du sol.",
+        "Atterris sur la première jambe en plié, l'autre glisse pour fermer en 5e devant.",
+      ],
+      sentir: [
+        "Le mouvement est rasant, presque collé au sol.",
+        "Les pieds sont tendus pendant le passage.",
+      ],
+      erreurs: [
+        "Sauter trop haut : la glissade reste basse.",
+        "Oublier de refermer en 5e.",
+      ],
+    },
+    {
+      id: "assemble", nom: "Assemblé", niveau: "intermediaire", famille: "Sauts",
+      muscles: {
+        quadriceps: "poussent et amortissent",
+        fessiers: "lancent la jambe et gardent l'en-dehors",
+        adducteurs: "rassemblent les jambes en l'air",
+        mollets: "tendent les pieds et amortissent",
+      },
+      sens: "« Assemblé » : on lance une jambe, on saute, et les deux jambes se rassemblent en l'air avant de retomber en 5e.",
+      depart: "5e position, demi-plié.",
+      etapes: [
+        "La jambe de derrière glisse sur le côté et quitte le sol, comme un jeté.",
+        "Pousse avec l'autre jambe pour sauter.",
+        "En l'air, ramène les deux jambes l'une contre l'autre, tendues.",
+        "Retombe sur les deux pieds en 5e, en demi-plié.",
+      ],
+      sentir: [
+        "Les deux pieds touchent le sol en même temps.",
+        "Les jambes se rejoignent bien en l'air, pas au sol.",
+      ],
+      erreurs: [
+        "Retomber un pied après l'autre.",
+        "Plier la jambe lancée.",
+      ],
+    },
   ];
 
   const $ = (s) => document.querySelector(s);

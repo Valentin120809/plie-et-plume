@@ -24,7 +24,7 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 15, nom: "musique au piano (dont Casse-Noisette) et onglets en verre liquide", date: "8 décembre 2026" };
+  const VERSION_APPLI = { numero: 16, nom: "11 séances toutes prêtes, tes séances et le questionnaire, annonces à voix haute, 15 nouveaux pas, musique plus longue, miroir et angles", date: "9 décembre 2026" };
   $("#version-appli").innerHTML = `<strong>Version ${VERSION_APPLI.numero}</strong><br>${VERSION_APPLI.nom}<br><small>${VERSION_APPLI.date}</small>`;
 
   let logo = lire();
@@ -41,8 +41,10 @@
   // Changement d'écran fluide : le nouvel écran glisse depuis le côté de l'onglet touché,
   // et la pastille bleue du menu glisse jusqu'au nouvel onglet.
   const ORDRE = { bienvenue: -1, accueil: 0, pas: 1, fiche: 1.5, seance: 2, reglages: 3 };
+  // Le miroir s'ouvre depuis l'accueil ou la séance : il glisse juste après cet onglet
+  const ordreDe = (id) => (id === "miroir" ? (ORDRE[$("#miroir").dataset.origine] ?? 0) + 0.5 : ORDRE[id]);
   let actuel = null;
-  const ongletDe = (id) => (id === "fiche" ? ($("#fiche").dataset.origine || "pas") : id);
+  const ongletDe = (id) => (id === "fiche" ? ($("#fiche").dataset.origine || "pas") : id === "miroir" ? ($("#miroir").dataset.origine || "accueil") : id);
 
   // La goutte de verre sous l'onglet choisi. En changeant d'onglet, elle s'étire vers le nouveau
   // puis se resserre, comme une goutte de liquide (effet « Liquid Glass » d'iOS 26).
@@ -124,7 +126,7 @@
 
   function afficher(id) {
     const avant = actuel;
-    const sens = avant === null || avant === id ? 0 : Math.sign(ORDRE[id] - ORDRE[avant]);
+    const sens = avant === null || avant === id ? 0 : Math.sign(ordreDe(id) - ordreDe(avant));
     const menuCache = $("#menu").hidden;
     actuel = id;
     window.scrollTo(0, 0);

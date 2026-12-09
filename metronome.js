@@ -94,9 +94,9 @@ window.METRONOME = (() => {
     if (!parole || voixDebloquee) return;
     try { parole.speak(phrase(" ", 0)); voixDebloquee = true; } catch {}
   }
-  function direChiffre(n, heure) {
+  function direChiffre(n, heure, mot) {
     try {
-      const u = phrase(CHIFFRES[n - 1]);
+      const u = phrase(mot || CHIFFRES[n - 1]);
       u.onstart = () => {
         const ecart = (performance.now() - heure) / 1000;
         if (Math.abs(ecart) < 0.6) latence = Math.min(0.5, Math.max(0, latence + ecart * 0.5));
@@ -109,6 +109,15 @@ window.METRONOME = (() => {
   // ---- Le moteur ----
   let enMarche = false, cible = null, mesure = "4/4", tempo = 80, k = 0, prochain = 0, boucle = null, reprendre = null;
   let morceau = null, compter = true, k0 = 0; // k0 : temps où le morceau a commencé
+  // Annonces (pendant les exercices) : à « 7 » de chaque phrase de 8 temps, la voix annonce la suite
+  // (« devant », « à la seconde »…) à la place de « sept, huit », comme un professeur.
+  let annonces = null, annoncer = false, annonceFaite = -1;
+  const annonceDe = (p) => {
+    if (!annonces?.length) return "";
+    const n = annonces.length;
+    for (let i = 0; i < n; i++) { const a = annonces[(((p - i) % n) + n) % n]; if (a) return a; }
+    return "";
+  };
   const attentes = new Set();
   const ecouteurs = new Set();
   const plusTard = (f, ms) => { const id = setTimeout(() => { attentes.delete(id); f(); }, Math.max(0, ms)); attentes.add(id); };
@@ -122,15 +131,21 @@ window.METRONOME = (() => {
       const b = TEMPS[mesure], pos = k % b;
       const num = b === 3 ? (Math.floor(k / 3) % 8) + 1 : (k % 8) + 1;
       const compte = b !== 3 || pos === 0; // ce temps porte un chiffre
-      const parle = compter && mode === "voix" && compte && voixPossible();
+      const c = b === 3 ? Math.floor(k / 3) : k, p = Math.floor(c / 8); // n° du compte et de la phrase
+      let mot = null;
+      if (compte && annoncer && annonces?.length && voixPossible()) {
+        if (num === 7) { const a = annonces[(p + 1) % annonces.length]; if (a) { mot = a; annonceFaite = p; } }
+        else if (num === 8 && annonceFaite === p) mot = ""; // « huit » est remplacé par l'annonce
+      }
+      const parle = mot !== null ? Boolean(mot) : compter && mode === "voix" && compte && voixPossible();
       const piano = morceau && window.PIANO;
       if (piano && PIANO.pret) PIANO.temps(morceau, k - k0, prochain, 60 / tempo);
       else if (!piano || PIANO.echec) { if (compter) tic(prochain, pos === 0, mode === "voix"); } // pas de piano : tic-tac
       const dans = (prochain - ctx.currentTime) * 1000;
       const heure = performance.now() + dans;
-      const info = { num, pos, b, compte, cible };
+      const info = { num, pos, b, compte, cible, annonce: annonceDe(p), prochaine: num >= 7 ? annonceDe(p + 1) : "" };
       plusTard(() => ecouteurs.forEach((f) => f(info)), dans);
-      if (parle) plusTard(() => direChiffre(num, heure), dans - latence * 1000);
+      if (parle) plusTard(() => direChiffre(num, heure, mot), dans - latence * 1000);
       prochain += 60 / tempo;
       k += 1;
     }
@@ -161,7 +176,20 @@ window.METRONOME = (() => {
     contexte,
     voixPossible,
     // À appeler dans un geste (toucher un bouton) : débloque le son et la voix sur iPhone.
-    reveiller() { contexte(); if (mode === "voix") debloquerVoix(); },
+    reveiller() { contexte(); debloquerVoix(); },
+    // Pendant les exercices : allumer ou éteindre les annonces sans arrêter la musique
+    reglerAnnonces(oui) { annoncer = Boolean(oui) && Boolean(annonces); },
+    // Dire une phrase tout de suite (annonce de l'exercice suivant, par exemple)
+    dire(texte) {
+      if (!parole || !texte) return;
+      try {
+        if (parole.speaking || parole.pending) parole.cancel();
+        const u = phrase(texte);
+        u.rate = 1;
+        parole.speak(u);
+      } catch {}
+    },
+    get annonceActuelle() { return annonceDe(Math.floor((TEMPS[mesure] === 3 ? Math.floor(k / 3) : k) / 8)); },
     demarrer(o = {}) {
       couper();
       if (!contexte()) return;
@@ -170,6 +198,9 @@ window.METRONOME = (() => {
       cible = o.cible || "libre";
       morceau = o.morceau && window.PIANO?.morceau(o.morceau) ? o.morceau : null;
       compter = o.compter !== false;
+      annonces = Array.isArray(o.annonces) && o.annonces.some(Boolean) ? o.annonces : null;
+      annoncer = Boolean(o.annoncer) && Boolean(annonces);
+      annonceFaite = -1;
       k = Math.max(0, Math.floor(o.depart || 0));
       k0 = 0;
       prochain = ctx.currentTime + 0.08;
