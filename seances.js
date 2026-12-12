@@ -246,7 +246,24 @@
         "Pense à une chose réussie pendant la séance.",
       ] },
   ];
+  // Les enchaînements (enchainements.js) remplacent le mouvement répété en boucle.
+  const ENCH = window.ENCHAINEMENTS || {};
+  // La durée d'un passage, en secondes (en 3/4, un temps compté = une mesure de 3 battements)
+  const passage = (c, tempo) => (c.guide.length * 8 * (c.mesure === "3/4" ? 3 : 1) * 60) / tempo;
+  for (const c of C) {
+    const e = ENCH[c.id];
+    if (!e) continue;
+    c.guide = e.phrases;
+    delete c.annonces;
+    c.consignes = [e.resume, "Écoute la voix : elle dit chaque mouvement sur son temps. L'écran montre le mouvement en cours et le suivant.", c.consignes[c.consignes.length - 1]];
+    c.duree = Math.round(passage(c, c.tempo) / 5) * 5;
+  }
   const CATALOGUE = Object.fromEntries(C.map((c, ordre) => [c.id, { ...c, ordre }]));
+  // La durée tombe sur un nombre entier de passages de l'enchaînement (au moins un)
+  function dureeGuidee(id, tempo, voulue) {
+    const c = CATALOGUE[id], p = passage(c, tempo);
+    return Math.round(Math.max(1, Math.round(voulue / p)) * p) + 1;
+  }
 
   // Un exercice prêt à faire (`cote` : "droite" ou "gauche" pour un exercice à deux côtés)
   function exercice(id, cote, duree) {
@@ -258,7 +275,8 @@
       ex: id, nom: c.nom,
       cote: c.cotes && cote ? noms[gauche ? 1 : 0] : undefined, coteBrut: c.cotes ? cote : undefined,
       position: c.position.replace("{main}", gauche ? "droite" : "gauche"),
-      duree: Math.round(duree || c.duree), pas: c.pas, mesure: c.mesure,
+      duree: c.guide ? dureeGuidee(id, gauche && c.tempo2 ? c.tempo2 : c.tempo, duree || c.duree) : Math.round(duree || c.duree),
+      dureeVoulue: Math.round(duree || c.duree), guide: c.guide, pas: c.pas, mesure: c.mesure,
       tempo: gauche && c.tempo2 ? c.tempo2 : c.tempo, morceau: gauche && c.morceau2 ? c.morceau2 : c.morceau,
       compter: c.compter, annonces: c.annonces,
       consignes: gauche ? [`Tourne-toi : le même exercice ${c.cotesNoms ? "de l'autre côté" : "avec la jambe gauche"}.`, ...c.consignes] : c.consignes,
@@ -382,5 +400,5 @@
     };
   }
 
-  window.SEANCES = { CATALOGUE, FAMILLES, SEANCES_PRETES, exercice, developper, aplatir, creerSeanceQCM };
+  window.SEANCES = { CATALOGUE, FAMILLES, SEANCES_PRETES, exercice, developper, aplatir, creerSeanceQCM, dureeGuidee };
 })();

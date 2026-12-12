@@ -114,7 +114,8 @@
     <div id="vue-quiz" hidden>
       <section class="carte" id="quiz-intro">
         <h2>Teste-toi</h2>
-        <p>Dix questions tirées du lexique : tantôt on te donne le mot, tantôt sa définition. À la fin, tu vois les mots à revoir.</p>
+        <p>Dix questions tirées du lexique : tantôt on te donne le mot, tantôt sa définition. À la fin, tu vois les mots à revoir. Choisis ton niveau.</p>
+        <div class="segments" id="quiz-niveaux" role="group" aria-label="Niveau du quiz"></div>
         <p class="aide" id="quiz-meilleur"></p>
         <button type="button" class="bouton petit" id="quiz-lancer">Commencer le quiz</button>
       </section>
@@ -132,6 +133,7 @@
         <p class="mot-doux" id="quiz-mot-doux"></p>
         <div id="quiz-rates"></div>
         <button type="button" class="bouton petit" id="quiz-relancer">Rejouer</button>
+        <button type="button" class="petit-bouton blanc" id="quiz-autre-niveau">Changer de niveau</button>
       </section>
     </div>
   </main>
@@ -336,7 +338,7 @@
       <details class="ex-musique compte-ex" id="ex-compte">
         <summary><span>🎹 Musique et voix</span><small id="ex-resume"></small></summary>
         <button type="button" class="interrupteur" data-reglage="rythme" aria-pressed="true"><span><strong>Musique pendant l'exercice</strong><small><span id="ex-compte-texte"></span> Elle se tait pendant le « Prépare-toi » et les pauses.</small></span></button>
-        <button type="button" class="interrupteur" data-reglage="annonces" aria-pressed="true"><span><strong>Annonces à voix haute</strong><small>La voix annonce chaque exercice et, sur « 7, 8 », la suite : « devant », « à la seconde », « derrière »… comme un professeur.</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="annonces" aria-pressed="true"><span><strong>Annonces à voix haute</strong><small>La voix annonce chaque exercice et dit les mouvements : « plie », « relève », « devant », « en dehors »… comme un professeur.</small></span></button>
         <div class="compte-details" id="ex-compte-details" hidden>
           <p class="morceau-joue" id="ex-titre"></p>
           <div class="rangee serree">
@@ -579,6 +581,7 @@
   <script src="morceaux.js"></script>
   <script src="piano.js"></script>
   <script src="metronome.js"></script>
+  <script src="enchainements.js"></script>
   <script src="seances.js"></script>
   <script src="seance.js"></script>
   <script src="seances-ui.js"></script>

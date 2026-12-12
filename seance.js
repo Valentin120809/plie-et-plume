@@ -267,6 +267,20 @@
         fini = false;
         maj();
       },
+      // Le même nombre de temps à un autre tempo : tout le minuteur s'allonge ou raccourcit
+      etirer(f) {
+        const nouveau = reste * f;
+        if (fin) fin += (nouveau - reste) * 1000;
+        duree *= f;
+        reste = nouveau;
+        maj();
+      },
+      rendre(s) {
+        if (s <= 0) return;
+        const nouveau = Math.min(duree, reste + s);
+        if (fin) fin += (nouveau - reste) * 1000;
+        reste = nouveau;
+      },
       avancer,
       get duree() { return duree; },
       get reste() { return reste; },
@@ -338,6 +352,29 @@
   let TOTAL = SEANCE.exercices.reduce((s, e) => s + e.duree, 0);
   let index = 0;
   let phase = "exercice"; // "prepa" (Prépare-toi, mode automatique) ou "exercice"
+  // ---- Tes choix pendant une séance (tempo, morceau) : gardés pour les fois d'après ----
+  const lirePerso = () => { try { return JSON.parse(localStorage.getItem("ex-perso") || "{}") || {}; } catch { return {}; } };
+  const ecrirePerso = (p) => { try { localStorage.setItem("ex-perso", JSON.stringify(p)); } catch {} };
+  const cleCote = (e) => `morceau-${e.coteBrut || "seul"}`;
+  function appliquerPerso(e) {
+    e.tempoBase ??= e.tempo;
+    e.morceauBase ??= e.morceau;
+    const p = lirePerso()[e.ex] || {};
+    const m = p[cleCote(e)];
+    e.tempo = e.tempoBase && p.tempo ? METRONOME.borne(p.tempo) : e.tempoBase;
+    e.morceau = m && window.PIANO?.morceau(m)?.mesure === e.mesure ? m : e.morceauBase;
+    if (e.guide) e.duree = S.dureeGuidee(e.ex, e.tempo, e.dureeVoulue);
+  }
+  function retenir(e, cle, valeur) {
+    const p = lirePerso();
+    p[e.ex] = { ...p[e.ex], [cle]: valeur };
+    ecrirePerso(p);
+    SEANCE.exercices.forEach(appliquerPerso);
+    TOTAL = SEANCE.exercices.reduce((s, x) => s + x.duree, 0);
+    construireBarre();
+    majProgramme();
+    majProgression();
+  }
   const nomComplet = (e) => `${e.nom}${e.cote ? ` (${e.cote})` : ""}`;
 
   // ---- « Musique pendant l'exercice » : le piano (ou le métronome) pendant l'exercice ----
@@ -383,9 +420,15 @@
       && Boolean(e.tempo) && (piano || e.compter !== false) && document.visibilityState === "visible";
     const leMien = METRONOME.enMarche && METRONOME.cible === "ex";
     if (doit && !leMien) {
-      const depart = reprise?.index === index ? reprise.k : 0;
+      let depart = reprise?.index === index ? reprise.k : 0;
+      if (e.guide) {
+        // La voix reprend au début de la phrase correspondant au minuteur, qui recule d'autant
+        const battements = (Math.max(0, minEx.duree - minEx.reste) * tempoEx) / 60;
+        depart = Math.floor(battements / phrase(e.mesure)) * phrase(e.mesure);
+        minEx.rendre(((battements - depart) * 60) / tempoEx);
+      }
       METRONOME.demarrer({ mesure: e.mesure, tempo: tempoEx, cible: "ex", morceau: piano, compter: e.compter !== false, depart,
-        annonces: e.annonces, annoncer: reglage("annonces") });
+        annonces: e.annonces, guide: e.guide, annoncer: reglage("annonces") });
       reprise = null;
     } else if (!doit && leMien) {
       // Pause au milieu de l'exercice : on retient où on en était (début de la phrase en cours)
@@ -413,8 +456,12 @@
   });
   document.addEventListener("piano-pret", () => majLigneCompte());
   function changerTempoEx(d) {
+    const e = SEANCE.exercices[index], ancien = tempoEx;
     tempoEx = METRONOME.borne(tempoEx + d);
     if (METRONOME.enMarche && METRONOME.cible === "ex") METRONOME.regler({ tempo: tempoEx });
+    retenir(e, "tempo", tempoEx);
+    // Un enchaînement dure un nombre de temps fixe : le temps restant suit le tempo
+    if (e.guide && phase === "exercice") minEx.etirer(ancien / tempoEx);
     majLigneCompte();
   }
   $("#ex-lent").addEventListener("click", () => changerTempoEx(-5));
@@ -426,10 +473,15 @@
     const i = liste.findIndex((m) => m.id === morceauEx);
     morceauEx = liste[(i + 1) % liste.length].id;
     reprise = null;
+    retenir(e, cleCote(e), morceauEx);
     METRONOME.reveiller();
     if (METRONOME.enMarche && METRONOME.cible === "ex") METRONOME.regler({ morceau: morceauEx });
     majLigneCompte();
   });
+
+  const panneau = $("#ex-compte");
+  try { panneau.open = localStorage.getItem("panneau-musique") === "oui"; } catch {}
+  panneau.addEventListener("toggle", () => { try { localStorage.setItem("panneau-musique", panneau.open ? "oui" : "non"); } catch {} });
 
   // ---- La barre de progression : un morceau par exercice, à la taille de sa durée ----
   let morceaux = [];
@@ -519,6 +571,8 @@
     N = SEANCE.exercices.length;
     TOTAL = SEANCE.exercices.reduce((s, e) => s + e.duree, 0);
     index = 0;
+    SEANCE.exercices.forEach(appliquerPerso);
+    TOTAL = SEANCE.exercices.reduce((s, e) => s + e.duree, 0);
     construireBarre();
     majProgramme();
     montrer(intro);
@@ -561,7 +615,7 @@
     morceauEx = e.morceau || null;
     reprise = null;
     majLigneCompte();
-    montrerDirection(METRONOME.mot(e.annonces?.find(Boolean) || ""), "");
+    montrerDirection(e.guide ? METRONOME.mot(e.guide[0][0]) : METRONOME.mot(e.annonces?.find(Boolean) || ""), "");
     annoncerExercice(i);
     if (reglage("auto")) {
       montrerPhase("prepa");

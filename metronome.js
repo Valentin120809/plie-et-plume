@@ -94,9 +94,18 @@ window.METRONOME = (() => {
     if (!parole || voixDebloquee) return;
     try { parole.speak(phrase(" ", 0)); voixDebloquee = true; } catch {}
   }
+  // Tant qu'une annonce est en train d'être dite, les chiffres se taisent : sinon ils la coupent.
+  let finAnnonce = 0, numeroAnnonce = 0;
+  const proteger = (u, texte) => {
+    const g = ++numeroAnnonce;
+    finAnnonce = performance.now() + Math.min(6000, 400 + texte.length * 80);
+    u.onend = u.onerror = () => { if (g === numeroAnnonce) finAnnonce = 0; };
+  };
   function direChiffre(n, heure, mot) {
     try {
+      if (!mot && performance.now() < finAnnonce) return;
       const u = phrase(mot || CHIFFRES[n - 1]);
+      if (mot) proteger(u, mot);
       u.onstart = () => {
         const ecart = (performance.now() - heure) / 1000;
         if (Math.abs(ecart) < 0.6) latence = Math.min(0.5, Math.max(0, latence + ecart * 0.5));
@@ -112,6 +121,18 @@ window.METRONOME = (() => {
   // Annonces (pendant les exercices) : à « 7 » de chaque phrase de 8 temps, la voix annonce la suite
   // (« devant », « à la seconde »…) à la place de « sept, huit », comme un professeur.
   let annonces = null, annoncer = false, annonceFaite = -1;
+  // Enchaînement (option `guide`) : une liste de phrases de 8 temps, avec le mot à dire sur chaque temps.
+  let guide = null;
+  // Le mot du temps compté n° c (ou le premier trouvé en avançant de `pas` temps)
+  const motGuide = (c, pas, max) => {
+    for (let i = 0; i < max; i++) {
+      const x = c + i * pas;
+      if (x < 0) break;
+      const m = guide[Math.floor(x / 8) % guide.length][x % 8];
+      if (m) return motCote(m);
+    }
+    return "";
+  };
   // Réglage « Mot pour le côté » : la voix dit « à la seconde » (mot de la méthode française) ou « côté »
   const motCote = (a) => {
     try { return a === "à la seconde" && localStorage.getItem("reglage-cote") === "oui" ? "côté" : a; } catch { return a; }
@@ -137,7 +158,10 @@ window.METRONOME = (() => {
       const compte = b !== 3 || pos === 0; // ce temps porte un chiffre
       const c = b === 3 ? Math.floor(k / 3) : k, p = Math.floor(c / 8); // n° du compte et de la phrase
       let mot = null;
-      if (compte && annoncer && annonces?.length && voixPossible()) {
+      if (compte && annoncer && guide && voixPossible()) {
+        const m = guide[p % guide.length][num - 1];
+        if (m) mot = motCote(m);
+      } else if (compte && annoncer && annonces?.length && voixPossible()) {
         if (num === 7) { const a = annonces[(p + 1) % annonces.length]; if (a) { mot = a; annonceFaite = p; } }
         else if (num === 8 && annonceFaite === p) mot = ""; // « huit » est remplacé par l'annonce
       }
@@ -147,7 +171,9 @@ window.METRONOME = (() => {
       else if (!piano || PIANO.echec) { if (compter) tic(prochain, pos === 0, mode === "voix"); } // pas de piano : tic-tac
       const dans = (prochain - ctx.currentTime) * 1000;
       const heure = performance.now() + dans;
-      const info = { num, pos, b, compte, cible, annonce: annonceDe(p), prochaine: num >= 7 ? annonceDe(p + 1) : "" };
+      const info = { num, pos, b, compte, cible,
+        annonce: guide ? motGuide(c, -1, 8) : annonceDe(p),
+        prochaine: guide ? motGuide(c + 1, 1, 16) : num >= 7 ? annonceDe(p + 1) : "" };
       plusTard(() => ecouteurs.forEach((f) => f(info)), dans);
       if (parle) plusTard(() => direChiffre(num, heure, mot), dans - latence * 1000);
       prochain += 60 / tempo;
@@ -165,6 +191,7 @@ window.METRONOME = (() => {
     prevus.forEach((o) => { try { o.stop(0); } catch {} });
     prevus.clear();
     try { parole?.cancel(); } catch {}
+    finAnnonce = 0;
     window.PIANO?.couper();
   }
 
@@ -183,7 +210,7 @@ window.METRONOME = (() => {
     reveiller() { contexte(); debloquerVoix(); },
     mot: motCote,
     // Pendant les exercices : allumer ou éteindre les annonces sans arrêter la musique
-    reglerAnnonces(oui) { annoncer = Boolean(oui) && Boolean(annonces); },
+    reglerAnnonces(oui) { annoncer = Boolean(oui) && Boolean(annonces || guide); },
     // Dire une phrase tout de suite (annonce de l'exercice suivant, par exemple)
     dire(texte) {
       if (!parole || !texte) return;
@@ -191,6 +218,7 @@ window.METRONOME = (() => {
         if (parole.speaking || parole.pending) parole.cancel();
         const u = phrase(texte);
         u.rate = 1;
+        proteger(u, texte);
         parole.speak(u);
       } catch {}
     },
@@ -204,7 +232,8 @@ window.METRONOME = (() => {
       morceau = o.morceau && window.PIANO?.morceau(o.morceau) ? o.morceau : null;
       compter = o.compter !== false;
       annonces = Array.isArray(o.annonces) && o.annonces.some(Boolean) ? o.annonces.map(motCote) : null;
-      annoncer = Boolean(o.annoncer) && Boolean(annonces);
+      guide = o.guide?.length ? o.guide : null;
+      annoncer = Boolean(o.annoncer) && Boolean(annonces || guide);
       annonceFaite = -1;
       k = Math.max(0, Math.floor(o.depart || 0));
       k0 = 0;

@@ -57,6 +57,11 @@
     { mot: "Balancé", court: "Pas de valse en trois temps, avec un léger balancement du corps.", detail: "Il se danse en trois temps, comme une valse.", cat: "Sauts", pas: ["balance"] }
   ];
 
+  // Niveau de chaque mot pour le quiz : ceux qui ne sont pas listés ici sont « intermédiaire »
+  const FACILES = ["La barre", "Au milieu", "Révérence", "Devant, derrière, à la seconde", "À terre", "En l'air", "Demi-pointe", "Positions des pieds", "Plié", "Tendu", "Relevé", "Sauté", "Pirouette", "Port de bras", "Grand battement"];
+  const DIFFICILES = ["Allegro", "Aplomb", "Effacé", "Épaulement", "Fondu", "Frappé", "Développé", "Attitude", "Repère (spotting)", "Temps lié", "Assemblé", "Entrechat", "Ballon", "Pas de bourrée", "Balancé"];
+  LEXIQUE.forEach((t) => { t.niveau = FACILES.includes(t.mot) ? 1 : DIFFICILES.includes(t.mot) ? 3 : 2; });
+
   // ---------- Lexique ----------
   const ordreCat = [...new Set(LEXIQUE.map((t) => t.cat))];
   const nomPas = (id) => PAS.find((p) => p.id === id)?.nom || id;
@@ -92,24 +97,35 @@
   // ---------- Quiz ----------
   const NB = 10;
   const mele = (t) => { const a = [...t]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const NIVEAUX_QUIZ = { 1: "Débutant", 2: "Intermédiaire", 3: "Avancé" };
+  const AIDES = {
+    1: "Les mots de base, avec 3 réponses au choix.",
+    2: "Des mots plus précis, avec 4 réponses au choix.",
+    3: "Les mots difficiles, avec 4 réponses proches les unes des autres.",
+  };
   let manche = null;
-  const lireMeilleur = () => { try { return Number(localStorage.getItem("quiz-meilleur")) || 0; } catch { return 0; } };
+  let niveau = (() => { try { return Number(localStorage.getItem("quiz-niveau")) || 1; } catch { return 1; } })();
+  const lireMeilleur = () => { try { return Number(localStorage.getItem(`quiz-meilleur-${niveau}`)) || 0; } catch { return 0; } };
 
   function accueilQuiz() {
     manche = null;
     const m = lireMeilleur();
-    $("#quiz-meilleur").textContent = m ? `Ton meilleur score : ${m} / ${NB}.` : "Pas encore de score : lance ta première manche.";
+    $("#quiz-meilleur").textContent = `${AIDES[niveau]} ${m ? `Ton meilleur score à ce niveau : ${m} / ${NB}.` : "Pas encore de score à ce niveau."}`;
+    document.querySelectorAll("#quiz-niveaux button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.niveau) === niveau)));
     $("#quiz-intro").hidden = false;
     $("#quiz-jeu").hidden = true;
     $("#quiz-fin").hidden = true;
   }
   function lancer() {
-    const termes = mele(LEXIQUE).slice(0, NB);
+    const termes = mele(LEXIQUE.filter((t) => t.niveau === niveau)).slice(0, NB);
     manche = {
       i: 0, score: 0, rates: [],
       questions: termes.map((t) => {
         const sensMot = Math.random() < 0.5; // « que veut dire ce mot ? » ou « quel mot correspond ? »
-        const faux = mele(LEXIQUE.filter((x) => x !== t)).slice(0, 3);
+        const autres = mele(LEXIQUE.filter((x) => x !== t));
+        // Niveau avancé : les mauvaises réponses viennent d'abord de la même famille
+        if (niveau === 3) autres.sort((a, b) => (b.cat === t.cat) - (a.cat === t.cat));
+        const faux = autres.slice(0, niveau === 1 ? 2 : 3);
         return { t, sensMot, options: mele([t, ...faux]) };
       }),
     };
@@ -148,7 +164,7 @@
   function suite() {
     if (manche.i < NB - 1) { manche.i++; question(); return; }
     const meilleur = Math.max(lireMeilleur(), manche.score);
-    try { localStorage.setItem("quiz-meilleur", String(meilleur)); } catch {}
+    try { localStorage.setItem(`quiz-meilleur-${niveau}`, String(meilleur)); } catch {}
     $("#quiz-jeu").hidden = true;
     $("#quiz-fin").hidden = false;
     $("#quiz-score").textContent = `${manche.score} / ${NB}`;
@@ -158,6 +174,15 @@
       : "";
   }
   $("#quiz-lancer").addEventListener("click", lancer);
+  $("#quiz-niveaux").innerHTML = Object.entries(NIVEAUX_QUIZ).map(([n, nom]) => `<button type="button" data-niveau="${n}">${nom}</button>`).join("");
+  $("#quiz-niveaux").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-niveau]");
+    if (!b) return;
+    niveau = Number(b.dataset.niveau);
+    try { localStorage.setItem("quiz-niveau", String(niveau)); } catch {}
+    accueilQuiz();
+  });
+  $("#quiz-autre-niveau").addEventListener("click", accueilQuiz);
   $("#quiz-relancer").addEventListener("click", lancer);
   $("#quiz-options").addEventListener("click", (e) => { const b = e.target.closest(".reponse"); if (b && !b.disabled) repondre(Number(b.dataset.k)); });
   $("#quiz-suite").addEventListener("click", suite);
