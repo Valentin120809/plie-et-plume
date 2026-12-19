@@ -7,7 +7,7 @@
   if (!S || !API) return;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
-  const NIVEAUX = { 1: ["debutant", "Débutant"], 2: ["intermediaire", "Intermédiaire"], 3: ["avance", "Avancé"] };
+  const NIVEAUX = { 1: ["debutant", t("Débutant")], 2: ["intermediaire", t("Intermédiaire")], 3: ["avance", t("Avancé")] };
   const enMots = (s) => (s % 60 ? (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}`) : `${s / 60} min`);
   const echapper = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -114,8 +114,8 @@
       b.setAttribute("aria-pressed", String(b.dataset.v === reponses[grp.dataset.q]))));
     $$("#seance-qcm .cases button").forEach((b) => b.setAttribute("aria-pressed", String(reponses.envies.has(b.dataset.v))));
     const aide = [];
-    if (reponses.envies.has("sauts") && reponses.sauts === "non") aide.push("Tu as répondu que tu ne peux pas sauter : il n'y aura pas de sauts.");
-    if (reponses.barre === "non") aide.push("Sans barre : les exercices de barre sont remplacés par des exercices au milieu.");
+    if (reponses.envies.has("sauts") && reponses.sauts === "non") aide.push(t("Tu as répondu que tu ne peux pas sauter : il n'y aura pas de sauts."));
+    if (reponses.barre === "non") aide.push(t("Sans barre : les exercices de barre sont remplacés par des exercices au milieu."));
     $("#qcm-aide").textContent = aide.join(" ");
   }
   $("#seance-qcm").addEventListener("click", (e) => {
@@ -154,7 +154,7 @@
     const items = Object.values(S.CATALOGUE).filter((c) => c.famille === f);
     if (!items.length) return "";
     return `<optgroup label="${S.FAMILLES[f]}">${items.map((c) =>
-      `<option value="${c.id}">${c.nom}${c.cotes ? " (2 côtés)" : ""} · ${NIVEAUX[c.niveau][1]}${c.saut ? " · saut" : ""}</option>`).join("")}</optgroup>`;
+      `<option value="${c.id}">${c.nom}${c.cotes ? ` (${t("2 côtés")})` : ""} · ${NIVEAUX[c.niveau][1]}${c.saut ? ` · ${t("saut")}` : ""}</option>`).join("")}</optgroup>`;
   }).join("");
   function ouvrirEditeur(def, id) {
     brouillon = { id, nom: def.nom || "", lignes: def.exercices ? S.aplatir(def) : [] };
@@ -171,7 +171,7 @@
     $("#editeur-total").textContent = L.length ? `${L.length} exercice${L.length > 1 ? "s" : ""} · ≈ ${Math.max(1, Math.round(total / 60))} min` : "";
     $("#editeur-liste").innerHTML = L.map((l, i) => {
       const c = S.CATALOGUE[l.ex];
-      const cote = l.cote ? (c.cotesNoms ? c.cotesNoms[l.cote === "gauche" ? 1 : 0] : `jambe ${l.cote}`) : "";
+      const cote = l.cote ? (c.cotesNoms ? c.cotesNoms[l.cote === "gauche" ? 1 : 0] : t(`jambe ${l.cote}`)) : "";
       return `<li data-i="${i}">
         <div class="ligne-nom"><strong>${c.nom}</strong>${cote ? `<small>${cote}</small>` : ""}</div>
         <div class="ligne-outils">
@@ -203,7 +203,7 @@
     if (!c) return;
     if (c.cotes) brouillon.lignes.push({ ex: c.id, cote: "droite", duree: c.duree }, { ex: c.id, cote: "gauche", duree: c.duree });
     else brouillon.lignes.push({ ex: c.id, duree: c.duree });
-    $("#editeur-aide").textContent = `Ajouté : ${c.nom}${c.cotes ? " (jambe droite et jambe gauche)" : ""}.`;
+    $("#editeur-aide").textContent = t("Ajouté : {nom}{cotes}.", { nom: c.nom, cotes: c.cotes ? ` (${t("jambe droite et jambe gauche")})` : "" });
     dessinerEditeur();
   });
   $("#editeur-nom").addEventListener("input", (e) => { brouillon.nom = e.target.value; });
@@ -214,7 +214,7 @@
     const id = brouillon.id || `perso-${Date.now()}`;
     const niveau = Math.max(...brouillon.lignes.map((l) => S.CATALOGUE[l.ex].niveau));
     const def = {
-      id, nom: (brouillon.nom || "").trim() || "Ma séance", niveau, perso: true, description: "Créée par toi.",
+      id, nom: (brouillon.nom || "").trim() || t("Ma séance"), niveau, perso: true, description: t("Créée par toi."),
       exercices: brouillon.lignes.map((l) => ({ ex: l.ex, duree: l.duree, ...(l.cote ? { cote: l.cote } : {}) })),
     };
     const mes = lireMes().filter((x) => x.id !== id);

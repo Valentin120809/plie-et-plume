@@ -57,6 +57,9 @@
     { mot: "Balancé", court: "Pas de valse en trois temps, avec un léger balancement du corps.", detail: "Il se danse en trois temps, comme une valse.", cat: "Sauts", pas: ["balance"] }
   ];
 
+  // Les mots restent en français (c'est le vocabulaire à apprendre) ; les explications sont traduites
+  I18N.deep(LEXIQUE, ["court", "detail", "cat"]);
+
   // Niveau de chaque mot pour le quiz : ceux qui ne sont pas listés ici sont « intermédiaire »
   const FACILES = ["La barre", "Au milieu", "Révérence", "Devant, derrière, à la seconde", "À terre", "En l'air", "Demi-pointe", "Positions des pieds", "Plié", "Tendu", "Relevé", "Sauté", "Pirouette", "Port de bras", "Grand battement"];
   const DIFFICILES = ["Allegro", "Aplomb", "Effacé", "Épaulement", "Fondu", "Frappé", "Développé", "Attitude", "Repère (spotting)", "Temps lié", "Assemblé", "Entrechat", "Ballon", "Pas de bourrée", "Balancé"];
@@ -68,14 +71,14 @@
   function dessinerLexique() {
     const q = simple($("#recherche-mot").value.trim());
     const trouves = LEXIQUE.filter((t) => !q || simple(`${t.mot} ${t.court} ${t.detail}`).includes(q));
-    $("#compte-mots").textContent = trouves.length ? `${trouves.length} mot${trouves.length > 1 ? "s" : ""}` : "Aucun mot ne correspond.";
+    $("#compte-mots").textContent = trouves.length ? t(trouves.length > 1 ? "{n} mots" : "{n} mot", { n: trouves.length }) : t("Aucun mot ne correspond.");
     $("#liste-mots").innerHTML = ordreCat.map((cat) => {
       const mots = trouves.filter((t) => t.cat === cat);
       if (!mots.length) return "";
       return `<li class="categorie-mots"><h2>${cat}</h2><ul>${mots.map((t) => `
-        <li><details class="terme"${q ? " open" : ""}><summary><span class="mot">${t.mot}</span><span class="court">${t.court}</span></summary>
+        <li><details class="terme"${q ? " open" : ""}><summary><span class="mot" translate="no">${t.mot}</span><span class="court">${t.court}</span></summary>
           <p>${t.detail}</p>
-          ${t.pas ? `<p class="liens-pas">${t.pas.map((id) => `<button type="button" class="puce" data-pas="${id}">Fiche : ${nomPas(id)}</button>`).join("")}</p>` : ""}
+          ${t.pas ? `<p class="liens-pas">${t.pas.map((id) => `<button type="button" class="puce" data-pas="${id}">${I18N.t("Fiche : {nom}", { nom: nomPas(id) })}</button>`).join("")}</p>` : ""}
         </details></li>`).join("")}</ul></li>`;
     }).join("");
   }
@@ -103,6 +106,8 @@
     2: "Des mots plus précis, avec 4 réponses au choix.",
     3: "Les mots difficiles, avec 4 réponses proches les unes des autres.",
   };
+  I18N.tous(NIVEAUX_QUIZ);
+  I18N.tous(AIDES);
   let manche = null;
   let niveau = (() => { try { return Number(localStorage.getItem("quiz-niveau")) || 1; } catch { return 1; } })();
   const lireMeilleur = () => { try { return Number(localStorage.getItem(`quiz-meilleur-${niveau}`)) || 0; } catch { return 0; } };
@@ -110,7 +115,7 @@
   function accueilQuiz() {
     manche = null;
     const m = lireMeilleur();
-    $("#quiz-meilleur").textContent = `${AIDES[niveau]} ${m ? `Ton meilleur score à ce niveau : ${m} / ${NB}.` : "Pas encore de score à ce niveau."}`;
+    $("#quiz-meilleur").textContent = `${AIDES[niveau]} ${m ? t("Ton meilleur score à ce niveau : {m} / {nb}.", { m, nb: NB }) : t("Pas encore de score à ce niveau.")}`;
     document.querySelectorAll("#quiz-niveaux button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.niveau) === niveau)));
     $("#quiz-intro").hidden = false;
     $("#quiz-jeu").hidden = true;
@@ -136,13 +141,13 @@
   }
   function question() {
     const q = manche.questions[manche.i];
-    $("#quiz-progres").textContent = `Question ${manche.i + 1} sur ${NB}`;
+    $("#quiz-progres").textContent = t("Question {i} sur {nb}", { i: manche.i + 1, nb: NB });
     $("#quiz-barre").style.width = `${(manche.i / NB) * 100}%`;
     $("#quiz-enonce").innerHTML = q.sensMot
-      ? `Que veut dire <strong>« ${q.t.mot} »</strong> ?`
-      : `Quel mot correspond à : <em>${q.t.court}</em>`;
+      ? t("Que veut dire <strong>« {mot} »</strong> ?", { mot: q.t.mot })
+      : t("Quel mot correspond à : <em>{court}</em>", { court: q.t.court });
     $("#quiz-options").innerHTML = q.options.map((o, k) =>
-      `<button type="button" class="reponse" data-k="${k}">${q.sensMot ? o.court : o.mot}</button>`).join("");
+      `<button type="button" class="reponse" data-k="${k}"${q.sensMot ? "" : ' translate="no"'}>${q.sensMot ? o.court : o.mot}</button>`).join("");
     $("#quiz-retour").hidden = true;
     $("#quiz-suite").hidden = true;
   }
@@ -157,7 +162,7 @@
     const ok = k === bons;
     if (ok) manche.score++; else manche.rates.push(q.t);
     $("#quiz-retour").hidden = false;
-    $("#quiz-retour").innerHTML = `<strong>${ok ? "Bravo !" : "Pas tout à fait."}</strong> « ${q.t.mot} » : ${q.t.court} ${q.t.detail}`;
+    $("#quiz-retour").innerHTML = `<strong>${ok ? t("Bravo !") : t("Pas tout à fait.")}</strong> « ${q.t.mot} » : ${q.t.court} ${q.t.detail}`;
     $("#quiz-suite").hidden = false;
     $("#quiz-suite").textContent = manche.i === NB - 1 ? "Voir mon score" : "Question suivante";
   }
@@ -170,7 +175,7 @@
     $("#quiz-score").textContent = `${manche.score} / ${NB}`;
     $("#quiz-mot-doux").textContent = manche.score === NB ? "Parfait, jolie danseuse !" : manche.score >= 7 ? "Très joli travail !" : "Continue, ça vient !";
     $("#quiz-rates").innerHTML = manche.rates.length
-      ? `<h2>À revoir</h2><ul>${manche.rates.map((t) => `<li><strong>${t.mot}</strong> : ${t.court}</li>`).join("")}</ul>`
+      ? `<h2>${I18N.t("À revoir")}</h2><ul>${manche.rates.map((t) => `<li><strong translate="no">${t.mot}</strong> : ${t.court}</li>`).join("")}</ul>`
       : "";
   }
   $("#quiz-lancer").addEventListener("click", lancer);

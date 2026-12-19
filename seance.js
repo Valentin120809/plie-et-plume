@@ -221,7 +221,7 @@
         fini = true;
         const cle = sonFin?.() || "carillon";
         if (parElement && reglage("son")) sonElement(cle); else SONS[cle]();
-        const texte = texteFin ? texteFin() : "Ton minuteur est terminé.";
+        const texte = texteFin ? texteFin() : t("Ton minuteur est terminé.");
         if (texte) notifier(texte);
         surFin?.();
       }
@@ -392,8 +392,8 @@
     const compte = e.compter !== false, piano = reglage("piano") && morceauDe(morceauEx);
     const m = morceauDe(morceauEx);
     $("#ex-compte-texte").textContent = reglage("piano") && m
-      ? `${m.titre} (${m.auteur}) au piano, ${e.mesure}, ${tempoEx} temps par minute.`
-      : compte ? `Le métronome bat la mesure (${e.mesure}, ${tempoEx} temps par minute).` : "Le piano est coupé (Réglages) : rien ne joue pour cet exercice.";
+      ? t("{titre} ({auteur}) au piano, {mesure}, {tempo} temps par minute.", { titre: m.titre, auteur: m.auteur, mesure: e.mesure, tempo: tempoEx })
+      : compte ? t("Le métronome bat la mesure ({mesure}, {tempo} temps par minute).", { mesure: e.mesure, tempo: tempoEx }) : "Le piano est coupé (Réglages) : rien ne joue pour cet exercice.";
     $("#ex-compte-details").hidden = !reglage("rythme");
     $("#ex-titre").textContent = m ? (piano ? `🎹 ${m.titre} · ${m.auteur}` : `🎹 Piano coupé`) : "";
     $("#ex-autre").hidden = !piano || !P || P.pour(e.mesure).length < 2;
@@ -447,7 +447,7 @@
     const zone = $("#ex-direction");
     zone.hidden = !maintenant;
     if (!maintenant) return;
-    const texte = `<span>Maintenant</span><strong>${maintenant}</strong>${ensuite && ensuite !== maintenant ? `<small>ensuite : ${ensuite}</small>` : ""}`;
+    const texte = `<span>${t("Maintenant")}</span><strong>${maintenant}</strong>${ensuite && ensuite !== maintenant ? `<small>${t("ensuite : {x}", { x: ensuite })}</small>` : ""}`;
     if (zone.innerHTML !== texte) zone.innerHTML = texte;
   }
   document.addEventListener("metronome", (e) => {
@@ -503,8 +503,8 @@
     const pct = Math.floor((100 * fait) / TOTAL);
     const r = Math.ceil(TOTAL - fait);
     $("#ex-progression").setAttribute("aria-valuenow", String(pct));
-    $("#ex-pourcent").textContent = `${pct} % de la séance`;
-    $("#ex-restant").textContent = r < 60 ? `encore ${r} s` : `encore ≈ ${Math.ceil(r / 60)} min`;
+    $("#ex-pourcent").textContent = t("{pct} % de la séance", { pct });
+    $("#ex-restant").textContent = r < 60 ? t("encore {n} s", { n: r }) : t("encore ≈ {n} min", { n: Math.ceil(r / 60) });
   }
 
   const minEx = creerMinuteur($("#ex-minuteur"), {
@@ -539,14 +539,14 @@
     texteFin: () => {
       if (phase === "prepa") return null; // le départ ne fait qu'un petit son
       const e = SEANCE.exercices[index];
-      if (!reglage("auto")) return `${nomComplet(e)} : terminé ! Reviens dans l'appli pour la suite.`;
-      if (index === N - 1) return "Séance terminée, bravo !";
-      return `${nomComplet(e)} : terminé ! Place-toi pour : ${nomComplet(SEANCE.exercices[index + 1])}.`;
+      if (!reglage("auto")) return t("{nom} : terminé ! Reviens dans l'appli pour la suite.", { nom: nomComplet(e) });
+      if (index === N - 1) return t("Séance terminée, bravo !");
+      return t("{nom} : terminé ! Place-toi pour : {suivant}.", { nom: nomComplet(e), suivant: nomComplet(SEANCE.exercices[index + 1]) });
     },
   });
 
   // Afficher le programme de la séance choisie
-  const NIVEAUX = { 1: ["debutant", "Débutant"], 2: ["intermediaire", "Intermédiaire"], 3: ["avance", "Avancé"] };
+  const NIVEAUX = { 1: ["debutant", t("Débutant")], 2: ["intermediaire", t("Intermédiaire")], 3: ["avance", t("Avancé")] };
   function majProgramme() {
     const minutes = Math.round(TOTAL / 60);
     const [classe, nomNiveau] = NIVEAUX[SEANCE.niveau] || NIVEAUX[1];
@@ -631,14 +631,14 @@
     if (!reglage("annonces") || !seanceActive || document.visibilityState !== "visible") return;
     const e = SEANCE.exercices[i];
     const debut = METRONOME.mot(e.annonces?.find(Boolean) || "");
-    METRONOME.dire(`${i === 0 ? "Premier exercice" : i === N - 1 ? "Dernier exercice" : "Exercice suivant"} : ${e.nom}${e.cote ? `, ${e.cote}` : ""}.${debut ? ` Pour commencer : ${debut}.` : ""}`);
+    METRONOME.dire(`${t(i === 0 ? "Premier exercice" : i === N - 1 ? "Dernier exercice" : "Exercice suivant")} : ${e.nom}${e.cote ? `, ${e.cote}` : ""}.${debut ? ` ${t("Pour commencer : {debut}.", { debut })}` : ""}`);
   }
   function montrerPhase(p) {
     phase = p;
     const prep = p === "prepa";
     $("#ex-minuteur").classList.toggle("prepa", prep);
     $("#ex-pret").hidden = !prep;
-    $("#ex-num").textContent = `${prep ? "Prépare-toi · " : ""}Exercice ${index + 1} sur ${N}`;
+    $("#ex-num").textContent = `${prep ? (t("Prépare-toi ·") + " ") : ""}${t("Exercice {i} sur {n}", { i: index + 1, n: N })}`;
   }
   // Fin du « Prépare-toi » (ou « Je suis prête ») : l'exercice démarre.
   function commencerExercice() {
@@ -778,6 +778,6 @@
   // ---- Réglages › La musique : la liste des morceaux ----
   if (P) {
     $("#liste-morceaux").innerHTML = ["2/4", "3/4", "4/4"].map((me) => P.pour(me).map((m) =>
-      `<li><strong>${m.titre}</strong> · ${m.auteur} (${m.oeuvre}) · ${m.mesure}, pour : ${m.pour}</li>`).join("")).join("");
+      `<li><strong>${m.titre}</strong> · ${m.auteur} (${m.oeuvre}) · ${t("{mesure}, pour : {pour}", { mesure: m.mesure, pour: m.pour })}</li>`).join("")).join("");
   }
 })();

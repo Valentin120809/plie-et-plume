@@ -692,3 +692,7 @@ input[type="search"]:focus { outline: none; border-color: var(--rose-fonce); }
 #quiz-rates { text-align: left; margin: 10px 0; }
 #quiz-rates ul { list-style: none; display: grid; gap: 6px; font-size: .9rem; }
 #pas-du-jour #pdj-nom { color: var(--rose-fonce); font-size: 1.1rem; }
+
+/* Choix de la langue */
+.langue-choix { flex-wrap: wrap; justify-content: center; border-radius: 22px; }
+.langue-choix button { flex: 1 1 auto; }

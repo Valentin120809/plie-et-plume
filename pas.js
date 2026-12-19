@@ -746,6 +746,10 @@
     },
   ];
 
+  // Langues : les noms des pas restent en français ; tout le reste est traduit (voir i18n.js)
+  I18N.tous(NIVEAUX);
+  I18N.deep(PAS, ["nom", "famille", "sens", "depart", "etapes", "sentir", "erreurs", "note", "muscles"]);
+
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
   const aller = (ecran) => document.dispatchEvent(new CustomEvent("aller", { detail: ecran }));
@@ -789,9 +793,9 @@
           <span class="niveau ${p.niveau}">${NIVEAUX[p.niveau]}</span>
           ${p.anime ? '<span class="niveau anime">Animé</span>' : ""}
         </span>
-      </button><button type="button" class="coeur" data-coeur="${p.id}" aria-pressed="${favoris.includes(p.id)}" aria-label="${favoris.includes(p.id) ? "Retirer des favoris" : "Ajouter aux favoris"} : ${p.nom}">♥</button></li>`).join("");
+      </button><button type="button" class="coeur" data-coeur="${p.id}" aria-pressed="${favoris.includes(p.id)}" aria-label="${t(favoris.includes(p.id) ? "Retirer des favoris : {nom}" : "Ajouter aux favoris : {nom}", { nom: p.nom })}">♥</button></li>`).join("");
     $("#compte-pas").textContent = choisis.length
-      ? `${choisis.length} pas`
+      ? t("{n} pas", { n: choisis.length })
       : seulementFavoris && !favoris.length ? "Pas encore de favori : touche le cœur d'un pas pour le retrouver ici." : "Aucun pas ne correspond.";
     $$("#filtre button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.niveau === filtre)));
     $("#filtre-favoris").setAttribute("aria-pressed", String(seulementFavoris));
@@ -826,7 +830,7 @@
     $("#fiche-erreurs").innerHTML = lignes(p.erreurs);
     $("#fiche-muscles").innerHTML = lignesMuscles(p.muscles || {});
     $("#carte-muscles").hidden = !p.muscles;
-    const prudence = p.note || (p.niveau === "avance" ? "Pas avancé : échauffe-toi bien et apprends-le avec un professeur." : "");
+    const prudence = p.note || (p.niveau === "avance" ? t("Pas avancé : échauffe-toi bien et apprends-le avec un professeur.") : "");
     $("#fiche-prudence").innerHTML = exposant(prudence);
     $("#fiche-prudence").hidden = !prudence;
     $("#animation").hidden = !p.anime;

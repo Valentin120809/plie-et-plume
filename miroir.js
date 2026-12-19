@@ -139,7 +139,7 @@
     if (outil === "ligne" && points.length === 2) {
       const [a, b] = points;
       const v = deg(Math.atan2(Math.abs(b.x - a.x), Math.abs(b.y - a.y))); // 0° = verticale
-      formes.push({ type: "ligne", pts: [a, b], texte: v < 1 ? "verticale" : v > 89 ? "horizontale" : `${Math.round(v)}° / verticale` });
+      formes.push({ type: "ligne", pts: [a, b], texte: v < 1 ? t("verticale") : v > 89 ? t("horizontale") : t("{n}° / verticale", { n: Math.round(v) }) });
       points = [];
     } else if (outil === "angle" && points.length === 3) {
       const [a, s, b] = points;

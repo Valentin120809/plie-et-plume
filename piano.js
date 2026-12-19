@@ -14,6 +14,7 @@ window.PIANO = (() => {
   };
   const BASES = NOMS.map(NOTE); // numéros MIDI des notes enregistrées
   const MORCEAUX = window.MORCEAUX || [];
+  I18N.deep(MORCEAUX, ["titre", "auteur", "oeuvre", "pour"]); // titres et usages traduits (compositeurs inchangés)
   const parId = Object.fromEntries(MORCEAUX.map((m) => [m.id, m]));
 
   // Les notes de chaque morceau, rangées par temps (pour trouver vite celles du temps à jouer)

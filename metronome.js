@@ -10,7 +10,7 @@
 //   la musique suit le tempo, et la voix peut compter par-dessus. `compter: false` = le piano seul, sans voix.
 window.METRONOME = (() => {
   const TEMPS = { "2/4": 2, "3/4": 3, "4/4": 4 };
-  const CHIFFRES = ["un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit"];
+  const CHIFFRES = I18N.tous(["un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit"]); // dits dans la langue choisie
   const MIN = 40, MAX = 180;
   const borne = (t) => Math.min(MAX, Math.max(MIN, Math.round(Number(t) || 80)));
   const lire = (cle, defaut) => { try { return localStorage.getItem(`metro-${cle}`) ?? defaut; } catch { return defaut; } };
@@ -47,14 +47,16 @@ window.METRONOME = (() => {
   const parole = "speechSynthesis" in window ? window.speechSynthesis : null;
   let voix = null, voixDebloquee = false, latence = 0.15; // retard de la voix, en secondes
   // L'iPhone ne dit pas si une voix est féminine ou masculine : on se fie aux prénoms connus des voix françaises.
-  const FEMININES = /amélie|amelie|audrey|aurélie|aurelie|marie|julie|chantal|céline|celine|virginie|denise|eloise|élodie|sandy|shelley|flo|lucie/i;
-  const MASCULINES = /thomas|daniel|nicolas|jacques|paul|henri|rocko|reed|eddy|grandpa|remy|rémy|antoine/i;
-  const genre = (v) => (FEMININES.test(v.name) ? "voix de femme" : MASCULINES.test(v.name) ? "voix d'homme" : "");
+  const FEMININES = /amélie|amelie|audrey|aurélie|aurelie|marie|julie|chantal|céline|celine|virginie|denise|eloise|élodie|sandy|shelley|flo|lucie|samantha|karen|moira|tessa|serena|kate|martha|fiona|allison|ava|susan|zoe|nicky|mónica|monica|paulina|marisol|angélica|angelica|soledad|francisca|isabela|luciana|alice|federica|paola|elsa|emma|anna|petra|helena|marlene|katja|sara|laura|carmit/i;
+  const MASCULINES = /thomas|daniel|nicolas|jacques|paul|henri|rocko|reed|eddy|grandpa|remy|rémy|antoine|arthur|oliver|rishi|aaron|gordon|evan|tom|alex|fred|jorge|diego|juan|carlos|luca|cosimo|markus|yannick|martin|viktor|jacob/i;
+  const genre = (v) => (FEMININES.test(v.name) ? t("voix de femme") : MASCULINES.test(v.name) ? t("voix d'homme") : "");
+  const LANGUE_FR = { fr: "le français", en: "l'anglais", es: "l'espagnol", it: "l'italien", de: "l'allemand" }; // pour les messages sur la voix
   let liste = [];
   function choisirVoix() {
     try {
-      const fr = parole.getVoices().filter((v) => /^fr/i.test(v.lang));
-      const note = (v) => (/fr[-_]FR/i.test(v.lang) ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
+      const fr = parole.getVoices().filter((v) => I18N.reVoix.test(v.lang));
+      const pays = new RegExp(I18N.voix.replace("-", "[-_]"), "i"); // la variante principale de la langue passe en premier
+      const note = (v) => (pays.test(v.lang) ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
       liste = fr.sort((a, b) => note(b) - note(a));
       const gardee = lire("voix", "");
       voix = liste.find((v) => v.name === gardee) || liste[0] || null;
@@ -69,7 +71,7 @@ window.METRONOME = (() => {
       if (!sel) return;
       sel.innerHTML = liste.map((v) => {
         const g = genre(v);
-        return `<option value="${v.name}">${v.name}${g ? ` · ${g}` : ""}${/fr[-_]CA/i.test(v.lang) ? " · québécois" : /fr[-_]BE/i.test(v.lang) ? " · belge" : ""}</option>`;
+        return `<option value="${v.name}">${v.name}${g ? ` · ${g}` : ""}${/fr[-_]CA/i.test(v.lang) ? ` · ${t("québécois")}` : /fr[-_]BE/i.test(v.lang) ? ` · ${t("belge")}` : ""}</option>`;
       }).join("");
       if (voix) sel.value = voix.name;
     });
@@ -83,7 +85,7 @@ window.METRONOME = (() => {
   };
   function phrase(mot, volume = 1) {
     const u = new SpeechSynthesisUtterance(mot);
-    u.lang = voix?.lang || "fr-FR";
+    u.lang = voix?.lang || I18N.voix;
     if (voix) u.voice = voix;
     u.rate = Math.min(1.7, Math.max(1, tempo / 85)); // plus le tempo est vif, plus la voix parle vite
     u.volume = volume;
@@ -135,7 +137,7 @@ window.METRONOME = (() => {
   };
   // Réglage « Mot pour le côté » : la voix dit « à la seconde » (mot de la méthode française) ou « côté »
   const motCote = (a) => {
-    try { return a === "à la seconde" && localStorage.getItem("reglage-cote") === "oui" ? "côté" : a; } catch { return a; }
+    try { return a === t("à la seconde") && localStorage.getItem("reglage-cote") === "oui" ? t("côté") : a; } catch { return a; }
   };
   const annonceDe = (p) => {
     if (!annonces?.length) return "";
@@ -278,7 +280,7 @@ window.METRONOME = (() => {
       debloquerVoix();
       try {
         parole.cancel();
-        ["un", "deux", "trois"].forEach((m) => parole.speak(phrase(m)));
+        CHIFFRES.slice(0, 3).forEach((m) => parole.speak(phrase(m)));
       } catch {}
     },
     choisirSon(m) {
@@ -335,12 +337,12 @@ window.METRONOME = (() => {
   const $ = (s) => document.querySelector(s);
   const carte = $("#carte-metronome");
   if (!carte) return M;
-  const AIDE = {
+  const AIDE = I18N.tous({
     "2/4": "Deux temps, vif et net : souvent pour les battements tendus, les jetés et les petits sauts. La voix compte de 1 à 8, un chiffre par temps.",
     "3/4": "Trois temps, comme une valse : souvent pour les ronds de jambe, les ports de bras et les balancés. Comme en cours, la voix dit un chiffre par mesure (de 1 à 8) ; les deux autres temps sont plus légers.",
     "4/4": "Quatre temps, posé : souvent pour les pliés, les relevés et les adages. La voix compte de 1 à 8, un chiffre par temps.",
-  };
-  const GROUPES = { "2/4": "2/4 · vif et net", "3/4": "3/4 · valse", "4/4": "4/4 · posé" };
+  });
+  const GROUPES = I18N.tous({ "2/4": "2/4 · vif et net", "3/4": "3/4 · valse", "4/4": "4/4 · posé" });
   const allure = (t) => (t < 66 ? "Lent" : t < 96 ? "Modéré" : t < 126 ? "Allant" : "Vif");
   const P = window.PIANO;
   const aPiano = Boolean(P?.MORCEAUX.length);
@@ -374,7 +376,7 @@ window.METRONOME = (() => {
     if (choix) choix.value = moLibre;
     $("#metro-titre").textContent = m ? `🎹 ${m.titre} · ${m.auteur}` : "🎵 Métronome seul";
     $("#metro-pour").textContent = m
-      ? `${m.oeuvre}. Pour : ${m.pour}. Tempo conseillé : ${m.tempo[1]} (de ${m.tempo[0]} à ${m.tempo[2]}).`
+      ? t("{oeuvre}. Pour : {pour}. Tempo conseillé : {t1} (de {t0} à {t2}).", { oeuvre: m.oeuvre, pour: m.pour, t1: m.tempo[1], t0: m.tempo[0], t2: m.tempo[2] })
       : "Choisis un morceau pour avoir le piano.";
     // Avec le piano, le piano remplace les tic-tac
     carte.querySelectorAll(".choix-son [data-son]").forEach((b) => {
@@ -384,15 +386,15 @@ window.METRONOME = (() => {
     lecture.setAttribute("aria-label", libreEnMarche() ? "Arrêter" : "Lancer");
     if (points.children.length !== TEMPS[mLibre]) M.preparer(chiffres, points, TEMPS[mLibre]);
     const sansVoix = mode === "voix" && !voixPossible();
-    const fin = "Il continue si tu vas voir une fiche de pas, et s'arrête si tu quittes l'appli ou verrouilles l'écran. Le mode silencieux de l'iPhone peut le couper.";
+    const fin = t("Il continue si tu vas voir une fiche de pas, et s'arrête si tu quittes l'appli ou verrouilles l'écran. Le mode silencieux de l'iPhone peut le couper.");
     $("#metro-etat").textContent = attente
       ? "Le piano se prépare (la toute première fois, il faut un peu de réseau)…"
       : m && P.echec
         ? "Le piano n'a pas pu se charger (pas de réseau ?) : tu entends les tic-tac. Réessaie avec du réseau, ensuite il marchera hors ligne."
         : sansVoix
-          ? "Ton téléphone n'a pas de voix française : pas de compte à voix haute. Pour en ajouter une : Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix."
+          ? t("Ton téléphone n'a pas de voix pour {langue} : pas de compte à voix haute. Pour en ajouter une : Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix.", { langue: t(LANGUE_FR[I18N.lang]) })
           : mode === "voix"
-            ? `Plus de voix ? Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix › Français : télécharge-en, elles apparaîtront ici (l'appli devine d'après le prénom si c'est une voix de femme ou d'homme). ${fin}`
+            ? `${t("Plus de voix ? Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix › {langue} : télécharge-en, elles apparaîtront ici (l'appli devine d'après le prénom si c'est une voix de femme ou d'homme).", { langue: I18N.LANGUES[I18N.lang].nom })} ${fin}`
             : fin;
   }
   function changerTempo(t) {

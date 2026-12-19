@@ -24,8 +24,14 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 19, nom: "Vrais enchaînements dits par la voix, réglages de séance gardés, quiz à 3 niveaux, correction de « Piano + voix »", date: "12 décembre 2026" };
-  $("#version-appli").innerHTML = `<strong>Version ${VERSION_APPLI.numero}</strong><br>${VERSION_APPLI.nom}<br><small>${VERSION_APPLI.date}</small>`;
+  const VERSION_APPLI = { numero: 20, nom: "Plusieurs langues : français, anglais, espagnol, italien et allemand", date: "19 décembre 2026" };
+  $("#version-appli").innerHTML = `<strong>${t("Version {n}", { n: VERSION_APPLI.numero })}</strong><br>${t(VERSION_APPLI.nom)}<br><small>${t(VERSION_APPLI.date)}</small>`;
+
+  // Le choix de la langue (écran de bienvenue et réglages) : l'appli se recharge dans la langue choisie
+  $$(".langue-choix").forEach((zone) => {
+    zone.innerHTML = Object.entries(I18N.LANGUES).map(([cle, l]) => `<button type="button" data-langue="${cle}" lang="${cle}" aria-pressed="${cle === I18N.lang}">${l.nom}</button>`).join("");
+    zone.addEventListener("click", (e) => { const b = e.target.closest("button[data-langue]"); if (b) I18N.changer(b.dataset.langue); });
+  });
 
   let logo = lire();
 

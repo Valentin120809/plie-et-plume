@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" id="icone-accueil" href="icone-plume-180.png">
   <link rel="icon" id="icone-onglet" href="icone-plume-192.png">
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js"></script>
 </head>
 <body>
 
@@ -26,6 +27,11 @@
       <h2>Choisis ton logo</h2>
       <div class="choix" role="radiogroup" aria-label="Logo de l'application"></div>
       <p class="aide">Tu pourras le changer dans les réglages.</p>
+    </section>
+    <section class="carte">
+      <h2>Langue</h2>
+      <div class="segments langue-choix" role="group" aria-label="Langue"></div>
+      <p class="aide">Les noms des pas restent en français, c'est la langue de la danse classique.</p>
     </section>
     <button id="commencer" class="bouton" disabled>Commencer</button>
   </main>
@@ -493,6 +499,7 @@
       <h1>Réglages</h1>
     </header>
     <nav class="saut-reglages" aria-label="Aller à une catégorie de réglages">
+      <button type="button" data-vers="carte-langue">Langue</button>
       <button type="button" data-vers="carte-logo">Logo</button>
       <button type="button" data-vers="carte-deroulement">Séance</button>
       <button type="button" data-vers="carte-musique-voix">Musique et voix</button>
@@ -500,6 +507,11 @@
       <button type="button" data-vers="carte-ecran">Écran</button>
       <button type="button" data-vers="carte-version">Version</button>
     </nav>
+    <section class="carte" id="carte-langue">
+      <h2>Langue</h2>
+      <div class="segments langue-choix" role="group" aria-label="Langue"></div>
+      <p class="aide">Le français est la langue par défaut. L'appli se recharge dans la langue choisie : textes, fiches, vocabulaire et voix. Les noms des pas (plié, tendu, jeté…) restent en français, c'est la langue de la danse classique. Pour entendre la voix dans une autre langue, ton téléphone doit avoir une voix dans cette langue : Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix.</p>
+    </section>
     <section class="carte" id="carte-logo">
       <h2>Ton logo</h2>
       <div class="choix" role="radiogroup" aria-label="Logo de l'application"></div>
@@ -575,6 +587,7 @@
     </button>
   </nav>
 
+  <script>I18N.dom();</script>
   <script src="muscles.js"></script>
   <script src="bonhomme.js"></script>
   <script src="pas.js"></script>

@@ -13,3 +13,4 @@ const MUSCLES = {
   deltoides: { nom: "Deltoïdes", ou: "le haut des épaules", coul: "#3FB3C0" },
   cou: { nom: "Muscles du cou", ou: "côtés du cou", coul: "#C77DC9" },
 };
+I18N.deep(MUSCLES, ["nom", "ou"]);

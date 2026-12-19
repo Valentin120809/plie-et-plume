@@ -246,6 +246,9 @@
         "Pense à une chose réussie pendant la séance.",
       ] },
   ];
+  // Langues : les noms d'exercices (en français pour la danse) et les consignes sont traduits à la lecture (i18n.js)
+  I18N.tous(FAMILLES);
+  I18N.deep(C, ["nom", "position", "consignes", "annonces", "cotesNoms"]);
   // Les enchaînements (enchainements.js) remplacent le mouvement répété en boucle.
   const ENCH = window.ENCHAINEMENTS || {};
   // La durée d'un passage, en secondes (en 3/4, un temps compté = une mesure de 3 battements)
@@ -255,7 +258,7 @@
     if (!e) continue;
     c.guide = e.phrases;
     delete c.annonces;
-    c.consignes = [e.resume, "Écoute la voix : elle dit chaque mouvement sur son temps. L'écran montre le mouvement en cours et le suivant.", c.consignes[c.consignes.length - 1]];
+    c.consignes = [e.resume, t("Écoute la voix : elle dit chaque mouvement sur son temps. L'écran montre le mouvement en cours et le suivant."), c.consignes[c.consignes.length - 1]];
     c.duree = Math.round(passage(c, c.tempo) / 5) * 5;
   }
   const CATALOGUE = Object.fromEntries(C.map((c, ordre) => [c.id, { ...c, ordre }]));
@@ -270,16 +273,16 @@
     const c = CATALOGUE[id];
     if (!c) return null;
     const gauche = cote === "gauche";
-    const noms = c.cotesNoms || ["jambe droite", "jambe gauche"];
+    const noms = c.cotesNoms || [t("jambe droite"), t("jambe gauche")];
     return {
       ex: id, nom: c.nom,
       cote: c.cotes && cote ? noms[gauche ? 1 : 0] : undefined, coteBrut: c.cotes ? cote : undefined,
-      position: c.position.replace("{main}", gauche ? "droite" : "gauche"),
+      position: c.position.replace("{main}", t(gauche ? "droite" : "gauche")),
       duree: c.guide ? dureeGuidee(id, gauche && c.tempo2 ? c.tempo2 : c.tempo, duree || c.duree) : Math.round(duree || c.duree),
       dureeVoulue: Math.round(duree || c.duree), guide: c.guide, pas: c.pas, mesure: c.mesure,
       tempo: gauche && c.tempo2 ? c.tempo2 : c.tempo, morceau: gauche && c.morceau2 ? c.morceau2 : c.morceau,
       compter: c.compter, annonces: c.annonces,
-      consignes: gauche ? [`Tourne-toi : le même exercice ${c.cotesNoms ? "de l'autre côté" : "avec la jambe gauche"}.`, ...c.consignes] : c.consignes,
+      consignes: gauche ? [t(c.cotesNoms ? "Tourne-toi : le même exercice de l'autre côté." : "Tourne-toi : le même exercice avec la jambe gauche."), ...c.consignes] : c.consignes,
     };
   }
   // Une liste { ex, duree, cote } → la liste des exercices (les deux côtés si rien n'est précisé)
@@ -354,6 +357,8 @@
         { ex: "entrechats" }, { ex: "etirements" }] },
   ];
 
+  I18N.deep(SEANCES_PRETES, ["nom", "description"]);
+
   // ---- Le questionnaire : une séance faite pour toi ----
   // r = { niveau: 1|2|3, minutes, barre: bool, sauts: bool, envies: ["barre","pieds","bras","milieu","sauts","souplesse"] }
   const ENVIES = {
@@ -394,8 +399,8 @@
     const arrondi = (d) => Math.max(40, Math.round((d * facteur) / 15) * 15);
     const NOMS = { 1: "débutante", 2: "intermédiaire", 3: "avancée" };
     return {
-      nom: `Séance sur mesure · ${r.minutes} min`, niveau: r.niveau, perso: true,
-      description: `Créée par le questionnaire : niveau ${NOMS[r.niveau]}, ${r.barre ? "avec" : "sans"} barre${sauter ? ", avec des sauts" : ""}.`,
+      nom: t("Séance sur mesure · {min} min", { min: r.minutes }), niveau: r.niveau, perso: true,
+      description: t("Créée par le questionnaire : niveau {niveau}, {barre}{sauts}.", { niveau: t(NOMS[r.niveau]), barre: t(r.barre ? "avec barre" : "sans barre"), sauts: sauter ? t(", avec des sauts") : "" }),
       exercices: liste.map((id) => ({ ex: id, duree: id === "echauffement" ? Math.max(90, arrondi(CATALOGUE[id].duree)) : arrondi(CATALOGUE[id].duree) })),
     };
   }

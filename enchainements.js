@@ -8,7 +8,7 @@ window.ENCHAINEMENTS = (() => {
   const directions = (f) => ["devant", "à la seconde", "derrière", "à la seconde"].flatMap(f);
   const demis = ["plie,,,,tends,,,", "plie,,tends,,plie,,tends,", "relève,,,,descends,,,", PLIE_RELEVE];
   const grand = ["demi-plié,,,,tends,,,", "grand plié,,,,remonte,,,", EQUILIBRE];
-  return {
+  const ENCH = {
     "demi-plies": E("En 1re puis en 2e : demi-pliés lents, demi-pliés rapides, relevés, puis plié et relevé liés.",
       [...demis, "dégage,,,,pose en deuxième,,,", ...demis, "dégage,,,,ferme en première,,,"]),
     plies: E("En 1re, 2e puis 5e : un demi-plié, un grand plié, un équilibre. On finit par un cambré.",
@@ -42,4 +42,7 @@ window.ENCHAINEMENTS = (() => {
     echappes: E("Échappés et changements de pieds, puis un équilibre pour souffler.",
       ["échappé,,ferme,,échappé,,ferme,", "change,,change,,change,,change,", PLIE_RELEVE, "échappé,,ferme,,change,,change,", EQUILIBRE]),
   };
+  // Langues : le résumé et les mots dits par la voix sont traduits (les termes de danse comme « tendu » restent en français)
+  I18N.deep(ENCH, ["resume", "phrases"]);
+  return ENCH;
 })();
