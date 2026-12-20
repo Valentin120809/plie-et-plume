@@ -1280,6 +1280,8 @@ window.LANG_DICT = {
 "Version {n}":"Version {n}",
 "Plusieurs langues : français, anglais, espagnol, italien et allemand":"Several languages: French, English, Spanish, Italian and German",
 "19 décembre 2026":"19 December 2026",
+"Affichage adapté à l'iPhone et à l'iPad (portrait et paysage)":"Display adapted to iPhone and iPad (portrait and landscape)",
+"20 décembre 2026":"20 December 2026",
 "Version 20":"Version 20",
 "Français":"Français",
 "English":"English",

@@ -1,6 +1,6 @@
 # Plié et Plume
 
-Petite application web de danse classique, installable sur iPhone et utilisable hors ligne.
+Petite application web de danse classique, installable sur iPhone et iPad (portrait et paysage) et utilisable hors ligne.
 
 Adresse : https://valentin120809.github.io/plie-et-plume/
 

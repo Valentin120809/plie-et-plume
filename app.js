@@ -24,7 +24,7 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 20, nom: "Plusieurs langues : français, anglais, espagnol, italien et allemand", date: "19 décembre 2026" };
+  const VERSION_APPLI = { numero: 21, nom: "Affichage adapté à l'iPhone et à l'iPad (portrait et paysage)", date: "20 décembre 2026" };
   $("#version-appli").innerHTML = `<strong>${t("Version {n}", { n: VERSION_APPLI.numero })}</strong><br>${t(VERSION_APPLI.nom)}<br><small>${t(VERSION_APPLI.date)}</small>`;
 
   // Le choix de la langue (écran de bienvenue et réglages) : l'appli se recharge dans la langue choisie
