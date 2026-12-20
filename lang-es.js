@@ -1730,5 +1730,6 @@ window.LANG_DICT = {
 "Plus tard":"Más tarde",
 "La version {n} est en ligne (tu as la {v}).":"La versión {n} está en línea (tienes la {v}).",
 "Mise à jour…":"Actualizando…",
-"La danseuse dès l'échauffement, et un bouton pour mettre l'appli à jour":"La bailarina desde el calentamiento, y un botón para actualizar la app"
+"La danseuse dès l'échauffement, et un bouton pour mettre l'appli à jour":"La bailarina desde el calentamiento, y un botón para actualizar la app",
+"La danseuse sur tous les exercices, même assise au sol":"La bailarina en todos los ejercicios, incluso sentada en el suelo"
 };

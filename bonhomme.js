@@ -80,9 +80,15 @@
 
   // Forme du pied à partir de la cheville A : F = vers les orteils, U = dessus du pied.
   // p = 0 : pied à plat ; p = 1 : pied tendu dans le prolongement de la jambe (direction F1).
-  function geoPied(A, axe, F1, p) {
-    const F = unite(lerp3(axe, F1, p));
-    const U = orth(lerp3(Y, axe, p), F);
+  function geoPied(A, axe, F1, p, f = 0) {
+    let F = unite(lerp3(axe, F1, p));
+    let U = orth(lerp3(Y, axe, p), F);
+    // Pied en flex (danseuse assise, jambes devant) : les orteils montent vers le plafond, la plante regarde devant
+    if (f > 0.001) {
+      const F2 = unite(lerp3(F, Y, f));
+      U = orth(lerp3(U, mul(F1, -1), f), F2);
+      F = F2;
+    }
     const base = sub(A, mul(U, 5.4));
     return { talon: sub(base, mul(F, 2)), pointe: add(base, mul(F, 19)) };
   }
@@ -128,7 +134,7 @@
     if (len(n) < 0.15) n = sub(Y, mul(u, dot(Y, u)));
     n = unite(n);
     const genou = add(hanche, add(mul(u, long), mul(n, ecart)));
-    if (o.libre) pied = geoPied(cheville, axePied, unite(sub(cheville, genou)), o.libre.p);
+    if (o.libre) pied = geoPied(cheville, axePied, unite(sub(cheville, genou)), o.libre.p, o.libre.f || 0);
     return { cote, hanche, genou, cheville, talon: pied.talon, pointe: pied.pointe, axe: axePied };
   }
 
@@ -1157,6 +1163,55 @@
 
   // Comment lire et mélanger les valeurs de chaque sorte de piste
   const CLES = ["lacet", "incl", "menton", "orient", "epaule", "avant", "laterale", "dx", "dz"];
+  // ---------- Exercices assise au sol (version 25) ----------
+  // Les deux jambes sont « libres » et les hanches descendent presque au sol (piste saut négative) : la danseuse est assise.
+  const ASSIS = -(H0 - 11);                       // hanches à 11 cm du sol
+  const devantAssis = (az, p, f = 0) => ({ ...leve(86, az, p), f }); // jambe tendue devant, posée au sol
+  const POINTE = devantAssis(4, 1), FLEX = devantAssis(4, 1, 1);
+  Object.assign(ANIMS, {
+    "pointes-flex": {
+      titre: "Petite danseuse assise au sol, jambes tendues devant, qui tend les pieds puis les ramène en flex",
+      temps: 8, tempo: 0.75, pieds: "1re", vue: "profil", larg: 72,
+      phases: phasesDe(["Pieds tendus", "Je tends jusqu'aux orteils", "Flex : orteils vers moi", "Je tiens le flex",
+        "Pieds tendus", "Je tends jusqu'aux orteils", "Flex : orteils vers moi", "Je tiens le flex"]),
+      pistes: {
+        saut: fixe(ASSIS, 8),
+        jd: enchaine([POINTE, POINTE, FLEX, FLEX, POINTE, POINTE, FLEX, FLEX]),
+        jg: enchaine([POINTE, POINTE, FLEX, FLEX, POINTE, POINTE, FLEX, FLEX]),
+        bras: fixe("2e", 8),
+        tete: fixe({ menton: 6 }, 8),
+      },
+      muscles: [
+        [0, 2, { mollets: "tendent les pieds jusqu'au bout des orteils", quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
+        [2, 4, { mollets: ["s'étirent quand les orteils reviennent vers toi", "etire"], quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
+        [4, 6, { mollets: "tendent les pieds jusqu'au bout des orteils", quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
+        [6, 8, { mollets: ["s'étirent quand les orteils reviennent vers toi", "etire"], quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
+      ],
+    },
+    "etirement-sol": {
+      titre: "Petite danseuse assise au sol, jambes écartées, qui s'étire vers une jambe, vers l'autre, puis au centre",
+      temps: 8, tempo: 1.2, pieds: "1re", larg: 40,
+      phases: phasesDe(["Assise, jambes écartées", "Je m'étire vers la jambe droite", "Je tiens", "Je reviens au centre",
+        "Je m'étire vers la jambe gauche", "Je tiens", "Je m'étire devant, dos long", "Je reviens droite"]),
+      pistes: {
+        saut: fixe(ASSIS, 8),
+        jd: fixe(devantAssis(42, 1), 8),
+        jg: fixe(devantAssis(42, 1), 8),
+        corps: enchaine([{}, { laterale: -24, avant: 12 }, { laterale: -24, avant: 12 }, {}, { laterale: 24, avant: 12 }, { laterale: 24, avant: 12 }, { avant: 34 }, {}]),
+        bras: enchaine(["2e", "5e", "5e", "2e", "5e", "5e", "1re", "2e"]),
+        tete: fixe({ menton: 4 }, 8),
+      },
+      muscles: [
+        [0, 1, { dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
+        [1, 3, { ischios: ["s'étirent derrière la jambe vers laquelle tu te penches", "etire"], obliques: ["s'étirent sur le côté de la taille", "etire"], adducteurs: ["s'étirent à l'intérieur des cuisses", "etire"] }],
+        [3, 4, { dos: "remontent le buste", abdos: "tiennent le buste" }],
+        [4, 6, { ischios: ["s'étirent derrière la jambe vers laquelle tu te penches", "etire"], obliques: ["s'étirent sur le côté de la taille", "etire"], adducteurs: ["s'étirent à l'intérieur des cuisses", "etire"] }],
+        [6, 7, { adducteurs: ["s'étirent à l'intérieur des cuisses", "etire"], dos: ["s'étirent, dos long", "etire"] }],
+        [7, 8, { dos: "remontent le buste", abdos: "tiennent le buste" }],
+      ],
+    },
+  });
+
   const posesBras = (v) => {
     const n = BRAS_MIXTES[v] || v;
     return typeof n === "string" ? { d: POSES[n], g: POSES[n] } : { d: POSES[n.d], g: POSES[n.g] };
@@ -1179,7 +1234,7 @@
   };
   const melLibre = (a, b, k) => {
     const dir = slerp(unite(a.v), unite(b.v), k);
-    return { v: mul(dir, lerp(len(a.v), len(b.v), k)), p: lerp(a.p, b.p, k) };
+    return { v: mul(dir, lerp(len(a.v), len(b.v), k)), p: lerp(a.p, b.p, k), f: lerp(a.f || 0, b.f || 0, k) };
   };
   SORTES.jd = { lire: (v) => (v === SOL ? solLibre(-1) : v), mel: melLibre, defaut: SOL }; // jambe droite
   SORTES.jg = { lire: (v) => (v === SOL ? solLibre(1) : v), mel: melLibre, defaut: SOL };  // jambe gauche

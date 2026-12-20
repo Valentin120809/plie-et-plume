@@ -22,7 +22,7 @@
         "Fais rouler tes épaules vers l'arrière, puis penche doucement la tête à droite et à gauche.",
         "Fais de petits cercles avec chaque cheville.",
       ] },
-    { id: "pieds-flex", nom: "Pointes et flex", famille: "pieds", niveau: 1, position: "Assise au sol, jambes tendues devant", duree: 75,
+    { id: "pieds-flex", nom: "Pointes et flex", famille: "pieds", niveau: 1, position: "Assise au sol, jambes tendues devant", duree: 75, scene: "pointes-flex",
       mesure: "4/4", tempo: 72, morceau: "hymne", annonces: ["les deux pieds", "", "un pied après l'autre", ""],
       consignes: [
         "Tends les pieds jusqu'au bout des orteils (2 temps), puis ramène-les en flex, orteils vers toi (2 temps).",
@@ -231,7 +231,7 @@
         "Debout, attrape ton pied derrière toi pour étirer le devant de la cuisse. 30 secondes par jambe.",
         "Respire calmement, sans jamais forcer ni rebondir.",
       ] },
-    { id: "etirements-sol", nom: "Étirements au sol", famille: "etirements", niveau: 1, position: "Assise au sol", duree: 180,
+    { id: "etirements-sol", nom: "Étirements au sol", famille: "etirements", niveau: 1, position: "Assise au sol", duree: 180, scene: "etirement-sol",
       mesure: "3/4", tempo: 66, morceau: "priere", compter: false,
       consignes: [
         "Le papillon : plantes de pieds l'une contre l'autre, genoux qui s'ouvrent vers le sol, dos long. 45 secondes.",
