@@ -51,30 +51,67 @@ window.METRONOME = (() => {
   const MASCULINES = /thomas|daniel|nicolas|jacques|paul|henri|rocko|reed|eddy|grandpa|remy|rémy|antoine|arthur|oliver|rishi|aaron|gordon|evan|tom|alex|fred|jorge|diego|juan|carlos|luca|cosimo|markus|yannick|martin|viktor|jacob/i;
   const genre = (v) => (FEMININES.test(v.name) ? t("voix de femme") : MASCULINES.test(v.name) ? t("voix d'homme") : "");
   const LANGUE_FR = { fr: "le français", en: "l'anglais", es: "l'espagnol", it: "l'italien", de: "l'allemand" }; // pour les messages sur la voix
+  // Version 23 : les voix de meilleure qualité d'abord.
+  // Sur iPhone, une même voix existe souvent en plusieurs qualités : « compacte » (de base, un peu robotique),
+  // « améliorée » (Enhanced) et « premium » (la plus naturelle), à télécharger dans les réglages de l'iPhone.
+  // On la reconnaît à son identifiant (voiceURI) ou à son nom ; les voix « gadget » (Bubbles, Zarvox…) sont écartées.
+  const qualite = (v) => {
+    const s = `${v.voiceURI || ""} ${v.name}`;
+    if (/premium/i.test(s)) return 4;
+    if (/siri/i.test(s)) return 3;
+    if (/enhanced|am[ée]lior[ée]e|mejorada|migliorat|erweitert|optimiert|natural|neural/i.test(s)) return 3;
+    if (/eloquence/i.test(s)) return 0;
+    return 1;
+  };
+  const GADGETS = /speech\.synthesis\.voice|novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|ralph|fred\b|junior|kathy/i;
+  const ETIQUETTE = { 4: "Premium", 3: "améliorée", 1: "", 0: "" };
+  // Le prénom seul, sans « (Enhanced) », « (Premium) »… : la qualité est affichée à part
+  const prenom = (v) => v.name.replace(/\s*[([].*$/, "").trim() || v.name;
+  const idVoix = (v) => v.voiceURI || v.name;
   let liste = [];
   function choisirVoix() {
     try {
-      const fr = parole.getVoices().filter((v) => I18N.reVoix.test(v.lang));
+      const fr = parole.getVoices().filter((v) => I18N.reVoix.test(v.lang) && !GADGETS.test(`${v.voiceURI || ""} ${v.name}`));
       const pays = new RegExp(I18N.voix.replace("-", "[-_]"), "i"); // la variante principale de la langue passe en premier
-      const note = (v) => (pays.test(v.lang) ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
-      liste = fr.sort((a, b) => note(b) - note(a));
+      const note = (v) => qualite(v) * 10 + (pays.test(v.lang) ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
+      // Une seule entrée par voix et par qualité (l'iPhone en renvoie parfois deux identiques)
+      const vues = new Set();
+      liste = fr.sort((a, b) => note(b) - note(a)).filter((v) => {
+        const cle = `${prenom(v)}|${v.lang}|${qualite(v)}`;
+        if (vues.has(cle)) return false;
+        vues.add(cle); return true;
+      });
       const gardee = lire("voix", "");
-      voix = liste.find((v) => v.name === gardee) || liste[0] || null;
+      voix = liste.find((v) => idVoix(v) === gardee || v.name === gardee) || liste[0] || null;
     } catch { voix = null; liste = []; }
     majListes();
   }
-  // Les menus « Voix » (carte Métronome et pendant les exercices)
+  const nomVoix = (v) => {
+    const g = genre(v), q = ETIQUETTE[qualite(v)];
+    const region = /fr[-_]CA/i.test(v.lang) ? t("québécois") : /fr[-_]BE/i.test(v.lang) ? t("belge") : "";
+    return [prenom(v), q && (q === "Premium" ? "✨ Premium" : `✨ ${t("voix améliorée")}`), g, region].filter(Boolean).join(" · ");
+  };
+  // Les menus « Voix » (carte Métronome, pendant les exercices, et Réglages › Musique et voix)
   function majListes() {
     document.querySelectorAll(".choix-voix").forEach((zone) => {
-      zone.hidden = !(mode === "voix" && liste.length);
+      // Dans les Réglages, le choix est toujours là : la voix sert aussi aux annonces et aux enchaînements
+      zone.hidden = !liste.length || (!zone.classList.contains("toujours") && mode !== "voix");
       const sel = zone.querySelector("select");
       if (!sel) return;
-      sel.innerHTML = liste.map((v) => {
-        const g = genre(v);
-        return `<option value="${v.name}">${v.name}${g ? ` · ${g}` : ""}${/fr[-_]CA/i.test(v.lang) ? ` · ${t("québécois")}` : /fr[-_]BE/i.test(v.lang) ? ` · ${t("belge")}` : ""}</option>`;
-      }).join("");
-      if (voix) sel.value = voix.name;
+      sel.innerHTML = liste.map((v) => `<option value="${idVoix(v).replace(/"/g, "&quot;")}">${nomVoix(v)}</option>`).join("");
+      if (voix) sel.value = idVoix(voix);
     });
+    const info = document.getElementById("voix-info");
+    if (info) {
+      const bonnes = liste.filter((v) => qualite(v) >= 3).length;
+      info.textContent = !parole
+        ? t("Ce navigateur ne sait pas parler : pas de voix.")
+        : !liste.length
+          ? t("Ton téléphone n'a pas de voix pour {langue} : pas de compte à voix haute. Pour en ajouter une : Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix.", { langue: t(LANGUE_FR[I18N.lang]) })
+          : bonnes
+            ? t("{n} voix de bonne qualité sur ton téléphone (✨). Elles sont en tête de liste.", { n: bonnes })
+            : t("Ton téléphone n'a que des voix de base pour l'instant : elles sonnent un peu robotiques. Télécharge une voix « améliorée » ou « Premium » (voir ci-dessous) pour une voix bien plus douce.");
+    }
   }
   if (parole) { choisirVoix(); parole.addEventListener?.("voiceschanged", choisirVoix); }
   // Pas de voix française dans la liste du téléphone : on garde les tic-tac.
@@ -268,11 +305,22 @@ window.METRONOME = (() => {
     },
     // Choisir une autre voix (par son nom) ; la liste vient du téléphone
     choisirVoixNom(nom) {
-      const v = liste.find((x) => x.name === nom);
+      const v = liste.find((x) => idVoix(x) === nom || x.name === nom);
       if (!v) return;
       voix = v;
-      garder("voix", nom);
+      garder("voix", idVoix(v));
       majListes();
+    },
+    // Un exemple comme en cours : la voix dit un petit enchaînement
+    exemple() {
+      if (!parole) return;
+      debloquerVoix();
+      try {
+        parole.cancel();
+        const u = phrase(t("Plie, et relève. Tends devant, et ferme. Cinq, six, sept, huit."));
+        u.rate = 1;
+        parole.speak(u);
+      } catch {}
     },
     // Un petit essai : la voix dit « un, deux, trois »
     essayer() {
@@ -326,10 +374,14 @@ window.METRONOME = (() => {
   });
   document.querySelectorAll(".choix-son button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.son === mode)));
   document.addEventListener("change", (e) => {
-    if (e.target.matches(".choix-voix select")) { M.reveiller(); M.choisirVoixNom(e.target.value); M.essayer(); }
+    if (e.target.matches(".choix-voix select")) {
+      M.reveiller(); M.choisirVoixNom(e.target.value);
+      e.target.closest(".toujours") ? M.exemple() : M.essayer();
+    }
   });
   document.addEventListener("click", (e) => {
-    if (e.target.closest(".choix-voix .essai")) { M.reveiller(); M.essayer(); }
+    if (e.target.closest(".choix-voix .exemple")) { M.reveiller(); M.exemple(); }
+    else if (e.target.closest(".choix-voix .essai")) { M.reveiller(); M.essayer(); }
   });
   majListes();
 

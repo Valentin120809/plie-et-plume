@@ -458,8 +458,9 @@
     if (e.pas) ids.add(e.pas);
     sceneMode = "arret";
     sceneLance = false;
-    if (!B?.jouer || !reglage("scene") || !ids.size) { scene.hidden = true; B?.placer(null); return; }
+    if (!B?.jouer || !reglage("scene") || !ids.size) { scene.hidden = true; $("#seance-en-cours").classList.remove("avec-scene"); B?.placer(null); return; }
     scene.hidden = false;
+    $("#seance-en-cours").classList.add("avec-scene");
     // Le cadre est le plus grand de tous les mouvements de l'exercice : la danseuse ne change pas de taille d'un mot à l'autre
     const liste = [...ids].map((id) => B.ANIMS[id] || {});
     B.placer(scene, { haut: Math.max(...liste.map((a) => a.haut || 0)), larg: Math.max(...liste.map((a) => a.larg || 0)) });
@@ -471,6 +472,7 @@
     sceneMode = "arret";
     sceneLance = false;
     scene.hidden = true;
+    $("#seance-en-cours").classList.remove("avec-scene");
     B?.placer(null);
   }
   // Répète le pas de l'exercice : un temps de l'animation = un temps de la musique (sans jamais aller plus de 2 fois plus vite ou lentement que l'animation)
@@ -597,7 +599,8 @@
         texte = tourne ? "Place-toi : l'exercice démarre tout seul à la fin du compte."
           : "En pause : relance le compte quand tu es prête.";
       } else {
-        texte = tourne ? "C'est parti, à toi de danser !"
+        // Avec la danseuse, inutile de le redire : l'écran garde sa place pour elle et les consignes
+        texte = tourne ? (scene.hidden ? "C'est parti, à toi de danser !" : "")
           : entame ? "En pause : relance quand tu es prête." : "Mets-toi en place, puis lance le minuteur.";
       }
       if ($("#ex-etat").textContent !== texte) $("#ex-etat").textContent = texte;

@@ -55,10 +55,10 @@
     </section>
     <section class="carte" id="pas-du-jour">
       <h2>✨ Le pas du jour</h2>
-      <p class="aide">Un pas différent chaque jour, tiré de la liste. Il change à minuit.</p>
       <p><strong id="pdj-nom"></strong></p>
       <p id="pdj-sens"></p>
       <button type="button" class="bouton petit" id="pdj-voir">Voir la fiche</button>
+      <p class="aide">Un pas différent chaque jour, tiré de la liste. Il change à minuit.</p>
     </section>
     <section class="carte bleue">
       <h2>🪞 Le miroir</h2>
@@ -322,8 +322,10 @@
       <p class="petit-titre" id="ex-num"></p>
       <h2 id="ex-nom"></h2>
       <div class="ex-infos"><span class="niveau intermediaire" id="ex-cote"></span><span class="position" id="ex-position"></span></div>
-      <div id="ex-scene" hidden></div>
-      <p class="direction" id="ex-direction" aria-live="polite" hidden></p>
+      <div class="ex-scene-cadre">
+        <div id="ex-scene" hidden></div>
+        <p class="direction" id="ex-direction" aria-live="polite" hidden></p>
+      </div>
       <div class="minuteur compact" id="ex-minuteur">
         <div class="anneau">
           <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="piste" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" pathLength="100"/></svg>
@@ -540,6 +542,24 @@
         <button type="button" class="interrupteur" data-reglage="annonces" aria-pressed="true"><span><strong>Annonces à voix haute</strong><small>Pendant « Prépare-toi », la voix dit le nom de l'exercice. Pour les exercices en croix, elle annonce la direction suivante (« devant », « à la seconde », « derrière ») à la place de « 7, 8 », quand la musique joue. Le mode silencieux de l'iPhone peut la couper.</small></span></button>
         <button type="button" class="interrupteur" id="reglage-annonces-mot" data-reglage="cote" aria-pressed="false"><span><strong>Dire « côté » au lieu de « à la seconde »</strong><small>« À la seconde » est le mot de la méthode française pour la direction sur le côté. Si tu préfères un mot plus simple, la voix et l'écran diront « côté ».</small></span></button>
       </div>
+      <div class="bloc-voix">
+        <h3>La voix</h3>
+        <p class="aide">C'est elle qui compte, annonce les exercices et dit les mouvements pendant les séances. Elle vient de ton iPhone : choisis celle que tu préfères, puis touche « Écouter un exemple ».</p>
+        <div class="choix-voix toujours" hidden>
+          <label>Voix <select aria-label="Voix de l'appli"></select></label>
+          <button type="button" class="petit-bouton blanc exemple">▶ Écouter un exemple</button>
+        </div>
+        <p class="aide" id="voix-info" aria-live="polite"></p>
+        <details class="replie">
+          <summary>Avoir une voix plus douce et plus naturelle</summary>
+          <ol class="etapes-voix">
+            <li>Ouvre les Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix.</li>
+            <li>Choisis la langue de l'appli (par exemple Français), puis une voix : Amélie, Audrey, Aurélie, Thomas…</li>
+            <li>Télécharge la version « Améliorée » ou « Premium » (le petit nuage). Elle prend un peu de place, mais elle sonne beaucoup plus naturelle.</li>
+            <li>Ferme complètement l'appli Plié et Plume et rouvre-la : la nouvelle voix apparaît en haut de la liste, avec ✨.</li>
+          </ol>
+        </details>
+      </div>
     </section>
     <section class="carte" id="carte-sons">
       <h2>Sons et notifications</h2>
@@ -560,7 +580,10 @@
     <section class="carte conseils" id="carte-credits">
       <h2>La musique</h2>
       <p class="aide">Le piano joue de vraies partitions, note par note, au tempo de chaque exercice : la musique ne se décale jamais du compte. Tout est gardé sur le téléphone et marche sans réseau.</p>
-      <ul id="liste-morceaux"></ul>
+      <details class="replie">
+        <summary>Voir les morceaux</summary>
+        <ul id="liste-morceaux"></ul>
+      </details>
       <p class="aide">Sons de piano : Salamander Grand Piano, enregistré par Alexander Holm (licence CC BY 3.0 ; notes raccourcies et passées en mono pour l'appli). Partitions : Mutopia Project (domaine public, sauf le Canon : CC BY 3.0, d'après Jim Paterson) ; Casse-Noisette : partition simplifiée de neonscribe (domaine public), accompagnement écrit pour l'appli. Toutes ces œuvres sont libres de droits.</p>
     </section>
     <section class="carte bleue" id="carte-version">

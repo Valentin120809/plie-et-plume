@@ -791,7 +791,6 @@
         <span class="famille">${p.famille}</span>
         <span class="etiquettes">
           <span class="niveau ${p.niveau}">${NIVEAUX[p.niveau]}</span>
-          ${p.anime ? '<span class="niveau anime">Animé</span>' : ""}
         </span>
       </button><button type="button" class="coeur" data-coeur="${p.id}" aria-pressed="${favoris.includes(p.id)}" aria-label="${t(favoris.includes(p.id) ? "Retirer des favoris : {nom}" : "Ajouter aux favoris : {nom}", { nom: p.nom })}">♥</button></li>`).join("");
     $("#compte-pas").textContent = choisis.length

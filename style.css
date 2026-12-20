@@ -108,7 +108,7 @@ header { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 }
 .bouton:disabled { background: var(--rose); box-shadow: none; cursor: default; }
 
-nav {
+nav#menu {
   position: fixed;
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom) + 14px);
@@ -132,9 +132,9 @@ nav {
   user-select: none;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  nav { background: var(--blanc); }
+  nav#menu { background: var(--blanc); }
 }
-nav button {
+nav#menu button {
   font: inherit;
   font-size: .8rem;
   color: var(--texte);
@@ -148,11 +148,11 @@ nav button {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-nav button[aria-current="page"] { color: var(--rose-fonce); }
-nav button { position: relative; z-index: 1; touch-action: none; transition: color .25s, transform .2s cubic-bezier(.3, 1.4, .5, 1); }
-nav button:active { transform: scale(.94); }
-nav button[aria-current="page"] svg { transform: scale(1.08); }
-nav button svg { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+nav#menu button[aria-current="page"] { color: var(--rose-fonce); }
+nav#menu button { position: relative; z-index: 1; touch-action: none; transition: color .25s, transform .2s cubic-bezier(.3, 1.4, .5, 1); }
+nav#menu button:active { transform: scale(.94); }
+nav#menu button[aria-current="page"] svg { transform: scale(1.08); }
+nav#menu button svg { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
 /* La goutte de verre qui glisse sous l'onglet choisi (elle s'étire pendant le trajet, comme un liquide) */
 .pastille-menu {
   position: absolute; top: 8px; bottom: 8px; left: 0; width: 0;
@@ -181,7 +181,7 @@ nav button svg { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
 @media (prefers-reduced-motion: reduce) {
   .pastille-menu, .pastille-menu.tenue { transition: none; scale: none; }
 }
-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav#menu svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Fiche d'un pas : le bonhomme */
 .scene-bonhomme {
@@ -232,7 +232,7 @@ nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-wi
 .conseils li { padding-left: 26px; position: relative; }
 .conseils li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 10px; height: 10px; border-radius: 50%; background: var(--rose); }
 
-nav button { min-width: 74px; padding: 8px 10px; }
+nav#menu button { min-width: 74px; padding: 8px 10px; }
 
 /* Liste des pas et fiches */
 #filtre { max-width: 100%; }
@@ -496,7 +496,7 @@ button:focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 2px
 #ex-aide-musique { margin-top: 10px; }
 #liste-morceaux { margin: 6px 0 4px; }
 #liste-morceaux li { font-size: .86rem; }
-nav button.survol { color: var(--rose-fonce); }
+nav#menu button.survol { color: var(--rose-fonce); }
 
 /* Version 16 : choix des séances, questionnaire, éditeur */
 .haut-seance { margin: 0 0 14px; gap: 8px; }
@@ -704,7 +704,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   padding-left: max(22px, env(safe-area-inset-left));
   padding-right: max(22px, env(safe-area-inset-right));
 }
-nav { max-width: calc(100vw - 16px); }
+nav#menu { max-width: calc(100vw - 16px); }
 /* Sur téléphone et en portrait, la fiche reste en une seule colonne */
 .fiche-corps, .fiche-g, .fiche-d { display: contents; }
 
@@ -728,8 +728,8 @@ nav { max-width: calc(100vw - 16px); }
   .ballerine { height: 290px; }
   .carte { padding: 30px 32px; }
   .logo-actuel { width: 96px; height: 96px; }
-  nav button { min-width: 116px; padding: 10px 16px; }
-  nav svg { width: 26px; height: 26px; }
+  nav#menu button { min-width: 116px; padding: 10px 16px; }
+  nav#menu svg { width: 26px; height: 26px; }
   .choix { gap: 20px; }
   .choix button { max-width: 260px; justify-self: center; width: 100%; }
   #accueil .carte.scene { padding-top: 22px; }
@@ -765,9 +765,9 @@ nav { max-width: calc(100vw - 16px); }
   .sous-titre { margin-top: -10px; }
   .ballerine { height: 150px; }
   .carte { padding: 18px 18px; }
-  nav { padding: 5px; bottom: calc(env(safe-area-inset-bottom) + 6px); }
-  nav button { min-width: 64px; padding: 4px 10px; }
-  nav svg { width: 20px; height: 20px; }
+  nav#menu { padding: 5px; bottom: calc(env(safe-area-inset-bottom) + 6px); }
+  nav#menu button { min-width: 64px; padding: 4px 10px; }
+  nav#menu svg { width: 20px; height: 20px; }
   .pastille-menu { top: 5px; bottom: 5px; }
   #bonhomme { height: min(330px, 68vh); }
   .anneau { width: 150px; height: 150px; }
@@ -796,3 +796,50 @@ nav { max-width: calc(100vw - 16px); }
 /* La danseuse de la séance : plus petite sur un iPhone en paysage (peu de hauteur), plus grande sur un iPad */
 @media (orientation: landscape) and (max-height: 520px) { #animation.dans-seance #bonhomme { height: 135px !important; } }
 @media (min-width: 700px) and (min-height: 700px) { #animation.dans-seance #bonhomme { height: 250px !important; } }
+
+/* Version 23 : revue de la mise en page */
+/* Langues : 3 puis 2 par ligne, sans un mot tout seul sur sa ligne */
+.langue-choix button { flex: 1 1 28%; }
+/* L'exercice avec la danseuse : la bulle « Maintenant / ensuite » posée dans le coin de la scène, l'écran garde sa place */
+.ex-scene-cadre { position: relative; width: 100%; }
+.ex-scene-cadre #ex-scene:not([hidden]) + .direction {
+  position: absolute; top: 8px; left: 8px; z-index: 2; margin: 0; max-width: 52%;
+  display: grid; grid-template-columns: 1fr; text-align: left; row-gap: 0; padding: 6px 12px;
+  background: rgba(255, 255, 255, .88); box-shadow: 0 3px 10px rgba(168, 79, 105, .14);
+}
+.ex-scene-cadre #ex-scene:not([hidden]) + .direction strong { line-height: 1.15; }
+#seance-en-cours.avec-scene .minuteur.compact { margin-top: 8px; }
+#seance-en-cours.avec-scene .etat-ex:empty { display: none; }
+#seance-en-cours.avec-scene .temps-mesure { margin-bottom: 8px; }
+/* Pas du jour : la petite explication en bas */
+#pas-du-jour .aide { margin-top: 12px; font-size: .8rem; }
+#pdj-sens { margin-bottom: 4px; }
+/* Carte Piano et métronome : le menu des morceaux prend toute la largeur (les titres ne sont plus coupés) */
+.choix-morceau { display: grid; gap: 6px; width: 100%; justify-items: center; }
+.choix-morceau select { width: 100%; max-width: none; }
+/* Blocs repliés (liste des morceaux, aide pour les voix) */
+details.replie { width: 100%; margin-top: 10px; text-align: left; }
+details.replie > summary {
+  cursor: pointer; list-style: none; text-align: center; font-weight: 700; font-size: .9rem; color: var(--rose-fonce);
+  background: var(--rose-pale); border-radius: 999px; padding: 9px 16px;
+}
+details.replie > summary::-webkit-details-marker { display: none; }
+details.replie > summary::after { content: " ▾"; }
+details.replie[open] > summary::after { content: " ▴"; }
+details.replie > ul, details.replie > ol { margin-top: 12px; }
+/* Réglages › La voix */
+.bloc-voix { width: 100%; margin-top: 18px; padding-top: 16px; border-top: 1.5px dashed var(--rose-pale); text-align: center; }
+.bloc-voix h3 { font-size: 1rem; color: var(--rose-fonce); margin-bottom: 4px; }
+.bloc-voix .choix-voix { margin-top: 10px; }
+.bloc-voix .choix-voix label { width: 100%; justify-content: center; }
+.bloc-voix .choix-voix select { flex: 1; min-width: 0; }
+#voix-info { margin-top: 8px; }
+.etapes-voix { padding-left: 22px; display: grid; gap: 8px; font-size: .88rem; }
+/* Raccourcis des Réglages : bien en haut, sous le titre */
+.saut-reglages { margin-bottom: 4px; }
+.bloc-voix .choix-voix label { flex-direction: column; align-items: stretch; gap: 6px; }
+.bloc-voix .choix-voix select { width: 100%; flex: none; }
+.bloc-voix .choix-voix .exemple { background: var(--rose-pale); }
+/* Tous les raccourcis visibles d'un coup, sur 2 ou 3 lignes */
+.saut-reglages { flex-wrap: wrap; justify-content: center; overflow: visible; }
+.saut-reglages button { padding: 8px 14px; }
