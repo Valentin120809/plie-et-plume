@@ -723,6 +723,21 @@
         [3, 5, { mollets: ["retiennent les talons qui redescendent", "etire"], quadriceps: "freinent le plié", adducteurs: "gardent les jambes serrées", abdos: entretien }],
       ],
     },
+    "releve-direct": {
+      haut: 14,
+      titre: "Petite danseuse qui monte sur les demi-pointes, jambes tendues, puis redescend",
+      temps: 4, tempo: 0.8, pieds: "1re",
+      phases: phasesDe(["Je monte sur les demi-pointes", "En haut, bien grandie", "Je redescends en retenant", "Jambes tendues"]),
+      pistes: {
+        releve: [[0, 1, [0, 1]], [2, 3, [1, 0]]],
+        bras: fixe("2e", 4),
+        tete: fixe({ menton: -2 }, 4),
+      },
+      muscles: [
+        [0, 2, { mollets: "poussent le sol et montent les talons", quadriceps: "gardent les genoux tendus", adducteurs: "serrent les jambes l'une contre l'autre", fessiers: "gardent l'en-dehors", abdos: "grandissent le buste" }],
+        [2, 4, { mollets: ["retiennent les talons qui redescendent", "etire"], quadriceps: "gardent les genoux tendus", adducteurs: "gardent les jambes serrées", abdos: entretien }],
+      ],
+    },
     "battement-tendu": {
       titre: "Petite danseuse qui fait des battements tendus devant, sur le côté puis derrière, la jambe gauche travaille",
       temps: 8, tempo: 0.8, pieds: "1re",
@@ -1159,7 +1174,7 @@
   SORTES.pointes = { lire: (v) => v, mel: lerp, defaut: 0 };   // pieds tendus en l'air, de 0 à 1
   // Jambes qui travaillent : "sol" = à sa place au sol, ou leve(), point(), tendu()
   const solLibre = (cote) => {
-    const p = piedDe(PIEDS[anim.pieds], cote);
+    const p = piedDe(PIEDS[piedsAnim()], cote);
     return { v: [cote * p.x - C.hanche, C.cheville - H0, p.z], p: 0 };
   };
   const melLibre = (a, b, k) => {
@@ -1171,7 +1186,7 @@
   function lirePiste(nom, t) {
     const sorte = SORTES[nom], piste = anim.pistes[nom];
     if (!piste || !piste.length) {
-      const v = sorte.lire(nom === "pieds" ? anim.pieds : sorte.defaut);
+      const v = sorte.lire(nom === "pieds" ? piedsAnim() : sorte.defaut);
       return sorte.mel(v, v, 0);
     }
     let seg = piste[0], avant = true;
@@ -1186,6 +1201,10 @@
 
   // ---------- Animation ----------
   let anim = ANIMS["demi-plie"], idAnim = "demi-plie", profPlie = profondeur(PIEDS["1re"]), profGrand = profondeurGrand(PIEDS["1re"]);
+  // Mode séance : l'animation est pilotée par la séance (seance.js) et jouée au moment où le mouvement doit être fait.
+  // pilote : { de, a, duree, fois, boucle, debut, gele, fini } ; piedsForce : position des pieds imposée (« 2e », « 5e »…)
+  let pilote = null, piedsForce = null, cadreSeance = null;
+  const piedsAnim = () => piedsForce || anim.pieds;
   let t = 0, phi = 0, phiCible = 0, vitesse = 1;
   let enCours = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let visible = false, boucle = false, dernier = null;
@@ -1197,19 +1216,23 @@
   const comptes = $("#comptes");
   const phase = $("#phase");
 
-  function choisirAnim(id) {
-    if (!ANIMS[id] || id === idAnim) return;
-    idAnim = id; anim = ANIMS[id]; t = 0; seul = null;
-    profPlie = profondeur(PIEDS[anim.pieds]);
-    profGrand = profondeurGrand(PIEDS[anim.pieds]);
-    preparerComptes();
-    // Place en haut de la scène pour les relevés et les sauts (la tête monte)
-    const extra = anim.haut || 0;
-    const large = anim.larg || 0; // place sur les côtés quand les jambes montent très haut
+  // Cadre de la scène : plus de place en haut pour les relevés et les sauts (la tête monte), sur les côtés pour les jambes très hautes.
+  // Dans la séance, un cadre fixe (le plus grand de l'exercice) évite que la danseuse change de taille à chaque mouvement.
+  function recadrer() {
+    const extra = cadreSeance ? cadreSeance.haut : anim.haut || 0;
+    const large = cadreSeance ? cadreSeance.larg : anim.larg || 0;
     svg.setAttribute("viewBox", `${-48 - large} ${-178 - extra} ${96 + 2 * large} ${186 + extra}`);
-    svg.style.height = `${Math.round(330 + extra * 1.77)}px`;
+    svg.style.height = `${Math.round(cadreSeance ? (186 + extra) * 0.92 : 330 + extra * 1.77)}px`;
     svg.querySelector(".aplomb").setAttribute("y1", -176 - extra);
     for (const l of svg.querySelectorAll(".sol")) { l.setAttribute("x1", -48 - large); l.setAttribute("x2", 48 + large); }
+  }
+  function choisirAnim(id, force) {
+    if (!ANIMS[id] || (id === idAnim && !force)) return;
+    idAnim = id; anim = ANIMS[id]; t = 0; seul = null;
+    profPlie = profondeur(PIEDS[piedsAnim()]);
+    profGrand = profondeurGrand(PIEDS[piedsAnim()]);
+    preparerComptes();
+    recadrer();
     // Certaines animations s'ouvrent de profil (jambes devant et derrière)
     phiCible = anim.vue === "profil" ? Math.PI / 2 : 0;
     $$('[data-groupe="vue"] button').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vue === (anim.vue || "face"))));
@@ -1317,16 +1340,25 @@
     majLegende();
   }
 
+  const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)");
+  // Ce qui bouge : l'animation libre (fiche) ou le mouvement piloté (séance)
+  const bouge = () => (pilote ? !pilote.gele && !pilote.fini : enCours);
   function image(maintenant) {
     if (dernier !== null) {
       const dt = Math.min(0.1, (maintenant - dernier) / 1000);
-      if (enCours) t = (t + dt / (anim.tempo * vitesse)) % anim.temps;
+      if (pilote) {
+        if (!pilote.gele) {
+          const k = (maintenant - pilote.debut) / (pilote.duree * 1000);
+          if (k >= 1 && !pilote.boucle || mouvementReduit.matches) { t = pilote.a; pilote.fini = true; }
+          else t = pilote.de + (pilote.a - pilote.de) * ((Math.max(0, k) * pilote.fois) % 1);
+        }
+      } else if (enCours) t = (t + dt / (anim.tempo * vitesse)) % anim.temps;
       phi += (phiCible - phi) * Math.min(1, dt * 5);
       if (Math.abs(phiCible - phi) < 0.002) phi = phiCible;
     }
     dernier = maintenant;
     dessiner();
-    if (visible && (enCours || phi !== phiCible)) requestAnimationFrame(image);
+    if (visible && (bouge() || phi !== phiCible)) requestAnimationFrame(image);
     else { boucle = false; dernier = null; }
   }
   function relancer() {
@@ -1354,16 +1386,67 @@
   lecture.addEventListener("click", () => { enCours = !enCours; majLecture(); relancer(); });
   majLecture();
 
+  // ---------- La danseuse dans la séance ----------
+  // La carte « Regarde le mouvement » change de place : dans la fiche d'un pas, ou dans l'écran de la séance.
+  const zoneAnim = $("#animation");
+  const repere = document.createComment("animation");
+  zoneAnim.before(repere);
+  function placer(conteneur, cadre) {
+    if (conteneur) {
+      if (zoneAnim.parentNode !== conteneur) conteneur.appendChild(zoneAnim);
+      zoneAnim.classList.add("dans-seance");
+      zoneAnim.hidden = false;
+      cadreSeance = { haut: cadre?.haut || 0, larg: cadre?.larg || 0 };
+      if (!pilote) pilote = { de: 0, a: 0, duree: 1, fois: 1, boucle: false, debut: 0, gele: true, fini: false };
+      recadrer();
+    } else if (zoneAnim.classList.contains("dans-seance")) {
+      repere.after(zoneAnim);
+      zoneAnim.classList.remove("dans-seance");
+      pilote = null; piedsForce = null; cadreSeance = null; visible = false;
+      choisirAnim(zoneAnim.dataset.pas || "demi-plie", true);
+    }
+  }
+  const poser = (id, pieds) => {
+    const change = pieds !== undefined && (pieds || null) !== piedsForce;
+    if (pieds !== undefined) piedsForce = pieds || null;
+    choisirAnim(id, change);
+  };
+  // Montre une position, sans bouger (départ, pause)
+  function afficher(id, temps, pieds) {
+    if (!ANIMS[id] || !cadreSeance) return;
+    poser(id, pieds);
+    pilote = { de: temps, a: temps, duree: 1, fois: 1, boucle: false, debut: 0, gele: true, fini: false };
+    t = temps; visible = true;
+    dessiner();
+  }
+  // Joue un mouvement : de la position `de` à la position `a` (les temps de l'animation), en `duree` secondes,
+  // `fois` fois de suite ; `boucle` : sans s'arrêter. Il commence tout de suite.
+  function jouer(spec) {
+    if (!ANIMS[spec.anim] || !cadreSeance) return;
+    poser(spec.anim, spec.pieds);
+    pilote = { de: spec.de ?? 0, a: spec.a ?? ANIMS[spec.anim].temps, duree: Math.max(0.2, spec.duree || 1), fois: spec.fois || 1,
+      boucle: Boolean(spec.boucle), debut: performance.now(), gele: false, fini: false };
+    t = pilote.de; visible = true;
+    dessiner();
+    relancer();
+  }
+  function geler() { if (pilote) pilote.gele = true; }
+
   document.addEventListener("ecran", (e) => {
-    const zone = $("#animation");
-    visible = e.detail === "fiche" && !zone.hidden;
-    if (visible) { choisirAnim(zone.dataset.pas); dessiner(); relancer(); }
+    if (e.detail === "fiche") {
+      placer(null);
+      visible = !zoneAnim.hidden;
+      if (visible) { choisirAnim(zoneAnim.dataset.pas); dessiner(); relancer(); }
+    } else if (e.detail === "seance" && zoneAnim.classList.contains("dans-seance")) {
+      visible = true; dessiner(); relancer();
+    } else visible = false;
   });
   preparerComptes();
   dessiner();
   // Pour tester une animation image par image (pas utilisé par l'appli)
   window.BONHOMME = {
-    ANIMS,
+    ANIMS, placer, afficher, jouer, geler,
+    get pilote() { return pilote; },
     voir(id, temps, profil, muscles) {
       choisirAnim(id);
       t = temps; phi = phiCible = profil ? Math.PI / 2 : 0;

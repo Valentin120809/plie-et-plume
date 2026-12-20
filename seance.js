@@ -23,7 +23,7 @@
   const exposant = (s) => s.replace(/(\d)(re|e)\b/g, "$1<sup>$2</sup>");
 
   // ---- Les réglages (gardés sur le téléphone) ----
-  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true, auto: true, rythme: true, piano: true, annonces: true, cote: false };
+  const DEFAUTS = { son: true, ecran: true, veille: true, notif: false, avertiSon: true, auto: true, rythme: true, piano: true, annonces: true, cote: false, scene: true };
   const reglage = (cle) => {
     try {
       const v = localStorage.getItem(`reglage-${cle}`) ?? (cle === "son" ? localStorage.getItem("son") : null);
@@ -441,7 +441,71 @@
     if (info.cible !== "ex") return;
     METRONOME.allumer(exChiffres, exPoints, info);
     if (info.compte) montrerDirection(info.annonce, info.prochaine);
+    sceneTemps(info);
   });
+
+  // ---- La danseuse : elle montre le mouvement en cours, au moment où la voix le dit ----
+  // Elle utilise la petite danseuse de la fiche des pas (bonhomme.js), déplacée ici pendant l'exercice.
+  // Enchaînement guidé : à chaque mot dit par la voix (enchainements.js), elle joue ce mouvement, du mot au mot suivant.
+  // Autres exercices : elle répète le pas de l'exercice (`pas`) au rythme de la musique, ou à sa vitesse naturelle sans musique.
+  const scene = $("#ex-scene");
+  const B = window.BONHOMME;
+  let sceneMode = "arret";  // "arret" (position tenue), "metro" (suit les temps de la musique) ou "libre" (vitesse naturelle)
+  let sceneLance = false;   // la répétition est lancée (exercices non guidés)
+  function sceneOuvrir(e) {
+    const ids = new Set();
+    if (e.guide && e.mouv) e.mouv.flat().forEach((m) => m && ids.add(m.anim));
+    if (e.pas) ids.add(e.pas);
+    sceneMode = "arret";
+    sceneLance = false;
+    if (!B?.jouer || !reglage("scene") || !ids.size) { scene.hidden = true; B?.placer(null); return; }
+    scene.hidden = false;
+    // Le cadre est le plus grand de tous les mouvements de l'exercice : la danseuse ne change pas de taille d'un mot à l'autre
+    const liste = [...ids].map((id) => B.ANIMS[id] || {});
+    B.placer(scene, { haut: Math.max(...liste.map((a) => a.haut || 0)), larg: Math.max(...liste.map((a) => a.larg || 0)) });
+    const premier = e.guide && e.mouv ? e.mouv.flat().find(Boolean) : null;
+    if (premier) B.afficher(premier.anim, premier.de, premier.pieds);
+    else if (e.pas) B.afficher(e.pas, 0);
+  }
+  function sceneFermer() {
+    sceneMode = "arret";
+    sceneLance = false;
+    scene.hidden = true;
+    B?.placer(null);
+  }
+  // Répète le pas de l'exercice : un temps de l'animation = un temps de la musique (sans jamais aller plus de 2 fois plus vite ou lentement que l'animation)
+  function sceneLibre(e) {
+    const a = e.pas && B.ANIMS[e.pas];
+    if (!a) return;
+    const naturel = a.temps * a.tempo;
+    const cycle = e.tempo && tempoEx ? Math.min(naturel * 2.2, Math.max(naturel * 0.5, (a.temps * 60) / tempoEx)) : naturel;
+    B.jouer({ anim: e.pas, de: 0, a: a.temps, duree: cycle, boucle: true });
+    sceneLance = true;
+  }
+  // Appelée à chaque changement du minuteur : la danseuse bouge quand l'exercice tourne, et se fige sinon
+  function majScene(tourne) {
+    if (scene.hidden || !B?.jouer) return;
+    const metro = METRONOME.enMarche && METRONOME.cible === "ex";
+    const voulu = !(tourne && phase === "exercice" && seanceActive) ? "arret" : metro ? "metro" : "libre";
+    if (voulu === sceneMode) return;
+    sceneMode = voulu;
+    sceneLance = false;
+    if (voulu === "arret") B.geler();
+    else if (voulu === "libre") sceneLibre(SEANCE.exercices[index]);
+  }
+  // À chaque temps compté de la musique
+  function sceneTemps(info) {
+    if (sceneMode !== "metro" || !info.compte || scene.hidden) return;
+    const e = SEANCE.exercices[index];
+    if (e.guide && e.mouv) {
+      const m = e.mouv[info.p % e.mouv.length]?.[info.num - 1];
+      if (!m) return;
+      // Le mouvement dure jusqu'au prochain mot : il se termine juste quand la voix dit le suivant
+      let n = 1;
+      while (n < 64 && !e.mouv[Math.floor((info.c + n) / 8) % e.mouv.length][(info.c + n) % 8]) n++;
+      B.jouer({ ...m, duree: (n * (info.b === 3 ? 3 : 1) * 60) / tempoEx });
+    } else if (!sceneLance) sceneLibre(e);
+  }
   // « Maintenant : devant » (et, sur 7 et 8, ce qui vient ensuite) : la direction de la phrase en cours
   function montrerDirection(maintenant, ensuite) {
     const zone = $("#ex-direction");
@@ -462,6 +526,7 @@
     retenir(e, "tempo", tempoEx);
     // Un enchaînement dure un nombre de temps fixe : le temps restant suit le tempo
     if (e.guide && phase === "exercice") minEx.etirer(ancien / tempoEx);
+    if (sceneMode === "libre") sceneLibre(e); else sceneLance = false;
     majLigneCompte();
   }
   $("#ex-lent").addEventListener("click", () => changerTempoEx(-5));
@@ -525,6 +590,7 @@
     surEtat(tourne, fini, entame, reste) {
       majProgression(reste);
       majCompte(tourne);
+      majScene(tourne);
       if (fini) return;
       let texte;
       if (phase === "prepa") {
@@ -591,6 +657,7 @@
     seanceActive = zone === enCours;
     $("#confirmer-quitter").hidden = true;
     $("#seance-quitter").hidden = false;
+    if (zone !== enCours) sceneFermer();
     if (!seanceActive) { clearInterval(compteVeille); compteVeille = null; $("#alerte-veille").hidden = true; }
     veillePermise = false;
     derniereAction = Date.now();
@@ -614,6 +681,7 @@
     tempoEx = e.tempo || 0;
     morceauEx = e.morceau || null;
     reprise = null;
+    sceneOuvrir(e);
     majLigneCompte();
     montrerDirection(e.guide ? METRONOME.mot(e.guide[0][0]) : METRONOME.mot(e.annonces?.find(Boolean) || ""), "");
     annoncerExercice(i);
@@ -741,6 +809,7 @@
     if (cle === "son" && oui) { reveillerSon(); tic(); }
     if (cle === "notif") garderEveillee(oui && unMinuteurTourne());
     if (cle === "annonces") { if (oui) METRONOME.reveiller(); METRONOME.reglerAnnonces(oui); }
+    if (cle === "scene" && seanceActive) { sceneOuvrir(SEANCE.exercices[index]); majScene(minEx.enCours()); }
     if (cle === "rythme" || cle === "piano") {
       if (oui) METRONOME.reveiller();
       majInterrupteurs();
@@ -769,6 +838,7 @@
   document.addEventListener("ecran", (e) => {
     if (e.detail !== "seance") minEx.pause();
     seanceActive = e.detail === "seance" && !enCours.hidden;
+    if (seanceActive && reglage("scene") && !scene.contains($("#animation"))) sceneOuvrir(SEANCE.exercices[index]);
     majEcran();
     majCompte(minEx.enCours());
   });

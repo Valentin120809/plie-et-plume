@@ -1033,7 +1033,7 @@ window.LANG_DICT = {
 "Inspire en montant les bras sur les côtés jusqu'en couronne, expire en les redescendant.":"Atme ein und hebe die Arme seitlich bis en couronne, atme aus und senke sie.",
 "Recommence lentement, 6 fois, en relâchant les épaules.":"Beginne langsam von vorn, 6 Mal, und lass die Schultern locker.",
 "Pense à une chose réussie pendant la séance.":"Denk an eine Sache, die im Training gut gelaufen ist.",
-"Écoute la voix : elle dit chaque mouvement sur son temps. L'écran montre le mouvement en cours et le suivant.":"Hör auf die Stimme: Sie sagt jede Bewegung auf ihrer Zählzeit an. Der Bildschirm zeigt die aktuelle und die nächste Bewegung.",
+"Écoute la voix : elle dit chaque mouvement sur son temps. La danseuse le montre au même moment, et l'écran dit aussi le suivant.":"Hör auf die Stimme: Sie sagt jede Bewegung auf ihrer Zählzeit an. Die Tänzerin zeigt sie im selben Moment, und der Bildschirm nennt auch die nächste.",
 "Première séance à la barre":"Erstes Training an der Stange",
 "La séance de départ : les mouvements de base à la barre, sans difficulté.":"Das Einstiegstraining: die Grundbewegungen an der Stange, nichts Schwieriges.",
 "Barre express":"Express-Stange",
@@ -1703,5 +1703,8 @@ window.LANG_DICT = {
 "Schubert":"Schubert",
 "Chopin":"Chopin",
 "Brahms":"Brahms",
-"Satie":"Satie"
+"Satie":"Satie",
+"Montrer la danseuse pendant la séance":"Tänzerin während des Trainings zeigen",
+"Une petite danseuse fait le mouvement au moment où il faut le faire, en même temps que la voix et la musique.":"Eine kleine Tänzerin macht die Bewegung genau in dem Moment vor, in dem du sie machen sollst – gleichzeitig mit Stimme und Musik.",
+"La danseuse pendant la séance : elle montre le mouvement au moment où il faut le faire":"Die Tänzerin im Training: Sie zeigt die Bewegung genau dann, wenn du sie machen sollst"
 };

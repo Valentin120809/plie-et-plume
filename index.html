@@ -322,6 +322,8 @@
       <p class="petit-titre" id="ex-num"></p>
       <h2 id="ex-nom"></h2>
       <div class="ex-infos"><span class="niveau intermediaire" id="ex-cote"></span><span class="position" id="ex-position"></span></div>
+      <div id="ex-scene" hidden></div>
+      <p class="direction" id="ex-direction" aria-live="polite" hidden></p>
       <div class="minuteur compact" id="ex-minuteur">
         <div class="anneau">
           <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="piste" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" pathLength="100"/></svg>
@@ -334,7 +336,6 @@
           <button type="button" class="petit-bouton" data-ajout="15">+ 15 s</button>
         </div>
       </div>
-      <p class="direction" id="ex-direction" aria-live="polite" hidden></p>
       <div class="chiffres" id="ex-chiffres" aria-hidden="true"></div>
       <div class="temps-mesure" id="ex-temps" aria-hidden="true"></div>
       <p class="etat-ex" id="ex-etat" aria-live="polite"></p>
@@ -527,6 +528,7 @@
       <h2>Déroulement de la séance</h2>
       <div class="interrupteurs">
         <button type="button" class="interrupteur" data-reglage="auto" aria-pressed="true"><span><strong>Enchaîner les exercices tout seul</strong><small>Un compte « Prépare-toi » avant chaque exercice, puis le minuteur démarre tout seul et la séance avance sans toucher l'écran. Avec les bips activés, un carillon marque la fin de chaque exercice et deux notes vives le départ du suivant, même écran verrouillé.</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="scene" aria-pressed="true"><span><strong>Montrer la danseuse pendant la séance</strong><small>Une petite danseuse fait le mouvement au moment où il faut le faire, en même temps que la voix et la musique.</small></span></button>
         <div class="interrupteur sans-bouton" id="reglage-prepa"><span><strong>Temps pour te placer</strong><small>Entre deux exercices, en mode automatique.</small></span><div class="segments" id="prepa-choix" role="group" aria-label="Temps pour te placer"></div></div>
       </div>
     </section>

@@ -257,8 +257,9 @@
     const e = ENCH[c.id];
     if (!e) continue;
     c.guide = e.phrases;
+    c.mouv = e.mouv;
     delete c.annonces;
-    c.consignes = [e.resume, t("Écoute la voix : elle dit chaque mouvement sur son temps. L'écran montre le mouvement en cours et le suivant."), c.consignes[c.consignes.length - 1]];
+    c.consignes = [e.resume, t("Écoute la voix : elle dit chaque mouvement sur son temps. La danseuse le montre au même moment, et l'écran dit aussi le suivant."), c.consignes[c.consignes.length - 1]];
     c.duree = Math.round(passage(c, c.tempo) / 5) * 5;
   }
   const CATALOGUE = Object.fromEntries(C.map((c, ordre) => [c.id, { ...c, ordre }]));
@@ -279,7 +280,7 @@
       cote: c.cotes && cote ? noms[gauche ? 1 : 0] : undefined, coteBrut: c.cotes ? cote : undefined,
       position: c.position.replace("{main}", t(gauche ? "droite" : "gauche")),
       duree: c.guide ? dureeGuidee(id, gauche && c.tempo2 ? c.tempo2 : c.tempo, duree || c.duree) : Math.round(duree || c.duree),
-      dureeVoulue: Math.round(duree || c.duree), guide: c.guide, pas: c.pas, mesure: c.mesure,
+      dureeVoulue: Math.round(duree || c.duree), guide: c.guide, mouv: c.mouv, pas: c.pas, mesure: c.mesure,
       tempo: gauche && c.tempo2 ? c.tempo2 : c.tempo, morceau: gauche && c.morceau2 ? c.morceau2 : c.morceau,
       compter: c.compter, annonces: c.annonces,
       consignes: gauche ? [t(c.cotesNoms ? "Tourne-toi : le même exercice de l'autre côté." : "Tourne-toi : le même exercice avec la jambe gauche."), ...c.consignes] : c.consignes,

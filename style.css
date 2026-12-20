@@ -781,3 +781,18 @@ nav { max-width: calc(100vw - 16px); }
 }
 #liste-pas > li { display: grid; }
 #liste-pas .vignette { height: 100%; align-content: start; }
+
+/* Version 22 : la danseuse pendant la séance, au moment où il faut faire le mouvement */
+#ex-scene { margin: 4px 0 2px; }
+#animation.dans-seance { padding: 0; margin: 0; background: none; box-shadow: none; border-radius: 0; }
+#animation.dans-seance > h2,
+#animation.dans-seance #comptes,
+#animation.dans-seance .commandes,
+#animation.dans-seance #legende-muscles,
+#animation.dans-seance .aide { display: none; }
+#animation.dans-seance .scene-bonhomme { margin-top: 0; padding: 6px 0 0; }
+#animation.dans-seance #phase { display: none; }
+#ex-scene + .direction { margin-top: 6px; }
+/* La danseuse de la séance : plus petite sur un iPhone en paysage (peu de hauteur), plus grande sur un iPad */
+@media (orientation: landscape) and (max-height: 520px) { #animation.dans-seance #bonhomme { height: 135px !important; } }
+@media (min-width: 700px) and (min-height: 700px) { #animation.dans-seance #bonhomme { height: 250px !important; } }

@@ -1033,7 +1033,7 @@ window.LANG_DICT = {
 "Inspire en montant les bras sur les côtés jusqu'en couronne, expire en les redescendant.":"Breathe in raising your arms out to the sides up to en couronne, breathe out lowering them.",
 "Recommence lentement, 6 fois, en relâchant les épaules.":"Start again slowly, 6 times, relaxing your shoulders.",
 "Pense à une chose réussie pendant la séance.":"Think of one thing that went well during the class.",
-"Écoute la voix : elle dit chaque mouvement sur son temps. L'écran montre le mouvement en cours et le suivant.":"Listen to the voice: it says each movement on its beat. The screen shows the current movement and the next one.",
+"Écoute la voix : elle dit chaque mouvement sur son temps. La danseuse le montre au même moment, et l'écran dit aussi le suivant.":"Listen to the voice: it says each movement on its beat. The dancer shows it at the same moment, and the screen also tells you the next one.",
 "Première séance à la barre":"First class at the barre",
 "La séance de départ : les mouvements de base à la barre, sans difficulté.":"The starter class: the basic movements at the barre, nothing difficult.",
 "Barre express":"Express barre",
@@ -1703,5 +1703,8 @@ window.LANG_DICT = {
 "Schubert":"Schubert",
 "Chopin":"Chopin",
 "Brahms":"Brahms",
-"Satie":"Satie"
+"Satie":"Satie",
+"Montrer la danseuse pendant la séance":"Show the dancer during the class",
+"Une petite danseuse fait le mouvement au moment où il faut le faire, en même temps que la voix et la musique.":"A little dancer does the movement at the moment you have to do it, together with the voice and the music.",
+"La danseuse pendant la séance : elle montre le mouvement au moment où il faut le faire":"The dancer during the class: she shows the movement at the moment you have to do it"
 };

@@ -173,7 +173,7 @@ window.METRONOME = (() => {
       else if (!piano || PIANO.echec) { if (compter) tic(prochain, pos === 0, mode === "voix"); } // pas de piano : tic-tac
       const dans = (prochain - ctx.currentTime) * 1000;
       const heure = performance.now() + dans;
-      const info = { num, pos, b, compte, cible,
+      const info = { num, pos, b, compte, cible, c, p,
         annonce: guide ? motGuide(c, -1, 8) : annonceDe(p),
         prochaine: guide ? motGuide(c + 1, 1, 16) : num >= 7 ? annonceDe(p + 1) : "" };
       plusTard(() => ecouteurs.forEach((f) => f(info)), dans);
