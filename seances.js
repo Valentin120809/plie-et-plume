@@ -15,7 +15,7 @@
   };
   const C = [
     // ---- Échauffement ----
-    { id: "echauffement", nom: "Échauffement", famille: "echauffement", niveau: 1, position: "Sans barre", duree: 120,
+    { id: "echauffement", nom: "Échauffement", famille: "echauffement", niveau: 1, position: "Sans barre", duree: 120, scene: "positions-bras",
       mesure: "4/4", tempo: 72, morceau: "canon", compter: false,
       consignes: [
         "Marche sur place en déroulant bien les pieds.",
@@ -224,7 +224,7 @@
         "Arrête-toi dès que tu ne retombes plus en douceur.",
       ] },
     // ---- Étirements ----
-    { id: "etirements", nom: "Étirements doux", famille: "etirements", niveau: 1, position: "Avec ou sans barre", duree: 120,
+    { id: "etirements", nom: "Étirements doux", famille: "etirements", niveau: 1, position: "Avec ou sans barre", duree: 120, scene: "cambre",
       mesure: "3/4", tempo: 76, morceau: "gymnopedie", compter: false,
       consignes: [
         "Talon posé sur une marche ou une chaise basse, jambe tendue : penche-toi doucement en avant, dos long. 30 secondes par jambe.",
@@ -238,7 +238,7 @@
         "Jambes écartées : penche-toi d'abord vers une jambe, puis vers l'autre, puis au centre. 30 secondes chacune.",
         "Sur le dos, une jambe tendue vers le plafond, mains derrière la cuisse. 30 secondes par jambe, sans forcer.",
       ] },
-    { id: "retour-calme", nom: "Retour au calme", famille: "etirements", niveau: 1, position: "Debout, pieds parallèles", duree: 60,
+    { id: "retour-calme", nom: "Retour au calme", famille: "etirements", niveau: 1, position: "Debout, pieds parallèles", duree: 60, scene: "positions-bras",
       mesure: "4/4", tempo: 60, morceau: "canon", compter: false,
       consignes: [
         "Inspire en montant les bras sur les côtés jusqu'en couronne, expire en les redescendant.",
@@ -281,6 +281,8 @@
       position: c.position.replace("{main}", t(gauche ? "droite" : "gauche")),
       duree: c.guide ? dureeGuidee(id, gauche && c.tempo2 ? c.tempo2 : c.tempo, duree || c.duree) : Math.round(duree || c.duree),
       dureeVoulue: Math.round(duree || c.duree), guide: c.guide, mouv: c.mouv, pas: c.pas, mesure: c.mesure,
+      // `scene` : ce que fait la danseuse pendant l'exercice (le pas, ou un mouvement doux pour l'échauffement et les étirements)
+      scene: c.pas || c.scene,
       tempo: gauche && c.tempo2 ? c.tempo2 : c.tempo, morceau: gauche && c.morceau2 ? c.morceau2 : c.morceau,
       compter: c.compter, annonces: c.annonces,
       consignes: gauche ? [t(c.cotesNoms ? "Tourne-toi : le même exercice de l'autre côté." : "Tourne-toi : le même exercice avec la jambe gauche."), ...c.consignes] : c.consignes,

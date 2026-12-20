@@ -24,7 +24,7 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 23, nom: "De meilleures voix et une mise en page revue", date: "20 décembre 2026" };
+  const VERSION_APPLI = { numero: 24, nom: "La danseuse dès l'échauffement, et un bouton pour mettre l'appli à jour", date: "20 décembre 2026" };
   $("#version-appli").innerHTML = `<strong>${t("Version {n}", { n: VERSION_APPLI.numero })}</strong><br>${t(VERSION_APPLI.nom)}<br><small>${t(VERSION_APPLI.date)}</small>`;
 
   // Le choix de la langue (écran de bienvenue et réglages) : l'appli se recharge dans la langue choisie
@@ -186,8 +186,40 @@
   appliquerLogo();
   afficher(logo ? "accueil" : "bienvenue");
 
+  // Version 23 : un téléphone peut garder une ancienne copie de l'appli (réseau lent, appli jamais vraiment fermée).
+  // On regarde quelle version est en ligne ; si elle est plus récente, un bandeau propose de mettre à jour.
+  async function verifierMiseAJour() {
+    try {
+      if (!navigator.onLine) return;
+      const r = await fetch(`app.js?verif=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) return;
+      const m = (await r.text()).match(/numero:\s*(\d+)/);
+      const enLigne = m ? Number(m[1]) : 0;
+      if (enLigne > VERSION_APPLI.numero) {
+        $("#maj-texte").textContent = t("La version {n} est en ligne (tu as la {v}).", { n: enLigne, v: VERSION_APPLI.numero });
+        $("#maj-dispo").hidden = false;
+      }
+    } catch {}
+  }
+  // Mettre à jour : on oublie l'ancienne copie et on recharge tout depuis internet
+  async function mettreAJour() {
+    $("#maj-bouton").disabled = true;
+    $("#maj-texte").textContent = t("Mise à jour…");
+    try {
+      const regs = await navigator.serviceWorker?.getRegistrations?.() || [];
+      await Promise.all(regs.map((r) => r.unregister()));
+      const cles = await caches.keys();
+      await Promise.all(cles.filter((c) => c.startsWith("plie-et-plume-")).map((c) => caches.delete(c)));
+    } catch {}
+    location.reload();
+  }
+  $("#maj-bouton").addEventListener("click", mettreAJour);
+  $("#maj-fermer").addEventListener("click", () => { $("#maj-dispo").hidden = true; });
+  setTimeout(verifierMiseAJour, 1500);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verifierMiseAJour(); });
+
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js")
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
       .then(() => navigator.serviceWorker.ready)
       .then(() => {
         const etat = $("#hors-ligne");

@@ -455,7 +455,7 @@
   function sceneOuvrir(e) {
     const ids = new Set();
     if (e.guide && e.mouv) e.mouv.flat().forEach((m) => m && ids.add(m.anim));
-    if (e.pas) ids.add(e.pas);
+    if (e.scene) ids.add(e.scene);
     sceneMode = "arret";
     sceneLance = false;
     if (!B?.jouer || !reglage("scene") || !ids.size) { scene.hidden = true; $("#seance-en-cours").classList.remove("avec-scene"); B?.placer(null); return; }
@@ -466,7 +466,7 @@
     B.placer(scene, { haut: Math.max(...liste.map((a) => a.haut || 0)), larg: Math.max(...liste.map((a) => a.larg || 0)) });
     const premier = e.guide && e.mouv ? e.mouv.flat().find(Boolean) : null;
     if (premier) B.afficher(premier.anim, premier.de, premier.pieds);
-    else if (e.pas) B.afficher(e.pas, 0);
+    else if (e.scene) B.afficher(e.scene, 0);
   }
   function sceneFermer() {
     sceneMode = "arret";
@@ -477,11 +477,11 @@
   }
   // Répète le pas de l'exercice : un temps de l'animation = un temps de la musique (sans jamais aller plus de 2 fois plus vite ou lentement que l'animation)
   function sceneLibre(e) {
-    const a = e.pas && B.ANIMS[e.pas];
+    const a = e.scene && B.ANIMS[e.scene];
     if (!a) return;
     const naturel = a.temps * a.tempo;
     const cycle = e.tempo && tempoEx ? Math.min(naturel * 2.2, Math.max(naturel * 0.5, (a.temps * 60) / tempoEx)) : naturel;
-    B.jouer({ anim: e.pas, de: 0, a: a.temps, duree: cycle, boucle: true });
+    B.jouer({ anim: e.scene, de: 0, a: a.temps, duree: cycle, boucle: true });
     sceneLance = true;
   }
   // Appelée à chaque changement du minuteur : la danseuse bouge quand l'exercice tourne, et se fige sinon

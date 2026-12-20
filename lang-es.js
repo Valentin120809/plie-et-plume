@@ -1724,5 +1724,11 @@ window.LANG_DICT = {
 "Ferme complètement l'appli Plié et Plume et rouvre-la : la nouvelle voix apparaît en haut de la liste, avec ✨.":"Cierra del todo la app Plié et Plume y vuelve a abrirla: la nueva voz aparece al principio de la lista, con ✨.",
 "De meilleures voix et une mise en page revue":"Mejores voces y un diseño revisado",
 "Chercher un pas…":"Buscar un paso…",
-"Chercher un pas":"Buscar un paso"
+"Chercher un pas":"Buscar un paso",
+"✨ Nouvelle version":"✨ Nueva versión",
+"Mettre à jour":"Actualizar",
+"Plus tard":"Más tarde",
+"La version {n} est en ligne (tu as la {v}).":"La versión {n} está en línea (tienes la {v}).",
+"Mise à jour…":"Actualizando…",
+"La danseuse dès l'échauffement, et un bouton pour mettre l'appli à jour":"La bailarina desde el calentamiento, y un botón para actualizar la app"
 };

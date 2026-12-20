@@ -1,6 +1,6 @@
 // Hors ligne : on prend la version en ligne quand il y a du réseau, sinon la copie gardée.
 // À chaque nouvelle étape : ajouter les nouveaux fichiers à la liste et augmenter VERSION.
-const VERSION = "plie-et-plume-v24";
+const VERSION = "plie-et-plume-v25";
 const FICHIERS = [
   "./", "index.html", "style.css", "i18n.js", "lang-en.js", "lang-es.js", "lang-it.js", "lang-de.js", "app.js", "muscles.js", "bonhomme.js", "pas.js", "morceaux.js", "piano.js", "metronome.js", "enchainements.js", "seances.js", "seance.js", "seances-ui.js", "miroir.js", "vocabulaire.js", "manifest.webmanifest",
   "ballerine.svg", "noeud.svg", "logo-plume.svg", "logo-canard.svg",
@@ -35,7 +35,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);
     try {
-      const reponse = await fetch(request.url, { cache: "no-cache", signal: AbortSignal.timeout(4000) });
+      const reponse = await fetch(request.url, { cache: "no-cache", signal: AbortSignal.timeout(10000) });
       if (reponse.ok) cache.put(request, reponse.clone());
       return reponse;
     } catch {
