@@ -877,7 +877,7 @@
     if (!p) return;
     hauteurListe = depuis === "pas" ? window.scrollY : 0;
     $("#fiche").dataset.origine = depuis;
-    $("#retour").textContent = { seance: "‹ Retour à la séance", accueil: "‹ Retour à l'accueil", vocabulaire: "‹ Retour au vocabulaire" }[depuis] || "‹ Tous les pas";
+    $("#retour").textContent = { seance: "‹ Retour à la séance", accueil: "‹ Retour à l'accueil", vocabulaire: "‹ Retour au vocabulaire", devine: "‹ Retour au quiz" }[depuis] || "‹ Tous les pas";
     $("#fiche-nom").textContent = p.nom;
     $("#fiche-niveau").textContent = NIVEAUX[p.niveau];
     $("#fiche-niveau").className = `niveau ${p.niveau}`;

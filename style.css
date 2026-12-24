@@ -859,3 +859,36 @@ details.replie > ul, details.replie > ol { margin-top: 12px; }
 #maj-dispo p strong { display: block; color: var(--rose-fonce); font-size: .9rem; }
 #maj-dispo .petit-bouton { white-space: nowrap; }
 .maj-fermer { border: 0; background: none; font: inherit; color: var(--texte); opacity: .6; padding: 6px; cursor: pointer; }
+
+/* Version 27 : calendrier, quiz en images, trousse de danse */
+.retour-haut { align-self: flex-start; background: var(--blanc); border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 700; color: var(--rose-fonce); }
+.cal-chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.cal-chiffres div { background: var(--rose-pale); border-radius: 16px; padding: 10px 4px; }
+.cal-chiffres dt { font-size: .8rem; }
+.cal-chiffres dd { margin: 0; font-weight: 700; color: var(--rose-fonce); font-size: 1.05rem; }
+.cal-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.cal-tete h2 { margin: 0; text-transform: capitalize; }
+#cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+.cal-nom { font-size: .75rem; opacity: .7; text-transform: uppercase; }
+.cal-jour { aspect-ratio: 1; border: 2px solid transparent; border-radius: 50%; background: var(--beige); font: inherit; font-size: .9rem; color: var(--texte); padding: 0; }
+.cal-jour.fait { background: var(--rose-fonce); color: var(--blanc); font-weight: 700; }
+.cal-jour.aujourdhui { border-color: var(--bleu-fonce); }
+.cal-jour[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--rose); }
+#cal-detail { margin-top: 12px; }
+#cal-detail strong { display: block; color: var(--rose-fonce); }
+#cal-detail strong::first-letter { text-transform: uppercase; }
+#dv-scene #animation.dans-seance #bonhomme { height: 230px !important; }
+@media (max-height: 700px) { #dv-scene #animation.dans-seance #bonhomme { height: 185px !important; } }
+#dv-options { display: grid; gap: 8px; margin-top: 12px; }
+#devine .rangee { margin-top: 8px; }
+.petit-bouton.bascule[aria-pressed="true"] { background: var(--rose-fonce); color: var(--blanc); }
+#dv-rates { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
+#dv-rates h2 { width: 100%; }
+#sac-liste { list-style: none; padding: 0; display: grid; gap: 8px; text-align: left; margin: 10px 0; }
+#sac-liste li { display: flex; align-items: center; gap: 8px; background: var(--rose-pale); border-radius: 14px; padding: 0 12px; }
+#sac-liste label { flex: 1; display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+#sac-liste input { width: 22px; height: 22px; flex: none; accent-color: var(--rose-fonce); }
+#sac-liste input:checked + span { text-decoration: line-through; opacity: .6; }
+.sac-enlever { border: 0; background: none; color: var(--rose-fonce); font-size: 1rem; padding: 8px; }
+#sac-ajout { display: flex; gap: 8px; }
+#sac-nouveau { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--texte); border: 2px solid var(--rose); border-radius: 999px; padding: 8px 14px; background: var(--blanc); }

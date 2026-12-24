@@ -1489,7 +1489,7 @@
       if (pilote) {
         if (!pilote.gele) {
           const k = (maintenant - pilote.debut) / (pilote.duree * 1000);
-          if (k >= 1 && !pilote.boucle || mouvementReduit.matches) { t = pilote.a; pilote.fini = true; }
+          if (k >= 1 && !pilote.boucle || mouvementReduit.matches && !devine) { t = pilote.a; pilote.fini = true; }
           else t = pilote.de + (pilote.a - pilote.de) * ((Math.max(0, k) * pilote.fois) % 1);
         }
       } else if (enCours) t = (t + dt / (anim.tempo * vitesse)) % anim.temps;
@@ -1583,9 +1583,21 @@
   });
   preparerComptes();
   dessiner();
-  // Pour tester une animation image par image (pas utilisé par l'appli)
+  // Quiz « Quel est ce pas ? » : pas de muscles en couleur (ils aideraient à deviner), et la danseuse bouge toujours
+  let devine = false, musclesAvant = false;
+  function devinette(oui) {
+    if (oui === devine) return;
+    devine = oui;
+    if (oui) { musclesAvant = voirMuscles; voirMuscles = false; } else voirMuscles = musclesAvant;
+    seul = null;
+    majMuscles();
+    dessiner();
+  }
+  function vue(profil) { phiCible = profil ? Math.PI / 2 : 0; relancer(); }
+
+  // Pour tester une animation image par image (BONHOMME.voir n'est pas utilisé par l'appli)
   window.BONHOMME = {
-    ANIMS, placer, afficher, jouer, geler,
+    ANIMS, placer, afficher, jouer, geler, devinette, vue,
     get pilote() { return pilote; },
     voir(id, temps, profil, muscles) {
       choisirAnim(id);

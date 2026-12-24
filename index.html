@@ -59,6 +59,21 @@
       <button type="button" class="bouton petit" data-aller="seance">C'est parti</button>
       <button type="button" class="lien discret" id="accueil-choisir">Choisir une autre séance (11 toutes prêtes, ou la tienne)</button>
     </section>
+    <section class="carte">
+      <h2>📅 Mon calendrier</h2>
+      <p id="accueil-serie"></p>
+      <button type="button" class="bouton petit" data-aller="calendrier">Voir mon calendrier</button>
+    </section>
+    <section class="carte bleue">
+      <h2>🩰 Quel est ce pas ?</h2>
+      <p>La petite danseuse fait un pas : à toi de trouver son nom.</p>
+      <button type="button" class="bouton petit" data-devine="accueil">Jouer</button>
+    </section>
+    <section class="carte">
+      <h2>🎀 Ma trousse de danse</h2>
+      <p>La liste de ton sac, le chignon et les chaussons.</p>
+      <button type="button" class="bouton petit" data-aller="trousse">Ouvrir la trousse</button>
+    </section>
     <section class="carte" id="pas-du-jour">
       <h2>✨ Le pas du jour</h2>
       <p><strong id="pdj-nom"></strong></p>
@@ -104,6 +119,11 @@
       <h2>📖 Vocabulaire et quiz</h2>
       <p>Que veulent dire « tendu », « en dehors », « croisé » ? Retrouve les mots de la danse classique, puis teste-toi.</p>
       <button type="button" class="bouton petit" data-aller="vocabulaire">Ouvrir le vocabulaire</button>
+    </section>
+    <section class="carte bleue lien-vocabulaire">
+      <h2>🩰 Quel est ce pas ?</h2>
+      <p>La petite danseuse fait un pas : à toi de trouver son nom.</p>
+      <button type="button" class="bouton petit" data-devine="pas">Jouer</button>
     </section>
   </main>
 
@@ -214,6 +234,108 @@
     <p class="etat prudence" id="fiche-prudence">Pas avancé : échauffe-toi bien et apprends-le avec un professeur.</p>
     </div>
     </div>
+  </main>
+
+  <!-- Calendrier des séances -->
+  <main id="calendrier" class="ecran" hidden>
+    <button type="button" class="retour-haut" data-aller="accueil">‹ Accueil</button>
+    <header><h1>Mon calendrier</h1></header>
+    <section class="carte">
+      <dl class="cal-chiffres">
+        <div><dt>🔥 Série</dt><dd id="cal-serie"></dd></div>
+        <div><dt>Record</dt><dd id="cal-record"></dd></div>
+        <div><dt>Séances</dt><dd id="cal-total"></dd></div>
+      </dl>
+    </section>
+    <section class="carte">
+      <div class="cal-tete">
+        <button type="button" class="petit-bouton" id="cal-avant" aria-label="Mois précédent">‹</button>
+        <h2 id="cal-mois" translate="no"></h2>
+        <button type="button" class="petit-bouton" id="cal-apres" aria-label="Mois suivant">›</button>
+      </div>
+      <div id="cal-grille" translate="no"></div>
+      <p class="aide" id="cal-resume"></p>
+      <div id="cal-detail" aria-live="polite" translate="no"></div>
+    </section>
+    <p class="aide">Une séance est notée quand tu arrives jusqu'au bout. Le repos fait aussi partie de la danse : une série qui s'arrête, ce n'est pas grave.</p>
+  </main>
+
+  <!-- Quel est ce pas ? -->
+  <main id="devine" class="ecran" hidden>
+    <button type="button" class="retour-haut" id="devine-retour">‹ Retour</button>
+    <header><h1>Quel est ce pas ?</h1></header>
+    <section class="carte" id="dv-intro">
+      <p>Dix pas dansés par la petite danseuse. Regarde bien, puis choisis son nom. Choisis ton niveau.</p>
+      <div class="segments" id="dv-niveaux" role="group" aria-label="Niveau du quiz">
+        <button type="button" data-niveau="1">Débutant</button>
+        <button type="button" data-niveau="2">Intermédiaire</button>
+        <button type="button" data-niveau="3">Avancé</button>
+      </div>
+      <p class="aide" id="dv-meilleur"></p>
+      <button type="button" class="bouton petit" id="dv-lancer">Commencer le quiz</button>
+    </section>
+    <section class="carte" id="dv-jeu" hidden>
+      <p class="aide" id="dv-progres"></p>
+      <div class="barre-quiz" aria-hidden="true"><span id="dv-barre"></span></div>
+      <div id="dv-scene"></div>
+      <div class="rangee serree">
+        <button type="button" class="petit-bouton bascule" id="dv-ralenti" aria-pressed="false">Ralenti</button>
+        <button type="button" class="petit-bouton bascule" id="dv-profil" aria-pressed="false">Profil</button>
+      </div>
+      <div id="dv-options"></div>
+      <p id="dv-retour" class="retour-quiz" aria-live="polite" hidden></p>
+      <button type="button" class="bouton petit" id="dv-suite" hidden>Question suivante</button>
+      <button type="button" class="lien discret" id="dv-fiche" hidden>Voir la fiche</button>
+    </section>
+    <section class="carte scene" id="dv-fin" hidden>
+      <h2>Ton score</h2>
+      <p class="grand-score" id="dv-score"></p>
+      <p class="mot-doux" id="dv-mot-doux"></p>
+      <div id="dv-rates"></div>
+      <button type="button" class="bouton petit" id="dv-relancer">Rejouer</button>
+      <button type="button" class="petit-bouton blanc" id="dv-autre">Changer de niveau</button>
+    </section>
+  </main>
+
+  <!-- La trousse de danse -->
+  <main id="trousse" class="ecran" hidden>
+    <button type="button" class="retour-haut" data-aller="accueil">‹ Accueil</button>
+    <header><h1>Ma trousse de danse</h1></header>
+    <section class="carte">
+      <h2>Dans mon sac</h2>
+      <p class="aide" id="sac-compte" aria-live="polite"></p>
+      <ul id="sac-liste"></ul>
+      <form id="sac-ajout">
+        <input type="text" id="sac-nouveau" maxlength="40" placeholder="Ajouter une affaire" aria-label="Ajouter une affaire">
+        <button type="submit" class="petit-bouton plein">Ajouter</button>
+      </form>
+      <button type="button" class="lien discret" id="sac-vider">Tout décocher pour le prochain cours</button>
+    </section>
+    <section class="carte conseils">
+      <h2>Faire son chignon</h2>
+      <ol class="etapes">
+        <li>Brosse tes cheveux et humidifie-les un peu : ils se disciplinent mieux.</li>
+        <li>Fais une queue de cheval bien centrée, à la hauteur demandée par ton école.</li>
+        <li>Torsade la queue, puis enroule-la à plat autour de l'élastique.</li>
+        <li>Rentre les pointes dessous et fixe avec des épingles : attrape un peu le chignon, puis glisse l'épingle contre la tête.</li>
+        <li>Pose le filet et ajoute quelques épingles tout autour.</li>
+        <li>Plaque les petits cheveux avec des barrettes, puis secoue la tête : rien ne doit bouger.</li>
+      </ol>
+      <p class="aide">Ne serre pas trop : un chignon qui tire donne mal à la tête et abîme les cheveux. Cheveux courts : des barrettes et un bandeau suffisent.</p>
+    </section>
+    <section class="carte conseils">
+      <h2>Les demi-pointes</h2>
+      <ul>
+        <li>La bonne taille : le chausson épouse le pied, les orteils restent à plat, sans vide au talon.</li>
+        <li>Coudre l'élastique : rabats le talon vers l'intérieur, et couds de chaque côté juste devant le pli.</li>
+        <li>Essaie l'élastique avant de finir de coudre : il tient le pied sans serrer.</li>
+        <li>Après le cours, laisse-les sécher à l'air, hors du sac.</li>
+      </ul>
+    </section>
+    <section class="carte bleue conseils">
+      <h2>Et les pointes ?</h2>
+      <p>Seulement quand ton professeur dit que tes pieds et tes chevilles sont prêts. On les essaie dans un magasin spécialisé, jamais seule et jamais achetées au hasard sur internet.</p>
+    </section>
   </main>
 
   <!-- Séance -->
@@ -396,6 +518,7 @@
       <img class="ballerine" src="ballerine.svg" alt="Petite ballerine en tutu rose">
       <p class="mot-doux">Bravo, belle séance !</p>
       <p>Bois un peu d'eau et prends le temps de souffler.</p>
+      <p id="fin-serie" class="aide"></p>
       <button type="button" class="bouton petit" id="seance-recommencer">Retour au programme</button>
     </section>
 
@@ -637,6 +760,7 @@
   <script src="seances-ui.js"></script>
   <script src="miroir.js"></script>
   <script src="vocabulaire.js"></script>
+  <script src="carnet.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
