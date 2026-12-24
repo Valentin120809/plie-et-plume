@@ -405,7 +405,7 @@
     $('#ex-son [data-voix="sans"] small').textContent = piano ? t("piano seul") : t("tic-tac seul");
     $("#ex-aide-musique").textContent = !compte
       ? "Ici, pas de compte : juste la musique, pour bouger ou respirer tranquillement."
-      : "Elle compte de 1 à 8 sur la musique. Les mouvements, eux, sont dits par la voix de ton iPhone.";
+      : "Elle compte de 1 à 8 sur la musique, et dit aussi les mouvements de l'exercice.";
     $("#ex-aide-musique").hidden = !$("#ex-aide-musique").textContent;
     if (exPoints.children.length !== METRONOME.TEMPS[e.mesure]) METRONOME.preparer(exChiffres, exPoints, METRONOME.TEMPS[e.mesure]);
   }
@@ -708,7 +708,10 @@
     if (!reglage("annonces") || !seanceActive || document.visibilityState !== "visible") return;
     const e = SEANCE.exercices[i];
     const debut = METRONOME.mot(e.annonces?.find(Boolean) || "");
-    METRONOME.dire(`${t(i === 0 ? "Premier exercice" : i === N - 1 ? "Dernier exercice" : "Exercice suivant")} : ${e.nom}${e.cote ? `, ${e.cote}` : ""}.${debut ? ` ${t("Pour commencer : {debut}.", { debut })}` : ""}`);
+    const intro = t(i === 0 ? "Premier exercice" : i === N - 1 ? "Dernier exercice" : "Exercice suivant");
+    METRONOME.preparerMots(e.guide ? e.guide.flat() : e.annonces); // les mots de l'exercice, prêts avant le départ
+    METRONOME.dire(`${intro} : ${e.nom}${e.cote ? `, ${e.cote}` : ""}.${debut ? ` ${t("Pour commencer : {debut}.", { debut })}` : ""}`,
+      [intro, e.nom, ...(e.cote ? e.cote.split(" · ") : []), ...(debut ? [t("Pour commencer : {debut}."), debut] : [])]);
   }
   function montrerPhase(p) {
     phase = p;

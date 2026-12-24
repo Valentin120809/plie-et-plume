@@ -1065,3 +1065,19 @@ html, body { overflow-x: clip; }
 .voix-puces button[data-voix="tel"] { grid-column: 1 / -1; }
 /* Très petits écrans : les quatre onglets tiennent dans la barre */
 @media (max-width: 350px) { nav#menu { gap: 2px; padding: 6px; } nav#menu button { padding-left: 8px; padding-right: 8px; font-size: .74rem; } }
+
+/* Version 33 : la sauvegarde (rappel discret sur l'accueil, petite fenêtre) et la voix dans les Réglages */
+.bloc-voix .exemple { margin-top: 12px; background: var(--rose-pale); }
+.rappel-sauvegarde { width: 100%; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; background: var(--blanc); border: 1.5px dashed var(--rose); border-radius: 20px; padding: 7px 8px 7px 14px; text-align: left; }
+.rappel-sauvegarde[hidden] { display: none; }
+.rappel-sauvegarde strong { display: block; font-size: .88rem; color: var(--rose-fonce); }
+.rappel-sauvegarde small { font-size: .74rem; }
+.rappel-sauvegarde .petit-bouton { padding: 8px 12px; font-size: .8rem; }
+#carte-sauvegarde .aide + .bouton { margin-top: 14px; }
+#carte-sauvegarde .lien { display: block; margin: 12px auto 0; }
+#fenetre-sauvegarde { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(90, 50, 65, .35); }
+#fenetre-sauvegarde[hidden], #fs-non[hidden] { display: none; }
+#fenetre-sauvegarde .carte { width: min(400px, 100%); text-align: center; }
+#fenetre-sauvegarde p { font-size: .92rem; margin: 8px 0 14px; }
+@media (min-width: 700px) { #accueil > .rappel-sauvegarde { grid-column: 1 / -1; } }
+#carte-musique-voix .bloc-voix { margin: 0 0 18px; padding: 0 0 18px; border-top: 0; border-bottom: 1.5px dashed var(--rose-pale); }

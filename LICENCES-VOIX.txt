@@ -1,33 +1,19 @@
-Plié et Plume : les voix qui comptent de 1 à 8 (dossier voix/)
+Plié et Plume : les voix (dossier voix/)
 
-Ces petits fichiers sont fabriqués par synthèse vocale (personne n'a été enregistré pour l'appli).
-Les prénoms affichés dans l'appli sont inventés, sauf quand ils viennent du nom de la voix.
-Chaque fichier a été découpé, mis au même volume et calé sur le temps.
+Ce sont des voix de synthèse : personne n'a été enregistré pour l'appli, et les prénoms affichés sont inventés.
+Elles disent les chiffres de 1 à 8, les mouvements et les annonces. Chaque mot a été découpé, vérifié par
+reconnaissance vocale, mis au même volume et calé sur le temps.
 
-Modèles
-- Piper (rhasspy/piper, voix distribuées avec sherpa-onnx)
-- Kokoro 82M v1.0 (hexgrad), licence Apache 2.0
+Modèle : Supertonic 3 (Supertone Inc.), voix fournies avec le modèle, distribué avec sherpa-onnx.
+  https://github.com/supertone-inc/supertonic
+  Code : licence MIT. Poids du modèle : BigScience Open RAIL-M (avec des restrictions d'usage ; voir la licence du modèle).
 
-Fichiers
-- fr-lea        Piper « siwis ». Base SIWIS, CC BY 4.0
-                https://datashare.is.ed.ac.uk/handle/10283/2353
-- fr-jeanne     Piper « upmc » (voix 0). Base UPMC, CC BY-SA 4.0
-- fr-pierre     Piper « upmc » (voix 1). Base UPMC, CC BY-SA 4.0
-                https://github.com/marytts/upmc-pierre-data
-- fr-hugo       fr-pierre rendue plus grave, CC BY-SA 4.0
-- fr-rose       Kokoro « ff_siwis », Apache 2.0
-- en-cori       Piper « cori »
-- en-emma       Kokoro « bf_emma », Apache 2.0
-- en-george     Kokoro « bm_george », Apache 2.0
-- es-dora       Kokoro « ef_dora », Apache 2.0
-- es-alex       Kokoro « em_alex », Apache 2.0
-- es-elena      Piper « sharvard » (voix 1). Base Sharvard, CC BY 3.0
-                https://datashare.ed.ac.uk/handle/10283/574
-- it-sara       Kokoro « if_sara », Apache 2.0
-- it-nicola     Kokoro « im_nicola », Apache 2.0
-- de-thorsten   Piper « thorsten ». Base Thorsten-Voice, CC0
-                https://github.com/thorstenMueller/Thorsten-Voice
-- de-ramona     Piper « ramona ». Base M-AILABS Speech Dataset
-                https://www.caito.de/2019/01/03/the-m-ailabs-speech-dataset/
+Numéro de la voix dans le modèle (sherpa-onnx, « sid ») :
+  fr-lea, en-emma, es-dora, it-sara, de-ramona : 4
+  fr-rose, en-cori, es-elena : 3
+  fr-jeanne : 0
+  fr-pierre : 9
+  fr-hugo, en-george, es-alex, it-nicola, de-thorsten : 8
 
-fr-jeanne, fr-pierre et fr-hugo sont partagés sous la même licence que leur base (CC BY-SA 4.0).
+Fabrication : dossier outils-voix/.
+(Jusqu'à la version 32, les voix venaient de Piper et de Kokoro ; ces fichiers ont été retirés.)

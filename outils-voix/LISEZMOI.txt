@@ -1,0 +1,9 @@
+Refaire les voix (nouveau texte dit à voix haute, nouvelle langue…)
+1. Depuis la racine du dépôt : node outils-voix/textes.js   → textes.json (tout ce que la voix doit dire, par langue)
+2. Dans un dossier de travail avec base.py, gen.py, paquet.py et textes.json, télécharger et décompresser
+   (https://github.com/k2-fsa/sherpa-onnx/releases) : tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11 et
+   asr-models/sherpa-onnx-whisper-small ; plus sig_bak_ovr.onnx (microsoft/DNS-Challenge, DNSMOS).
+   pip install sherpa-onnx soundfile librosa phonemizer-fork espeakng-loader rapidfuzz onnxruntime
+3. python3 gen.py fr-lea fr-rose …   → clips/ (environ 4 minutes par voix) ; relire la liste « douteux » affichée à la fin
+4. python3 paquet.py <dépôt>/voix fr-lea fr-rose …
+5. Augmenter VERSION_VOIX dans sw.js, sinon les téléphones gardent les anciens fichiers.

@@ -35,6 +35,7 @@
       <p class="aide">Les noms des pas restent en français, c'est la langue de la danse classique.</p>
     </section>
     <button id="commencer" class="bouton" disabled>Commencer</button>
+    <button type="button" class="lien discret" data-sauvegarde="importer">J'ai déjà une sauvegarde</button>
   </main>
 
   <!-- Accueil -->
@@ -54,6 +55,11 @@
       </div>
       <p class="mot-doux" id="mot-du-jour">Bonjour, jolie danseuse</p>
     </header>
+    <div class="rappel-sauvegarde" id="rappel-sauvegarde" role="status" hidden>
+      <p><strong>Pense à sauvegarder</strong><small id="rappel-sauvegarde-quand"></small></p>
+      <button type="button" class="petit-bouton plein" data-sauvegarde="exporter">Sauvegarder</button>
+      <button type="button" class="maj-fermer" id="rappel-sauvegarde-fermer" aria-label="Plus tard">✕</button>
+    </div>
     <section class="carte carte-jour">
       <div class="ligne-jour">
         <div>
@@ -618,11 +624,21 @@
     <div id="reglages-menu"></div>
     <section class="carte" id="carte-langue" data-rubrique="langue" hidden>
       <div class="segments langue-choix" role="group" aria-label="Langue"></div>
-      <p class="aide">Le français est la langue par défaut. L'appli se recharge dans la langue choisie : textes, fiches, vocabulaire et voix. Les noms des pas (plié, tendu, jeté…) restent en français, c'est la langue de la danse classique. Pour entendre la voix dans une autre langue, ton téléphone doit avoir une voix dans cette langue : Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix.</p>
+      <p class="aide">Le français est la langue par défaut. L'appli se recharge dans la langue choisie : textes, fiches, vocabulaire et voix. Les noms des pas (plié, tendu, jeté…) restent en français, c'est la langue de la danse classique.</p>
     </section>
     <section class="carte" id="carte-logo" data-rubrique="logo" hidden>
       <div class="choix" role="radiogroup" aria-label="Logo de l'application"></div>
       <p class="aide">Le logo change tout de suite dans l'application. L'icône de l'écran d'accueil, elle, est fixée au moment de l'installation : pour la changer, retire l'application puis ajoute-la de nouveau.</p>
+    </section>
+    <section class="carte" id="carte-sauvegarde" data-rubrique="sauvegarde" hidden>
+      <p class="aide" id="sauvegarde-contenu"></p>
+      <button type="button" class="bouton petit" data-sauvegarde="exporter">Sauvegarder mes données</button>
+      <p class="aide"><strong id="sauvegarde-quand"></strong></p>
+      <p class="aide">Dans la fenêtre de partage, choisis « Enregistrer dans Fichiers », puis iCloud Drive : tu la retrouveras même si tu changes de téléphone. Un petit rappel apparaît sur l'accueil après ta première séance, puis toutes les 2 semaines.</p>
+      <h3 class="titre-liste">Récupérer une sauvegarde</h3>
+      <p class="aide">Choisis le fichier « plie-et-plume… .json ». L'appli te montre ce qu'il contient avant de remplacer quoi que ce soit.</p>
+      <button type="button" class="petit-bouton" data-sauvegarde="importer">Importer une sauvegarde</button>
+      <button type="button" class="lien discret" id="sauvegarde-annuler" hidden>Revenir à mes données d'avant l'import</button>
     </section>
     <section class="carte" id="carte-deroulement" data-rubrique="deroulement" hidden>
       <div class="interrupteurs">
@@ -632,21 +648,16 @@
       </div>
     </section>
     <section class="carte" id="carte-musique-voix" data-rubrique="musique-voix" hidden>
-      <div class="interrupteurs">
-        <button type="button" class="interrupteur" data-reglage="rythme" aria-pressed="true"><span><strong>Musique pendant les exercices</strong><small>Un morceau au piano, réglé sur le tempo de chaque exercice (ou le métronome, si le piano est coupé). La voix peut compter de 1 à 8 par-dessus. Tu peux aussi tout régler pendant la séance, sous le minuteur.</small></span></button>
-        <button type="button" class="interrupteur" id="reglage-piano" data-reglage="piano" aria-pressed="true"><span><strong>Piano</strong><small>Coupé : à la place, le tic-tac du métronome (ou seulement la voix qui compte).</small></span></button>
-        <button type="button" class="interrupteur" data-reglage="annonces" aria-pressed="true"><span><strong>Annonces à voix haute</strong><small>Pendant « Prépare-toi », la voix dit le nom de l'exercice. Pour les exercices en croix, elle annonce la direction suivante (« devant », « à la seconde », « derrière ») à la place de « 7, 8 », quand la musique joue. Le mode silencieux de l'iPhone peut la couper.</small></span></button>
-        <button type="button" class="interrupteur" id="reglage-annonces-mot" data-reglage="cote" aria-pressed="false"><span><strong>Dire « côté » au lieu de « à la seconde »</strong><small>« À la seconde » est le mot de la méthode française pour la direction sur le côté. Si tu préfères un mot plus simple, la voix et l'écran diront « côté ».</small></span></button>
-      </div>
       <div class="bloc-voix">
         <h3>La voix</h3>
-        <p class="aide">C'est elle qui annonce les exercices et dit les mouvements pendant les séances. Elle vient de ton iPhone : choisis celle que tu préfères, puis touche « Écouter un exemple ». La voix qui compte de 1 à 8 se choisit dans Séance › Piano et métronome.</p>
+        <p class="aide">C'est elle qui annonce les exercices, dit les mouvements et compte. Touche un prénom pour l'écouter. La première fois, il faut un peu de réseau ; ensuite, elle marche aussi hors ligne.</p>
+        <div class="voix-puces qui-parle" role="group" aria-label="La voix"></div>
+        <button type="button" class="petit-bouton blanc exemple">▶ Écouter un exemple</button>
         <div class="choix-voix toujours" hidden>
           <label>Voix <select aria-label="Voix de l'appli"></select></label>
-          <button type="button" class="petit-bouton blanc exemple">▶ Écouter un exemple</button>
         </div>
-        <p class="aide" id="voix-info" aria-live="polite"></p>
-        <details class="replie">
+        <p class="aide" id="voix-info" aria-live="polite" hidden></p>
+        <details class="replie" id="voix-aide-tel" hidden>
           <summary>Avoir une voix plus douce et plus naturelle</summary>
           <ol class="etapes-voix">
             <li>Ouvre les Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix.</li>
@@ -655,6 +666,12 @@
             <li>Ferme complètement l'appli Plié et Plume et rouvre-la : la nouvelle voix apparaît en haut de la liste, avec ✨.</li>
           </ol>
         </details>
+      </div>
+      <div class="interrupteurs">
+        <button type="button" class="interrupteur" data-reglage="rythme" aria-pressed="true"><span><strong>Musique pendant les exercices</strong><small>Un morceau au piano, réglé sur le tempo de chaque exercice (ou le métronome, si le piano est coupé). La voix peut compter de 1 à 8 par-dessus. Tu peux aussi tout régler pendant la séance, sous le minuteur.</small></span></button>
+        <button type="button" class="interrupteur" id="reglage-piano" data-reglage="piano" aria-pressed="true"><span><strong>Piano</strong><small>Coupé : à la place, le tic-tac du métronome (ou seulement la voix qui compte).</small></span></button>
+        <button type="button" class="interrupteur" data-reglage="annonces" aria-pressed="true"><span><strong>Annonces à voix haute</strong><small>Pendant « Prépare-toi », la voix dit le nom de l'exercice. Pour les exercices en croix, elle annonce la direction suivante (« devant », « à la seconde », « derrière ») à la place de « 7, 8 », quand la musique joue. Le mode silencieux de l'iPhone peut la couper.</small></span></button>
+        <button type="button" class="interrupteur" id="reglage-annonces-mot" data-reglage="cote" aria-pressed="false"><span><strong>Dire « côté » au lieu de « à la seconde »</strong><small>« À la seconde » est le mot de la méthode française pour la direction sur le côté. Si tu préfères un mot plus simple, la voix et l'écran diront « côté ».</small></span></button>
       </div>
     </section>
     <section class="carte" id="carte-sons" data-rubrique="sons" hidden>
@@ -680,7 +697,7 @@
         <ul id="liste-morceaux"></ul>
       </details>
       <p class="aide">Sons de piano : Salamander Grand Piano, enregistré par Alexander Holm (licence CC BY 3.0 ; notes raccourcies et passées en mono pour l'appli). Partitions : Mutopia Project (domaine public, sauf le Canon : CC BY 3.0, d'après Jim Paterson) ; Casse-Noisette : partition simplifiée de neonscribe (domaine public), accompagnement écrit pour l'appli. Ajouts de la version 26 : Petzold, Mozart, Tchaïkovski et Minkus (La Bayadère), Mutopia Project (domaine public) ; Schumann, Mutopia Project (CC BY-SA 4.0). Toutes ces œuvres sont libres d’utilisation.</p>
-      <p class="aide" id="credits-voix">Voix qui comptent : fabriquées par synthèse vocale avec des modèles libres (Piper et Kokoro). Enregistrements d'origine : SIWIS (CC BY 4.0), UPMC (CC BY-SA 4.0), Sharvard (CC BY 3.0), M-AILABS, et des voix du domaine public. Le détail est dans le fichier LICENCES-VOIX.txt.</p>
+      <p class="aide" id="credits-voix">Voix de l'appli : ce sont des voix de synthèse, fabriquées avec le modèle libre Supertonic 3 (Supertone). Personne n'a été enregistré, et les prénoms sont inventés. Le détail est dans le fichier LICENCES-VOIX.txt.</p>
     </section>
     <section class="carte bleue" id="carte-version" data-rubrique="version" hidden>
       <p id="version-appli"></p>
@@ -691,6 +708,18 @@
   <div id="alerte-veille" role="alertdialog" aria-labelledby="veille-titre" hidden>
     <p><strong id="veille-titre">Tu es toujours là ?</strong><br>Rien n'a bougé depuis 5 minutes : l'écran pourra s'éteindre dans <span id="veille-compte">30</span> s.</p>
     <button type="button" class="bouton petit" id="veille-reste">Je suis là</button>
+  </div>
+
+  <input type="file" id="sauvegarde-fichier" accept=".json,application/json" hidden>
+  <div id="fenetre-sauvegarde" role="dialog" aria-modal="true" aria-labelledby="fs-titre" hidden>
+    <div class="carte">
+      <h2 id="fs-titre"></h2>
+      <p id="fs-texte"></p>
+      <div class="rangee">
+        <button type="button" class="petit-bouton" id="fs-non"></button>
+        <button type="button" class="petit-bouton plein" id="fs-oui"></button>
+      </div>
+    </div>
   </div>
 
   <p id="astuce-glisse" role="status" hidden>👉 Glisse ton doigt depuis le bord gauche pour revenir en arrière.</p>
@@ -730,6 +759,7 @@
   <script src="vocabulaire.js"></script>
   <script src="flammes.js"></script>
   <script src="carnet.js"></script>
+  <script src="sauvegarde.js"></script>
   <script src="glisse.js"></script>
   <script src="app.js"></script>
 </body>

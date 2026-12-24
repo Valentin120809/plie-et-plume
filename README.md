@@ -15,7 +15,9 @@ Adresse : https://valentin120809.github.io/plie-et-plume/
 - `enchainements.js` : ce que dit la voix et ce que montre la danseuse, temps par temps
 - `flammes.js` : les flammes, l'objectif de la semaine, le déglaçage et le calendrier
 - `carnet.js` : le quiz en images et la trousse de danse
-- `voix/` : les voix qui comptent de 1 à 8 (voir `LICENCES-VOIX.txt`)
+- `voix/` : les voix de l'appli, un fichier par voix avec tous les mots dits pendant les séances (voir `LICENCES-VOIX.txt`)
+- `outils-voix/` : fabrique les fichiers de `voix/` (à refaire si un texte dit à voix haute change)
+- `sauvegarde.js` : sauvegarder et récupérer ses données (fichier JSON), rappel sur l'accueil
 - `miroir.js` : le miroir (caméra), la grille d'alignement, le tracé de lignes et d'angles
 - `vocabulaire.js` : le vocabulaire (lexique avec recherche), le quiz « Teste-toi » et le pas du jour de l'accueil
 - `sw.js` : fonctionnement hors ligne (augmenter `VERSION` à chaque mise à jour)

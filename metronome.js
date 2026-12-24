@@ -1,13 +1,13 @@
 // Plié et Plume : le métronome et le compte à voix haute (de 1 à 8)
 // Chargé avant seance.js, qui l'utilise pour « Compter les temps » pendant les exercices.
 // - Les tic-tac sont fabriqués par le téléphone (Web Audio) et programmés un peu à l'avance : ils restent réguliers.
-// - La voix est celle du téléphone (synthèse vocale, sans réseau). Elle démarre avec un petit retard :
+// - La voix du téléphone (synthèse vocale, sans réseau) démarre avec un petit retard :
 //   on le mesure à chaque chiffre pour lancer le suivant un peu plus tôt.
 // - En 2/4 et 4/4 : un chiffre par temps (1 à 8). En 3/4 (valse) : un chiffre par mesure, comme en cours,
 //   les deux autres temps font un tic léger.
-// - Les voix de l'appli (version 31, dossier voix/) : de vrais petits enregistrements de « un » à « huit », joués par Web Audio.
-//   Elles tombent pile sur le temps, marchent hors ligne, et ne dépendent pas des voix installées sur le téléphone.
-//   Elles ne font que compter : les annonces et les mouvements restent dits par la voix du téléphone.
+// - Les voix de l'appli (version 33, dossier voix/) : tout ce qui se dit pendant une séance (chiffres, mouvements, annonces),
+//   enregistré et joué par Web Audio. Elles tombent pile sur le temps, marchent hors ligne, et ne dépendent pas du téléphone.
+//   La voix du téléphone ne sert que si on choisit « Mon iPhone », ou si un texte n'est pas dans le fichier.
 // - Il s'arrête quand on quitte l'appli ou qu'on verrouille l'écran (le téléphone coupe alors le son de la page).
 // - Avec un morceau (option `morceau`), il fait jouer le piano (piano.js) à la place des tic-tac, temps par temps :
 //   la musique suit le tempo, et la voix peut compter par-dessus. `compter: false` = le piano seul, sans voix.
@@ -97,8 +97,8 @@ window.METRONOME = (() => {
   // Les menus « Voix » (carte Métronome, pendant les exercices, et Réglages › Musique et voix)
   function majListes() {
     document.querySelectorAll(".choix-voix").forEach((zone) => {
-      // Dans les Réglages, le choix est toujours là : la voix sert aussi aux annonces et aux enchaînements
-      zone.hidden = !liste.length || (!zone.classList.contains("toujours") && (mode !== "voix" || !surTel()));
+      // Seulement avec « Mon iPhone ». Dans les Réglages, même sans compte : la voix sert aussi aux annonces et aux enchaînements
+      zone.hidden = !liste.length || !surTel() || (!zone.classList.contains("toujours") && mode !== "voix");
       const sel = zone.querySelector("select");
       if (!sel) return;
       sel.innerHTML = liste.map((v) => `<option value="${idVoix(v).replace(/"/g, "&quot;")}">${nomVoix(v)}</option>`).join("");
@@ -107,11 +107,15 @@ window.METRONOME = (() => {
     // Le choix de la voix qui compte : « Sans voix », les voix de l'appli, la voix du téléphone
     document.querySelectorAll(".voix-puces button").forEach((b) => {
       const v = b.dataset.voix;
-      b.setAttribute("aria-pressed", String(v === "sans" ? mode !== "voix" : mode === "voix" && v === compteur));
+      // `.qui-parle` (Réglages) : la voix de toute la séance, même quand elle ne compte pas
+      const parle = b.closest(".qui-parle") || mode === "voix";
+      b.setAttribute("aria-pressed", String(v === "sans" ? mode !== "voix" : Boolean(parle) && v === compteur));
       if (v === "tel") b.hidden = !voixPossible();
     });
-    const info = document.getElementById("voix-info");
+    const info = document.getElementById("voix-info"), aide = document.getElementById("voix-aide-tel");
+    if (aide) aide.hidden = !surTel();
     if (info) {
+      info.hidden = !surTel();
       const bonnes = liste.filter((v) => qualite(v) >= 3).length;
       info.textContent = !parole
         ? t("Ce navigateur ne sait pas parler : pas de voix.")
@@ -122,8 +126,12 @@ window.METRONOME = (() => {
             : t("Ton téléphone n'a que des voix de base pour l'instant : elles sonnent un peu robotiques. Télécharge une voix « améliorée » ou « Premium » (voir ci-dessous) pour une voix bien plus douce.");
     }
   }
-  // ---- Les voix de l'appli ----
-  // Un fichier par voix : un petit repère sonore à MARQUE s, puis un chiffre toutes les PAS s à partir de DEBUT (l'attaque du chiffre).
+  // ---- Les voix de l'appli (version 33) ----
+  // Un fichier par voix (voix/<langue>-<id>.bin) : 4 octets (taille de l'index), l'index JSON, puis des petits MP3 à la suite.
+  // Index : { mots: { "texte dit": [début, longueur, attaque, durée] } } ; la clé est le texte exact, dans la langue de l'appli.
+  // `attaque` = le moment, dans l'enregistrement, qui doit tomber sur le temps. Chaque mot n'est décodé que quand on en a besoin.
+  // Fabriqués par outils-voix/ : après un changement de texte (exercice, enchaînement, traduction), il faut les refaire,
+  // sinon la voix du téléphone dit le nouveau texte à la place.
   const VOIX_APPLI = {
     fr: [["lea", "Léa", "f"], ["jeanne", "Jeanne", "f"], ["rose", "Rose", "f"], ["pierre", "Pierre", "h"], ["hugo", "Hugo", "h"]],
     en: [["emma", "Emma", "f"], ["cori", "Cori", "f"], ["george", "George", "h"]],
@@ -131,10 +139,17 @@ window.METRONOME = (() => {
     it: [["sara", "Sara", "f"], ["nicola", "Nicola", "h"]],
     de: [["ramona", "Ramona", "f"], ["thorsten", "Thorsten", "h"]],
   }[I18N.lang] || [];
-  const SPRITE = { marque: 0.1, debut: 0.3, pas: 0.9, avance: 0.25, duree: 0.86 };
-  const enregistrees = new Map(); // id → { son, decalage }
-  let dernierChiffre = null, pianoDoux = false, echecVoix = false; // echecVoix : le fichier n'a pas pu être chargé (la voix du téléphone prend le relais)
-  // Qui compte : une voix de l'appli (son nom) ou "tel" (la voix du téléphone)
+  const AVANCE = 0.25;     // on programme chaque mot au moins ce temps-là avant son attaque
+  const REPERE = "*repere", REPERE_A = 0.1; // un clic à 0,1 s : mesure le silence que le décodeur du téléphone ajoute
+  const EXEMPLE = "Plie, et relève. Tends devant, et ferme. Cinq, six, sept, huit.";
+  const paquets = new Map();     // id → promesse { octets, mots }
+  const enregistrees = new Map(); // id → { promesse, paquet, sons: Map(texte → son ou promesse), decalage }
+  let dernierMot = null, pianoDoux = false, echecVoix = false; // echecVoix : le fichier n'a pas pu être chargé (la voix du téléphone prend le relais)
+  let motJusqua = 0;             // heure (horloge audio) où le mot en cours finit : les chiffres se taisent jusque-là
+  const motsPrevus = new Set();  // les mots déjà lancés ou programmés
+  const taire = () => { motsPrevus.forEach((o) => { try { o.stop(0); } catch {} }); motsPrevus.clear(); };
+  let numeroDire = 0;            // annule une annonce encore en préparation
+  // Qui parle : une voix de l'appli (son nom) ou "tel" (la voix du téléphone)
   let compteur = (() => {
     const v = lire("compteur", null);
     if (v === "tel" || VOIX_APPLI.some(([id]) => id === v)) return v;
@@ -142,42 +157,87 @@ window.METRONOME = (() => {
   })();
   const surTel = () => compteur === "tel";
   const cartePrete = (id) => typeof enregistrees.get(id)?.decalage === "number";
+  // Le fichier de la voix (gardé ensuite par sw.js pour le hors ligne)
+  function telecharger(id) {
+    if (!paquets.has(id)) {
+      paquets.set(id, fetch(`voix/${I18N.lang}-${id}.bin`).then((r) => { if (!r.ok) throw new Error(id); return r.arrayBuffer(); }).then((d) => {
+        const n = new DataView(d).getUint32(0, true);
+        return { octets: d, debut: 4 + n, mots: JSON.parse(new TextDecoder().decode(new Uint8Array(d, 4, n))).mots };
+      }));
+      paquets.get(id).catch(() => paquets.delete(id)); // on réessaiera
+    }
+    return paquets.get(id);
+  }
+  const decoder = (d) => new Promise((ok, ko) => { const p = ctx.decodeAudioData(d, ok, ko); if (p?.then) p.then(ok, ko); });
+  // Prépare un mot (ou rend celui qui est déjà prêt)
+  function preparerMot(v, texte) {
+    const x = v.paquet?.mots[texte];
+    if (!x) return Promise.resolve(null);
+    if (!v.sons.has(texte)) {
+      const p = decoder(v.paquet.octets.slice(v.paquet.debut + x[0], v.paquet.debut + x[0] + x[1]))
+        .then((son) => { v.sons.set(texte, son); return son; })
+        .catch(() => { v.sons.delete(texte); return null; });
+      v.sons.set(texte, p);
+    }
+    return Promise.resolve(v.sons.get(texte));
+  }
   function chargerVoix(id) {
     if (!ctx || id === "tel") return Promise.resolve(false);
     if (enregistrees.has(id)) return enregistrees.get(id).promesse;
-    const v = {};
-    v.promesse = fetch(`voix/${I18N.lang}-${id}.mp3`).then((r) => { if (!r.ok) throw new Error(id); return r.arrayBuffer(); })
-      .then((d) => new Promise((ok, ko) => { const p = ctx.decodeAudioData(d, ok, ko); if (p?.then) p.then(ok, ko); }))
-      .then((son) => {
-        // Le décodeur de chaque téléphone ajoute un petit silence au début : on le mesure grâce au repère
-        const x = son.getChannelData(0), fin = Math.floor(0.26 * son.sampleRate);
-        let max = 0, i = 0;
-        for (let j = 0; j < fin; j++) max = Math.max(max, Math.abs(x[j]));
-        while (i < fin && Math.abs(x[i]) < max * 0.5) i++;
-        v.son = son;
-        v.decalage = i / son.sampleRate - SPRITE.marque;
-        echecVoix = false;
-        return true;
-      }).catch(() => { enregistrees.delete(id); echecVoix = true; return false; }); // on réessaiera
+    const v = { sons: new Map() };
+    v.promesse = telecharger(id).then(async (paquet) => {
+      v.paquet = paquet;
+      const son = await preparerMot(v, REPERE);
+      const x = son.getChannelData(0);
+      let max = 0, i = 0;
+      for (let j = 0; j < x.length; j++) max = Math.max(max, Math.abs(x[j]));
+      while (i < x.length && Math.abs(x[i]) < max * 0.5) i++;
+      await Promise.all(CHIFFRES.map((c) => preparerMot(v, c)));
+      v.decalage = i / son.sampleRate - REPERE_A;
+      echecVoix = false;
+      return true;
+    }).catch(() => { enregistrees.delete(id); echecVoix = true; return false; }); // on réessaiera
     enregistrees.set(id, v);
     return v.promesse;
   }
-  // Le chiffre n (1 à 8), attaqué pile à l'heure `quand` ; le précédent se tait s'il dure encore
-  function jouerChiffre(n, quand) {
-    const v = enregistrees.get(compteur);
-    if (!v?.son) return;
-    let depart = quand - SPRITE.avance, dans = SPRITE.debut + SPRITE.pas * (n - 1) - SPRITE.avance + v.decalage, duree = SPRITE.duree;
+  // Les mots d'un exercice, préparés un peu avant qu'on en ait besoin
+  function preparerMots(textes) {
+    if (surTel()) return;
+    chargerVoix(compteur).then((ok) => { const v = enregistrees.get(compteur); if (ok && v) new Set(textes.filter(Boolean)).forEach((m) => preparerMot(v, m)); });
+  }
+  const motPret = (texte) => { const v = enregistrees.get(compteur); return !surTel() && typeof v?.decalage === "number" && typeof v.sons.get(texte)?.duration === "number"; };
+  // Dit un mot déjà prêt : son attaque tombe pile à l'heure `quand` ; le précédent se tait s'il dure encore. Rend l'heure de fin.
+  function jouerMot(texte, quand) {
+    const v = enregistrees.get(compteur), [, , attaque, longueur] = v.paquet.mots[texte];
+    let depart = quand - attaque, dans = v.decalage, duree = longueur;
     const retard = ctx.currentTime + 0.005 - depart;
     if (retard > 0) { depart += retard; dans += retard; duree -= retard; }
+    if (duree < 0.05) return quand;
     const src = ctx.createBufferSource(), g = ctx.createGain();
-    src.buffer = v.son;
-    g.gain.value = 0.95;
+    src.buffer = v.sons.get(texte);
     src.connect(g).connect(ctx.destination);
-    src.start(depart, Math.max(0, dans), Math.max(0.1, duree));
-    if (dernierChiffre) try { dernierChiffre.gain.setTargetAtTime(0, Math.max(ctx.currentTime, quand - 0.12), 0.02); } catch {}
-    dernierChiffre = g.gain.setTargetAtTime ? g : null;
-    prevus.add(src);
-    src.onended = () => prevus.delete(src);
+    src.start(depart, Math.max(0, dans), duree);
+    if (dernierMot) try { dernierMot.gain.setTargetAtTime(0, Math.max(ctx.currentTime, depart - 0.03), 0.02); } catch {}
+    dernierMot = g;
+    prevus.add(src); motsPrevus.add(src);
+    src.onended = () => { prevus.delete(src); motsPrevus.delete(src); if (dernierMot === g) dernierMot = null; };
+    return depart + duree;
+  }
+  // Dit plusieurs morceaux à la suite (« Exercice suivant », « Battements tendus », « jambe droite »…), avec une petite respiration.
+  // Rend false si la voix de l'appli ne peut pas (fichier absent, texte inconnu) : le téléphone le dira.
+  async function direMorceaux(morceaux) {
+    const g = ++numeroDire;
+    if (!enMarche) taire(); // une nouvelle annonce coupe la précédente
+    if (surTel() || !contexte() || !(await chargerVoix(compteur))) return surTel() || g === numeroDire ? false : true;
+    const v = enregistrees.get(compteur);
+    if (!v || morceaux.some((m) => !v.paquet.mots[m])) return g !== numeroDire;
+    const sons = await Promise.all(morceaux.map((m) => preparerMot(v, m)));
+    if (g !== numeroDire) return true; // entre-temps, on est passé à autre chose
+    if (sons.some((s) => !s)) return false;
+    let quand = Math.max(ctx.currentTime + 0.06, 0);
+    for (const m of morceaux) quand = jouerMot(m, quand + v.paquet.mots[m][2]) + 0.16;
+    finAnnonce = performance.now() + (quand - ctx.currentTime) * 1000;
+    return true;
   }
   if (parole) { choisirVoix(); parole.addEventListener?.("voiceschanged", choisirVoix); }
   // Pas de voix française dans la liste du téléphone : on garde les tic-tac.
@@ -250,6 +310,7 @@ window.METRONOME = (() => {
     for (let i = 0; i < n; i++) { const a = annonces[(((p - i) % n) + n) % n]; if (a) return a; }
     return "";
   };
+  const motsEnCours = () => (guide ? guide.flat().map((m) => m && motCote(m)) : annonces || []);
   const attentes = new Set();
   const ecouteurs = new Set();
   const plusTard = (f, ms) => { const id = setTimeout(() => { attentes.delete(id); f(); }, Math.max(0, ms)); attentes.add(id); };
@@ -258,31 +319,34 @@ window.METRONOME = (() => {
     if (!ctx) return;
     // Le téléphone a pris du retard (écran changé, appli ralentie) : on repart de maintenant.
     if (prochain < ctx.currentTime - 0.2) prochain = ctx.currentTime + 0.06;
-    const parAppli = mode === "voix" && !surTel() && !echecVoix;
-    if (parAppli !== pianoDoux) { pianoDoux = parAppli; window.PIANO?.adoucir(parAppli); }
-    const avance = parAppli ? SPRITE.avance + 0.08 : 0.12 + (mode === "voix" ? latence : 0);
+    const voixAppli = !surTel() && !echecVoix, parAppli = mode === "voix" && voixAppli;
+    const doux = voixAppli && (annoncer || (mode === "voix" && compter)); // le piano baisse un peu quand une voix de l'appli parle
+    if (doux !== pianoDoux) { pianoDoux = doux; window.PIANO?.adoucir(doux); }
+    const avance = voixAppli ? AVANCE + 0.08 : 0.12 + (mode === "voix" ? latence : 0);
     while (prochain < ctx.currentTime + avance) {
       const b = TEMPS[mesure], pos = k % b;
       const num = b === 3 ? (Math.floor(k / 3) % 8) + 1 : (k % 8) + 1;
       const compte = b !== 3 || pos === 0; // ce temps porte un chiffre
       const c = b === 3 ? Math.floor(k / 3) : k, p = Math.floor(c / 8); // n° du compte et de la phrase
       let mot = null;
-      if (compte && annoncer && guide && voixPossible()) {
+      if (compte && annoncer && guide && comptePossible()) {
         const m = guide[p % guide.length][num - 1];
         if (m) mot = motCote(m);
-      } else if (compte && annoncer && annonces?.length && voixPossible()) {
+      } else if (compte && annoncer && annonces?.length && comptePossible()) {
         if (num === 7) { const a = annonces[(p + 1) % annonces.length]; if (a) { mot = a; annonceFaite = p; } }
         else if (num === 8 && annonceFaite === p) mot = ""; // « huit » est remplacé par l'annonce
       }
       const chiffre = mot === null && compter && mode === "voix" && compte;
-      const parle = mot !== null ? Boolean(mot) : chiffre && !parAppli && voixPossible();
+      const motAppli = Boolean(mot) && motPret(mot);
+      const parle = mot !== null ? Boolean(mot) && !motAppli && voixPossible() : chiffre && !parAppli && voixPossible();
       const piano = morceau && window.PIANO;
       if (piano && PIANO.pret) PIANO.temps(morceau, k - k0, prochain, 60 / tempo);
       else if (!piano || PIANO.echec) { if (compter) tic(prochain, pos === 0, mode === "voix"); } // pas de piano : tic-tac
       const dans = (prochain - ctx.currentTime) * 1000;
       const heure = performance.now() + dans;
       // Voix de l'appli : programmée sur l'horloge du piano. Elle se tait tant qu'une annonce est en train d'être dite.
-      if (chiffre && parAppli && heure > finAnnonce) jouerChiffre(num, prochain);
+      if (motAppli) motJusqua = jouerMot(mot, prochain);
+      else if (chiffre && parAppli && heure > finAnnonce && prochain > motJusqua - 0.04 && motPret(CHIFFRES[num - 1])) jouerMot(CHIFFRES[num - 1], prochain);
       const info = { num, pos, b, compte, cible, c, p,
         annonce: guide ? motGuide(c, -1, 8) : annonceDe(p),
         prochaine: guide ? motGuide(c + 1, 1, 16) : num >= 7 ? annonceDe(p + 1) : "" };
@@ -303,7 +367,9 @@ window.METRONOME = (() => {
     prevus.forEach((o) => { try { o.stop(0); } catch {} });
     prevus.clear();
     try { parole?.cancel(); } catch {}
-    finAnnonce = 0;
+    finAnnonce = motJusqua = 0;
+    numeroDire += 1;
+    dernierMot = null;
     window.PIANO?.couper();
   }
 
@@ -319,7 +385,7 @@ window.METRONOME = (() => {
     contexte,
     voixPossible,
     // À appeler dans un geste (toucher un bouton) : débloque le son et la voix sur iPhone.
-    reveiller() { contexte(); debloquerVoix(); if (mode === "voix") chargerVoix(compteur); },
+    reveiller() { contexte(); debloquerVoix(); chargerVoix(compteur); },
     get parAppli() { return !surTel(); },
     pretACompter: () => (mode !== "voix" || surTel() || cartePrete(compteur) ? Promise.resolve(true) : chargerVoix(compteur)),
     // Choisir qui compte : « Léa », « Pierre »… ou la voix du téléphone
@@ -329,14 +395,27 @@ window.METRONOME = (() => {
       M.choisirSon("voix");
       M.reveiller();
       if (!enMarche) M.essayer();
-      else if (id !== "tel") chargerVoix(id);
+      else preparerMots(motsEnCours()); // la nouvelle voix prend le relais dès qu'elle est prête
+    },
+    // Réglages : la voix de toute la séance (sans changer « elle compte » ou non)
+    choisirQuiParle(id) {
+      compteur = id;
+      garder("compteur", id);
+      majListes();
+      M.reveiller();
+      if (enMarche) preparerMots(motsEnCours()); else M.exemple();
+      document.dispatchEvent(new CustomEvent("metronome-son", { detail: mode }));
     },
     mot: motCote,
+    preparerMots: (textes) => preparerMots((textes || []).map(motCote)),
     // Pendant les exercices : allumer ou éteindre les annonces sans arrêter la musique
     reglerAnnonces(oui) { annoncer = Boolean(oui) && Boolean(annonces || guide); },
-    // Dire une phrase tout de suite (annonce de l'exercice suivant, par exemple)
-    dire(texte) {
-      if (!parole || !texte) return;
+    // Dire une phrase tout de suite (annonce de l'exercice suivant, par exemple).
+    // `morceaux` : la même phrase en morceaux, tels qu'ils sont enregistrés pour les voix de l'appli.
+    async dire(texte, morceaux) {
+      if (!texte) return;
+      if (morceaux && !surTel() && await direMorceaux(morceaux)) return;
+      if (!parole) return;
       try {
         if (parole.speaking || parole.pending) parole.cancel();
         const u = phrase(texte);
@@ -360,9 +439,9 @@ window.METRONOME = (() => {
       annonceFaite = -1;
       k = Math.max(0, Math.floor(o.depart || 0));
       k0 = 0;
-      const appli = mode === "voix" && !surTel();
-      if (appli) chargerVoix(compteur);
-      prochain = ctx.currentTime + (appli ? SPRITE.avance + 0.05 : 0.08);
+      const appli = !surTel() && (mode === "voix" || annoncer);
+      if (appli) { chargerVoix(compteur); preparerMots(motsEnCours()); }
+      prochain = ctx.currentTime + (appli ? AVANCE + 0.05 : 0.08);
       enMarche = true;
       programmer();
       boucle = setInterval(programmer, 25);
@@ -398,12 +477,16 @@ window.METRONOME = (() => {
       majListes();
     },
     // Un exemple comme en cours : la voix dit un petit enchaînement
-    exemple() {
+    async exemple() {
+      if (enMarche) return;
+      if (!surTel()) {
+        if (await direMorceaux([t(EXEMPLE)])) return;
+      }
       if (!parole) return;
       debloquerVoix();
       try {
         parole.cancel();
-        const u = phrase(t("Plie, et relève. Tends devant, et ferme. Cinq, six, sept, huit."));
+        const u = phrase(t(EXEMPLE));
         u.rate = 1;
         parole.speak(u);
       } catch {}
@@ -412,7 +495,7 @@ window.METRONOME = (() => {
     essayer() {
       if (!surTel()) {
         if (!contexte()) return;
-        chargerVoix(compteur).then((ok) => { if (ok && !enMarche) for (let n = 1; n <= 3; n++) jouerChiffre(n, ctx.currentTime + 0.32 + (n - 1) * 0.55); });
+        chargerVoix(compteur).then((ok) => { if (ok && !enMarche) for (let n = 0; n < 3; n++) if (motPret(CHIFFRES[n])) jouerMot(CHIFFRES[n], ctx.currentTime + 0.32 + n * 0.6); });
         return;
       }
       if (!parole) return;
@@ -461,13 +544,14 @@ window.METRONOME = (() => {
   // Les puces « La voix qui compte » (sur la carte et pendant les exercices)
   document.querySelectorAll(".voix-puces").forEach((zone) => {
     const puce = (id, nom, detail) => `<button type="button" data-voix="${id}" aria-pressed="false"><strong${id === "sans" || id === "tel" ? "" : ' translate="no"'}>${nom}</strong><small>${detail}</small></button>`;
-    zone.innerHTML = puce("sans", t("Sans voix"), t("musique seule")) + VOIX_APPLI.map(([id, nom, g]) => puce(id, nom, g === "f" ? t("voix de femme") : t("voix d'homme"))).join("")
+    zone.innerHTML = (zone.classList.contains("qui-parle") ? "" : puce("sans", t("Sans voix"), t("musique seule"))) + VOIX_APPLI.map(([id, nom, g]) => puce(id, nom, g === "f" ? t("voix de femme") : t("voix d'homme"))).join("")
       + puce("tel", t("Mon iPhone"), t("ses propres voix"));
   });
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".voix-puces [data-voix]");
     if (!b) return;
-    if (b.dataset.voix === "sans") { contexte(); M.choisirSon("tic"); } else M.choisirCompteur(b.dataset.voix);
+    if (b.closest(".qui-parle")) M.choisirQuiParle(b.dataset.voix);
+    else if (b.dataset.voix === "sans") { contexte(); M.choisirSon("tic"); } else M.choisirCompteur(b.dataset.voix);
   });
   document.addEventListener("change", (e) => {
     if (e.target.matches(".choix-voix select")) {
@@ -476,10 +560,16 @@ window.METRONOME = (() => {
     }
   });
   document.addEventListener("click", (e) => {
-    if (e.target.closest(".choix-voix .exemple")) { M.reveiller(); M.exemple(); }
+    if (e.target.closest(".exemple")) { M.reveiller(); M.exemple(); }
     else if (e.target.closest(".choix-voix .essai")) { M.reveiller(); M.essayer(); }
   });
   majListes();
+  // La voix choisie est téléchargée d'avance (environ 1 Mo), pour qu'elle marche aussi sans réseau
+  window.addEventListener("load", () => setTimeout(() => {
+    if (surTel()) return;
+    const prete = "serviceWorker" in navigator ? Promise.race([navigator.serviceWorker.ready, new Promise((ok) => setTimeout(ok, 8000))]) : Promise.resolve();
+    prete.then(() => telecharger(compteur)).catch(() => {});
+  }, 1200));
 
   // ---- La carte « Piano et métronome » (écran Séance) ----
   const $ = (s) => document.querySelector(s);
