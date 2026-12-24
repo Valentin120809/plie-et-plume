@@ -898,3 +898,19 @@ details.replie > ul, details.replie > ol { margin-top: 12px; }
 .ligne-reglage i { font-style: normal; font-size: 1.4rem; line-height: 1; color: var(--rose-fonce); opacity: .55; }
 #reglages.sous-page .noeud { display: none; }
 #reglages.sous-page h1 { font-size: 2.2rem; }
+
+/* Version 29 : glisser depuis le bord gauche pour revenir en arrière */
+/* Rien ne dépasse sur les côtés pendant qu'une page glisse (sinon la barre du bas se décale) */
+html, body { overflow-x: clip; }
+#glisse-fleche {
+  position: fixed; left: 0; top: 50%; z-index: 30; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--blanc); box-shadow: 0 4px 16px rgba(168, 79, 105, .25); opacity: 0; pointer-events: none; transform: translate(-48px, -50%);
+}
+#glisse-fleche svg { width: 24px; height: 24px; fill: none; stroke: var(--rose-fonce); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#glisse-fleche.pret { background: var(--rose-fonce); }
+#glisse-fleche.pret svg { stroke: var(--blanc); }
+#astuce-glisse {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 104px); z-index: 25; width: max-content; max-width: calc(100vw - 44px);
+  background: var(--rose-fonce); color: var(--blanc); border-radius: 18px; padding: 10px 16px; font-size: .88rem; line-height: 1.35; text-align: center; pointer-events: none;
+  box-shadow: 0 6px 20px rgba(168, 79, 105, .3);
+}

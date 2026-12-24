@@ -871,6 +871,7 @@
     b.setAttribute("aria-label", oui ? "Retirer des favoris" : "Ajouter aux favoris");
   }
 
+  const surIphone = navigator.standalone === true;
   // depuis : l'écran où revenir avec « retour » (la liste des pas, ou la séance)
   function ouvrir(id, depuis = "pas") {
     const p = PAS.find((x) => x.id === id);
@@ -894,7 +895,7 @@
     $("#animation").hidden = !p.anime;
     $("#animation").dataset.pas = p.id;
     majCoeurFiche();
-    history.pushState({ fiche: id }, "");
+    if (!surIphone) history.pushState({ fiche: id }, "");
     aller("fiche");
   }
 
@@ -914,12 +915,14 @@
   }));
 
   // Retour : le bouton de la fiche et le geste « précédent » du téléphone font la même chose.
-  $("#retour").addEventListener("click", () => history.back());
-  window.addEventListener("popstate", () => {
+  // Appli installée sur iPhone : pas d'historique, sinon le geste d'iOS et le nôtre (glisse.js) feraient deux retours.
+  const quitterFiche = () => {
     if ($("#fiche").hidden) return;
     aller($("#fiche").dataset.origine || "pas");
     window.scrollTo(0, hauteurListe);
-  });
+  };
+  $("#retour").addEventListener("click", () => (surIphone ? quitterFiche() : history.back()));
+  window.addEventListener("popstate", quitterFiche);
   // La séance demande d'ouvrir la fiche d'un pas
   document.addEventListener("voir-pas", (e) => ouvrir(e.detail.id, e.detail.depuis));
 

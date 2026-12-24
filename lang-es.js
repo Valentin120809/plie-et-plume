@@ -2021,5 +2021,8 @@ window.LANG_DICT = {
 "notification coupée":"notificación desactivada",
 "Reste allumé pendant la séance":"Encendida durante la clase",
 "S'éteint comme d'habitude":"Se apaga como siempre",
-"Les réglages rangés en blocs":"Los ajustes ordenados por bloques"
+"Les réglages rangés en blocs":"Los ajustes ordenados por bloques",
+"👉 Glisse ton doigt depuis le bord gauche pour revenir en arrière.":"👉 Desliza el dedo desde el borde izquierdo para volver atrás.",
+"Pour revenir en arrière, glisse ton doigt depuis le bord gauche de l'écran vers la droite, ou touche le bouton « ‹ » en haut. Pendant une séance, l'appli te demande d'abord si tu veux vraiment quitter.":"Para volver atrás, desliza el dedo desde el borde izquierdo de la pantalla hacia la derecha, o toca el botón «‹» de arriba. Durante una clase, la app te pregunta primero si de verdad quieres salir.",
+"Glisser pour revenir en arrière":"Deslizar para volver atrás"
 };

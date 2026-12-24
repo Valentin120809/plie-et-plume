@@ -2021,5 +2021,8 @@ window.LANG_DICT = {
 "notification coupée":"Mitteilung aus",
 "Reste allumé pendant la séance":"Bleibt während des Trainings an",
 "S'éteint comme d'habitude":"Geht aus wie gewohnt",
-"Les réglages rangés en blocs":"Einstellungen in Gruppen geordnet"
+"Les réglages rangés en blocs":"Einstellungen in Gruppen geordnet",
+"👉 Glisse ton doigt depuis le bord gauche pour revenir en arrière.":"👉 Wische vom linken Rand, um zurückzugehen.",
+"Pour revenir en arrière, glisse ton doigt depuis le bord gauche de l'écran vers la droite, ou touche le bouton « ‹ » en haut. Pendant une séance, l'appli te demande d'abord si tu veux vraiment quitter.":"Um zurückzugehen, wische vom linken Bildschirmrand nach rechts oder tippe oben auf „‹“. Während eines Trainings fragt die App zuerst, ob du wirklich aufhören willst.",
+"Glisser pour revenir en arrière":"Zum Zurückgehen wischen"
 };

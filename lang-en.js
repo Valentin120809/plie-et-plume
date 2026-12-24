@@ -2021,5 +2021,8 @@ window.LANG_DICT = {
 "notification coupée":"notification off",
 "Reste allumé pendant la séance":"Stays on during the class",
 "S'éteint comme d'habitude":"Turns off as usual",
-"Les réglages rangés en blocs":"Settings sorted into groups"
+"Les réglages rangés en blocs":"Settings sorted into groups",
+"👉 Glisse ton doigt depuis le bord gauche pour revenir en arrière.":"👉 Swipe from the left edge to go back.",
+"Pour revenir en arrière, glisse ton doigt depuis le bord gauche de l'écran vers la droite, ou touche le bouton « ‹ » en haut. Pendant une séance, l'appli te demande d'abord si tu veux vraiment quitter.":"To go back, swipe from the left edge of the screen to the right, or tap the “‹” button at the top. During a class, the app first asks if you really want to quit.",
+"Glisser pour revenir en arrière":"Swipe to go back"
 };
