@@ -10,7 +10,7 @@
     { mot: "Au milieu", court: "Le travail au centre de la salle, sans l'appui de la barre.", detail: "On y reprend les exercices de la barre en gagnant en équilibre, puis on danse des enchaînements.", cat: "Le cours" },
     { mot: "Adage", court: "Mouvements lents qui demandent équilibre et contrôle.", detail: "On y travaille les équilibres, les grandes lignes et la fluidité.", cat: "Le cours" },
     { mot: "Allegro", court: "Mouvements vifs et sauts, en fin de cours.", detail: "Les sauts, petits et grands, et les enchaînements rapides.", cat: "Le cours" },
-    { mot: "Révérence", court: "Le salut de fin de cours, pour remercier le professeur et le pianiste.", detail: "Elle clôt le cours avec un port de bras soigné.", cat: "Le cours" },
+    { mot: "Révérence", court: "Le salut de fin de cours, pour remercier le professeur et le pianiste.", detail: "Elle clôt le cours avec un port de bras soigné.", cat: "Le cours", pas: ["reverence"] },
     // Les directions et les mots qui qualifient
     { mot: "Devant, derrière, à la seconde", court: "Les trois directions de la jambe : vers l'avant, l'arrière ou le côté.", detail: "« À la seconde » veut dire sur le côté (comme la 2e position). C'est la direction que l'application annonce ou remplace par « côté » dans les réglages.", cat: "Directions" },
     { mot: "En dehors", court: "Mouvement tourné vers l'extérieur.", detail: "Pour un rond de jambe, la jambe passe de l'avant vers l'arrière en passant par le côté. Pour un tour, on tourne du côté de la jambe levée (en s'éloignant de la jambe d'appui).", cat: "Directions", pas: ["rond-de-jambe", "pirouette"] },
@@ -40,7 +40,7 @@
     { mot: "Cambré", court: "Le dos s'arque, vers l'arrière ou sur le côté.", detail: "Le mouvement vient du haut du dos, sans casser les reins.", cat: "Bras", pas: ["cambre"] },
     // Les équilibres et les tours
     { mot: "Arabesque", court: "Une jambe tendue vers l'arrière, en équilibre sur l'autre.", detail: "Une des poses les plus emblématiques de la danse classique.", cat: "Équilibres et tours", pas: ["arabesque"] },
-    { mot: "Attitude", court: "Une jambe levée, genou plié, devant, derrière ou à la seconde.", detail: "À ne pas confondre avec l'arabesque, où la jambe est tendue.", cat: "Équilibres et tours" },
+    { mot: "Attitude", court: "Une jambe levée, genou plié, devant, derrière ou à la seconde.", detail: "À ne pas confondre avec l'arabesque, où la jambe est tendue.", cat: "Équilibres et tours", pas: ["attitude"] },
     { mot: "Pirouette", court: "Un tour complet sur une jambe, en demi-pointe ou en pointe.", detail: "Elle demande aplomb, repère, et un retiré bien placé.", cat: "Équilibres et tours", pas: ["pirouette"] },
     { mot: "Repère (spotting)", court: "Fixer un point pendant le tour, la tête part en dernier et revient en premier.", detail: "Cette technique évite d'avoir le vertige et aide à garder l'équilibre.", cat: "Équilibres et tours", pas: ["pirouette"] },
     { mot: "Temps lié", court: "Enchaînement fluide avec transfert de poids et port de bras.", detail: "Il travaille la liaison entre les mouvements et l'équilibre.", cat: "Équilibres et tours", pas: ["temps-lie"] },

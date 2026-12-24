@@ -697,6 +697,9 @@ input[type="search"]:focus { outline: none; border-color: var(--rose-fonce); }
 .langue-choix { flex-wrap: wrap; justify-content: center; border-radius: 22px; }
 .langue-choix button { flex: 1 1 auto; }
 
+/* Version 26 : « − 15 s » reste sur une ligne sur les petits iPhone */
+.reglage-min .petit-bouton { white-space: nowrap; padding-inline: 0.7em; }
+
 /* Version 21 : iPhone (portrait et paysage) et iPad (portrait, paysage, écran partagé) */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Les bords de l'écran (encoche, Dynamic Island) ne mordent jamais sur le contenu en mode paysage */

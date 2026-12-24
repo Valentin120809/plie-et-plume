@@ -9,6 +9,7 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
   const RAD = Math.PI / 180;
+  const t_ = window.t || ((x) => x); // « t » désigne aussi le temps de l'animation plus bas
 
   // Mesures (1 unité ≈ 1 cm)
   const C = {
@@ -1161,6 +1162,87 @@
     },
   });
 
+  // ---------- Version 26 : six pas de plus ----------
+  const attitude = point(-6, 64, -42);
+  const M26 = (haut) => [[0, haut, { quadriceps: "amortissent", mollets: "poussent et amortissent", fessiers: "gardent l'en-dehors", abdos: "tiennent le buste droit" }]];
+  Object.assign(ANIMS, {
+    "attitude": {
+      larg: 40, titre: "Petite danseuse qui fait une attitude derrière", temps: 6, tempo: 1, pieds: "5e",
+      phases: phasesDe(["5e position", "Tendu derrière", "Je lève la jambe, genou plié", "Je tiens l'attitude", "Je redescends", "Je ferme en 5e"]),
+      pistes: {
+        jg: enchaine([SOL, tendu(180), attitude, attitude, tendu(180), SOL]),
+        corps: [[0, 1, [{}, { orient: 65 }]], [1, 3, [{ orient: 65 }, { orient: 65, avant: 8 }]], [4, 5, [{ orient: 65, avant: 8 }, { orient: 65 }]], [5, 6, [{ orient: 65 }, {}]]],
+        bras: [[0, 2, ["bas", "4e"]], [4, 5, ["4e", "bas"]]],
+        tete: fixe({ menton: -3 }, 6),
+      },
+      muscles: [[0, 6, { fessiers: "lèvent la jambe, genou ouvert", dos: "gardent le buste haut", abdos: "protègent le bas du dos", quadriceps: "tendent la jambe de terre" }]],
+    },
+    "soubresaut": {
+      haut: 36, titre: "Petite danseuse qui fait un soubresaut en cinquième position", temps: 5, tempo: 0.75, pieds: "5e",
+      phases: phasesDe(["Demi-plié en 5e", "Je saute, jambes serrées", "En l'air, comme un seul pied", "Je retombe, même pied devant", "Demi-plié en 5e"]),
+      pistes: {
+        plie: [[0, 1, [1, 1]], [1, 1.7, [1, 0]], [2.7, 3.3, [0, 1]]],
+        saut: [[1.2, 2.2, [0, 28]], [2.2, 3.2, [28, 0]]],
+        pointes: [[1.3, 1.9, [0, 1]], [2.7, 3.2, [1, 0]]],
+        pieds: [[1.3, 2, ["5e", "5e-serre"]], [2.6, 3.2, ["5e-serre", "5e"]]],
+        bras: fixe("bas", 5), tete: fixe({}, 5),
+      },
+      muscles: M26(5),
+    },
+    "pas-de-chat": {
+      haut: 30, larg: 20, titre: "Petite danseuse qui fait un pas de chat sur le côté", temps: 6, tempo: 0.75, pieds: "5e",
+      phases: phasesDe(["Demi-plié en 5e", "Le pied de derrière monte", "En l'air, les deux genoux pliés", "Je retombe un pied puis l'autre", "Demi-plié en 5e", "Je reviens au départ"]),
+      pistes: {
+        plie: [[0, 1, [1, 1]], [1.4, 2, [1, 0]], [3, 3.6, [0, 1]]],
+        jg: [[0, 0.8, [G5, G5]], [0.8, 1.7, [G5, retire]], [1.7, 2.6, [retire, retire]], [2.6, 3.2, [retire, G5]]],
+        jd: [[0, 1.5, [D5, D5]], [1.5, 2.2, [D5, retire]], [2.2, 2.9, [retire, retire]], [2.9, 3.5, [retire, D5]]],
+        saut: [[1.5, 2.3, [0, 20]], [2.3, 3.1, [20, 0]]],
+        corps: [[1.4, 3.2, [{ dx: 0 }, { dx: 16 }]], [5, 6, [{ dx: 16 }, { dx: 0 }]]],
+        bras: [[0, 1, ["bas", "1re"]], [4, 5, ["1re", "bas"]]], tete: fixe({}, 6),
+      },
+      muscles: M26(6),
+    },
+    "sissonne": {
+      haut: 36, larg: 40, titre: "Petite danseuse qui fait une sissonne : saut des deux pieds, jambes ouvertes, réception sur une jambe", temps: 6, tempo: 0.75, pieds: "5e", vue: "profil",
+      phases: phasesDe(["Demi-plié en 5e", "Je saute des deux pieds", "Les jambes s'ouvrent", "Je retombe sur la jambe de devant", "Je referme en 5e", "Je reviens au départ"]),
+      pistes: {
+        plie: [[0, 1, [1, 1]], [1, 1.7, [1, 0]], [2.7, 3.3, [0, 1]], [4, 5, [1, 0]]],
+        saut: [[1.2, 2.2, [0, 26]], [2.2, 3.2, [26, 0]]],
+        jd: [[0, 1.3, [D5, D5]], [1.3, 2.2, [D5, leve(28, 0)]], [2.2, 3.2, [leve(28, 0), D5]]],
+        jg: [[0, 1.3, [G5, G5]], [1.3, 2.2, [G5, leve(42, 180)]], [2.2, 3.2, [leve(42, 180), leve(32, 180)]], [3.6, 4.4, [leve(32, 180), G5]]],
+        corps: [[1.2, 3.2, [{ dz: 0 }, { dz: 10 }]], [5, 6, [{ dz: 10 }, { dz: 0 }]]],
+        bras: [[0, 1, ["bas", "1re"]], [1, 2, ["1re", "arabesque"]], [4, 5, ["arabesque", "bas"]]], tete: fixe({}, 6),
+      },
+      muscles: M26(6),
+    },
+    "chasse": {
+      haut: 30, larg: 30, titre: "Petite danseuse qui fait un chassé vers l'avant", temps: 6, tempo: 0.75, pieds: "5e", vue: "profil",
+      phases: phasesDe(["Demi-plié en 5e", "Le pied de devant glisse en 4e", "Je saute, les jambes se rejoignent", "Je retombe sur la jambe de derrière", "Je ferme en 5e", "Je reviens au départ"]),
+      pistes: {
+        plie: [[0, 1, [1, 1]], [1.6, 2.2, [1, 0]], [2.9, 3.5, [0, 1]], [4, 5, [1, 0]]],
+        jd: [[0, 1, [D5, D5]], [1, 1.8, [D5, plat(-5, 22)]], [1.8, 2.5, [plat(-5, 22), plat(-4, 1.3, 1)]], [3, 4, [plat(-4, 1.3, 1), D5]]],
+        jg: [[0, 1.8, [G5, G5]], [1.8, 2.5, [G5, plat(-4, -1.3, 1)]], [2.9, 3.4, [plat(-4, -1.3, 1), G5]]],
+        saut: [[1.8, 2.5, [0, 18]], [2.5, 3.3, [18, 0]]],
+        corps: [[1.2, 3.2, [{ dz: 0 }, { dz: 16 }]], [5, 6, [{ dz: 16 }, { dz: 0 }]]],
+        bras: [[0, 1, ["bas", "1re"]], [1, 2, ["1re", "2e"]], [4, 5, ["2e", "bas"]]], tete: fixe({}, 6),
+      },
+      muscles: M26(6),
+    },
+    "reverence": {
+      larg: 20, titre: "Petite danseuse qui fait une révérence", temps: 6, tempo: 1.1, pieds: "1re",
+      phases: phasesDe(["Les bras s'ouvrent en 2e", "Je glisse le pied sur le côté", "Je passe le poids et je croise derrière", "Je plie et j'incline la tête", "Je me redresse", "Je reviens en 1re"]),
+      pistes: {
+        jd: [[1, 2, [SOL, tendu(90)]], [2, 3, [tendu(90), plat(12, 0)]], [4, 5, [plat(12, 0), plat(12, 0)]], [5, 6, [plat(12, 0), SOL]]],
+        jg: [[2, 3, [SOL, point(-8, 9, -14)]], [4, 5, [point(-8, 9, -14), point(-8, 9, -14)]], [5, 6, [point(-8, 9, -14), SOL]]],
+        corps: [[2, 3, [{ dx: 0 }, { dx: -10 }]], [3, 4, [{ dx: -10 }, { dx: -10, avant: 8 }]], [4, 5, [{ dx: -10, avant: 8 }, { dx: -10 }]], [5, 6, [{ dx: -10 }, { dx: 0 }]]],
+        plie: [[3, 4, [0, 1]], [4, 5, [1, 0]]],
+        bras: [[0, 1, ["bas", "2e"]], [5, 6, ["2e", "bas"]]],
+        tete: [[3, 4, [{}, { menton: 16 }]], [4, 5, [{ menton: 16 }, {}]]],
+      },
+      muscles: [[0, 6, { quadriceps: "freinent le plié", fessiers: "gardent l'en-dehors", dos: "gardent le dos long" }]],
+    },
+  });
+
   // Comment lire et mélanger les valeurs de chaque sorte de piste
   const CLES = ["lacet", "incl", "menton", "orient", "epaule", "avant", "laterale", "dx", "dz"];
   // ---------- Exercices assise au sol (version 25) ----------
@@ -1253,6 +1335,9 @@
     const i = Math.min(vals.length - 2, Math.floor(e));
     return sorte.mel(vals[i], vals[i + 1], e - i);
   }
+
+  // Langues : le texte affiché sous la danseuse est traduit (les muscles des animations restent en français)
+  for (const a of Object.values(ANIMS)) a.phases = a.phases.map(([d, mot]) => [d, t_(mot)]);
 
   // ---------- Animation ----------
   let anim = ANIMS["demi-plie"], idAnim = "demi-plie", profPlie = profondeur(PIEDS["1re"]), profGrand = profondeurGrand(PIEDS["1re"]);

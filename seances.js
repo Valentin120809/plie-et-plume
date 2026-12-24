@@ -66,14 +66,14 @@
         "Les deux genoux restent tendus, les hanches ne bougent pas.",
       ] },
     { id: "jetes", nom: "Battements jetés", famille: "barre", niveau: 1, barre: true, cotes: true, position: "Main {main} à la barre, en 5e (ou en 1re)", duree: 75,
-      pas: "battement-jete", mesure: "2/4", tempo: 104, morceau: "soldats", tempo2: 104, morceau2: "napolitaine", annonces: CROIX,
+      pas: "battement-jete", mesure: "2/4", tempo: 104, morceau: "soldats", tempo2: 104, morceau2: "allegretto", annonces: CROIX,
       consignes: [
         "Comme un tendu, mais la pointe quitte le sol, juste un peu (à hauteur de cheville).",
         "En croix : 4 devant, 4 à la seconde, 4 derrière, 4 à la seconde.",
         "Le pied sort vite et revient fermer net la position, genoux tendus.",
       ] },
     { id: "ronds", nom: "Ronds de jambe à terre", famille: "barre", niveau: 1, barre: true, cotes: true, position: "Main {main} à la barre", duree: 75,
-      pas: "rond-de-jambe", mesure: "3/4", tempo: 120, morceau: "valse", tempo2: 120, morceau2: "elise", annonces: ["en dehors", "en dedans"],
+      pas: "rond-de-jambe", mesure: "3/4", tempo: 120, morceau: "valse", tempo2: 120, morceau2: "menuet", annonces: ["en dehors", "en dedans"],
       consignes: [
         "En dehors : la pointe dessine un demi-cercle devant, côté, derrière, puis revient en 1re. Un rond par mesure, 8 de suite.",
         "En dedans, dans l'autre sens : derrière, côté, devant. 8 de suite.",
@@ -123,14 +123,14 @@
         "Épaules basses, cou long.",
       ] },
     { id: "cambre", nom: "Port de bras et cambré", famille: "bras", niveau: 2, barre: true, position: "Main gauche à la barre, en 5e", duree: 75,
-      pas: "cambre", mesure: "3/4", tempo: 72, morceau: "berceuse", annonces: ["en avant", "en arrière"],
+      pas: "cambre", mesure: "3/4", tempo: 72, morceau: "mozart", annonces: ["en avant", "en arrière"],
       consignes: [
         "En avant : le bras libre monte en couronne et le buste se penche vers l'avant, dos long, sur 4 temps ; remonte sur 4 temps.",
         "En arrière : grandis-toi d'abord, puis cambre le haut du dos, le regard vers la main, sur 4 temps ; reviens sur 4 temps.",
         "Ne te tasse jamais dans le bas du dos : tu t'allonges vers le haut avant de te pencher.",
       ] },
     { id: "epaulements", nom: "Épaulements", famille: "bras", niveau: 1, position: "Au milieu, en 5e, pied droit devant", duree: 75,
-      pas: "epaulements", mesure: "3/4", tempo: 84, morceau: "berceuse", annonces: ["croisé", "effacé"],
+      pas: "epaulements", mesure: "3/4", tempo: 84, morceau: "menuet", annonces: ["croisé", "effacé"],
       consignes: [
         "Croisé : tourne-toi vers ta diagonale gauche, tête vers l'épaule droite. Tiens une phrase, avec un port de bras doux.",
         "Effacé : tourne-toi vers ta diagonale droite, tête vers l'épaule gauche. Tiens une phrase.",
@@ -138,7 +138,7 @@
       ] },
     // ---- Milieu ----
     { id: "tendus-milieu", nom: "Tendus au milieu", famille: "milieu", niveau: 2, cotes: true, position: "Au milieu, en 5e, en croisé", duree: 60,
-      pas: "battement-tendu", mesure: "2/4", tempo: 92, morceau: "fee", tempo2: 88, morceau2: "chanson", annonces: CROIX,
+      pas: "battement-tendu", mesure: "2/4", tempo: 92, morceau: "fee", tempo2: 88, morceau2: "russe", annonces: CROIX,
       consignes: [
         "Sans barre : le poids bien sur la jambe de terre, les bras en 2e.",
         "En croix : 4 devant, 4 à la seconde, 4 derrière, 4 à la seconde.",
@@ -159,7 +159,7 @@
         "Change de côté. Respire et prends ton temps, la hauteur n'a pas d'importance.",
       ] },
     { id: "pas-de-bourree", nom: "Pas de bourrée", famille: "milieu", niveau: 2, position: "Au milieu, en 5e", duree: 60,
-      pas: "pas-de-bourree", mesure: "2/4", tempo: 96, morceau: "schubert", annonces: ["à droite", "à gauche"],
+      pas: "pas-de-bourree", mesure: "2/4", tempo: 96, morceau: "allegretto", annonces: ["à droite", "à gauche"],
       consignes: [
         "Pas de bourrée dessous : derrière, à côté, devant, en finissant en demi-plié.",
         "Une phrase en partant à droite, une phrase en partant à gauche.",
@@ -189,14 +189,14 @@
       ] },
     // ---- Petits sauts ----
     { id: "sautes", nom: "Sautés", famille: "sauts", niveau: 1, saut: true, position: "Au milieu (ou une main posée)", duree: 60,
-      pas: "saute", mesure: "2/4", tempo: 96, morceau: "soldats", annonces: ["en première", "", "en deuxième", ""],
+      pas: "saute", mesure: "2/4", tempo: 96, morceau: "cavalier", annonces: ["en première", "", "en deuxième", ""],
       consignes: [
         "Un sauté tous les 2 temps : demi-plié, saute en tendant les jambes et les pieds, retombe en demi-plié.",
         "8 en 1re, puis 8 en 2e. Repose-toi si tu fatigues.",
         "Retombe en douceur, en déroulant les pieds : pointes, puis talons.",
       ] },
     { id: "changements", nom: "Changements de pieds", famille: "sauts", niveau: 1, saut: true, position: "Au milieu, en 5e", duree: 60,
-      pas: "changement", mesure: "2/4", tempo: 96, morceau: "napolitaine",
+      pas: "changement", mesure: "2/4", tempo: 96, morceau: "nikya",
       consignes: [
         "Demi-plié en 5e, saute en tendant bien les jambes, et change de pied devant en l'air.",
         "Un changement tous les 2 temps, 8 de suite, puis une petite pause.",
@@ -210,7 +210,7 @@
         "8 échappés, puis repose-toi. Ouvre les jambes à la même largeur à chaque fois.",
       ] },
     { id: "glissade-assemble", nom: "Glissade et assemblé", famille: "sauts", niveau: 2, saut: true, position: "Au milieu, en 5e", duree: 60,
-      pas: "glissade", mesure: "2/4", tempo: 96, morceau: "napolitaine", annonces: ["à droite", "", "à gauche", ""],
+      pas: "glissade", mesure: "2/4", tempo: 96, morceau: "ombres", annonces: ["à droite", "", "à gauche", ""],
       consignes: [
         "Glissade sur le côté (2 temps), puis assemblé : la jambe part, tu sautes et les deux jambes se rejoignent en l'air (2 temps).",
         "4 fois vers la droite, puis 4 fois vers la gauche.",
