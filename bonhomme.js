@@ -73,11 +73,18 @@
     "5e":  { d: { x: 4, z: 1.3 },      g: { x: -4, z: -1.3 } },    // pieds croisés
     "5e-serre": { d: { x: 2.2, z: 1.2 }, g: { x: -2.2, z: -1.2 } },  // 5e très serrée (sous-sus)
     "5e-inv": { d: { x: 4, z: -1.3 },  g: { x: -4, z: 1.3 } },     // 5e avec l'autre pied devant (changements, entrechats)
+    // Exercices de force : pieds parallèles, écartés comme les hanches ; z = pieds devant les hanches (squat, chaise, fente)
+    "paralleles": { d: { x: -9, z: 0 }, g: { x: 9, z: 0 } },
+    "squat": { d: { x: -9, z: 19 }, g: { x: 9, z: 19 } },
+    "mur": { d: { x: -9, z: 40 }, g: { x: 9, z: 40 } },
+    "fente": { d: { x: -8, z: 30 }, g: { x: 8, z: 30 } },
+    "pont-bas": { d: { x: -9, z: 36 }, g: { x: 9, z: 36 } }, "pont-haut": { d: { x: -9, z: 42 }, g: { x: 9, z: 42 } },
   };
   const piedDe = (pieds, cote) => cote < 0 ? pieds.d : pieds.g;
   const Y = [0, 1, 0];
   const RELEVE_MAX = 38 * RAD; // un relevé complet : le talon monte d'une douzaine de centimètres
-  const axeDe = (cote) => [cote * Math.sin(C.enDehors), 0, Math.cos(C.enDehors)];
+  let ouverture = C.enDehors; // les exercices de force se font pieds presque parallèles (champ `ouvert` d'une animation, en degrés)
+  const axeDe = (cote, o = ouverture) => [cote * Math.sin(o), 0, Math.cos(o)];
 
   // Forme du pied à partir de la cheville A : F = vers les orteils, U = dessus du pied.
   // p = 0 : pied à plat ; p = 1 : pied tendu dans le prolongement de la jambe (direction F1).
@@ -90,6 +97,12 @@
       U = orth(lerp3(U, mul(F1, -1), f), F2);
       F = F2;
     }
+    const base = sub(A, mul(U, 5.4));
+    return { talon: sub(base, mul(F, 2)), pointe: add(base, mul(F, 19)) };
+  }
+  // Pied posé sur les orteils, talon levé de l'angle r (jambe arrière d'une fente)
+  function piedOrteils(A, axe, r) {
+    const F = add(mul(axe, Math.cos(r)), mul(Y, -Math.sin(r))), U = add(mul(Y, Math.cos(r)), mul(axe, Math.sin(r)));
     const base = sub(A, mul(U, 5.4));
     return { talon: sub(base, mul(F, 2)), pointe: add(base, mul(F, 19)) };
   }
@@ -135,7 +148,7 @@
     if (len(n) < 0.15) n = sub(Y, mul(u, dot(Y, u)));
     n = unite(n);
     const genou = add(hanche, add(mul(u, long), mul(n, ecart)));
-    if (o.libre) pied = geoPied(cheville, axePied, unite(sub(cheville, genou)), o.libre.p, o.libre.f || 0);
+    if (o.libre) pied = o.libre.r > 0.01 ? piedOrteils(cheville, axePied, o.libre.r) : geoPied(cheville, axePied, unite(sub(cheville, genou)), o.libre.p, o.libre.f || 0);
     return { cote, hanche, genou, cheville, talon: pied.talon, pointe: pied.pointe, axe: axePied };
   }
 
@@ -251,8 +264,10 @@
   // ---------- Buste penché ----------
   // Le buste se penche autour du bassin : a = vers l'avant, b = vers la gauche de la danseuse (radians).
   // k = part de l'inclinaison (0 au bassin, 1 de la taille aux épaules : la colonne se courbe doucement).
-  let pench = { a: 0, b: 0, y: 0 };
+  // couche : la danseuse est allongée, tout le buste tourne d'un bloc autour des hanches.
+  let pench = { a: 0, b: 0, y: 0, couche: false };
   function pencher(p, k = 1) {
+    if (pench.couche) k = 1;
     if (!pench.a && !pench.b) return p;
     let [x, y, z] = sub(p, [0, pench.y, 0]);
     const a = pench.a * k, b = pench.b * k;
@@ -305,6 +320,19 @@
   // Bords gauche et droit d'une forme faite de sections ovales ; le haut du buste suit les épaules
   function bords(sections, yH, epaule) {
     const g = [], dr = [];
+    if (pench.couche) {
+      // Allongée : les bords sont pris perpendiculairement au dos (et pas à l'horizontale de l'écran)
+      const proj = (v) => [v[0] * cos + v[2] * sin, -v[1]];
+      const T = proj(penchev([0, 1, 0])), lt = Math.hypot(...T) || 1, n = [-T[1] / lt, T[0] / lt];
+      for (const [y, w, e, c] of sections) {
+        const q = proj(pencher([0, yH + y, c])), W = proj([w, 0, 0]), E = proj(penchev([0, 0, e]));
+        const wn = W[0] * n[0] + W[1] * n[1], en = E[0] * n[0] + E[1] * n[1], l = Math.hypot(wn, en) || 1;
+        const d = [(W[0] * wn + E[0] * en) / l, (W[1] * wn + E[1] * en) / l];
+        g.push([r1(q[0] - d[0]), r1(q[1] - d[1])]);
+        dr.push([r1(q[0] + d[0]), r1(q[1] + d[1])]);
+      }
+      return [g, dr];
+    }
     for (const [y, w, e, c] of sections) {
       const tw = epaule * torsion(y), a = angle + tw;
       const co = Math.cos(a), si = Math.sin(a);
@@ -329,9 +357,11 @@
     const gb = g[g.length - 1], db = dr[dr.length - 1];
     const vagues = 5, pas = (gb[0] - db[0]) / vagues;
     let ourlet = "";
+    const pv = (gb[1] - db[1]) / vagues, bas = pench.couche ? penchev([0, -3.2, 0]) : [0, -3.2, 0]; // le côté de l'ourlet
+    const bx = bas[0] * cos + bas[2] * sin, by = -bas[1];
     for (let i = 1; i <= vagues; i++) {
-      const x = db[0] + pas * i, y = db[1] + (gb[1] - db[1]) * i / vagues;
-      ourlet += `Q${r1(x - pas / 2)} ${r1(y + 3.2)} ${r1(x)} ${r1(y)}`;
+      const x = db[0] + pas * i, y = db[1] + pv * i;
+      ourlet += `Q${r1(x - pas / 2 + bx)} ${r1(pench.couche ? y - pv / 2 + by : y + 3.2)} ${r1(x)} ${r1(y)}`;
     }
     const dHaut = dr[0];
     return `<path fill="${COUL.jupe}" opacity="${COUL.jupeOpac}" d="M${g[0][0]} ${g[0][1]}${courbe(g)}${ourlet}${courbe(dr.slice().reverse())}Z"/>` +
@@ -1244,7 +1274,7 @@
   });
 
   // Comment lire et mélanger les valeurs de chaque sorte de piste
-  const CLES = ["lacet", "incl", "menton", "orient", "epaule", "avant", "laterale", "dx", "dz"];
+  const CLES = ["lacet", "incl", "menton", "orient", "epaule", "avant", "laterale", "dx", "dz", "couche"];
   // ---------- Exercices assise au sol (version 25) ----------
   // Les deux jambes sont « libres » et les hanches descendent presque au sol (piste saut négative) : la danseuse est assise.
   const ASSIS = -(H0 - 11);                       // hanches à 11 cm du sol
@@ -1294,6 +1324,181 @@
     },
   });
 
+
+  // ---------- Exercices de force (version 31) ----------
+  // Squat, fente, chaise contre le mur, pont, jambe levée allongée… : pieds parallèles (`ouvert`), hanches qui descendent (`bas`),
+  // buste allongé (`couche`), mur (`mur`). La jambe « libre » peut se poser sur les orteils, talon levé (r).
+  const RESPIRE = "tiennent le ventre, sans bloquer la respiration";
+  // Jambe arrière d'une fente : bout des orteils au sol à z (cm, depuis les hanches), talon levé de `a` degrés
+  const orteils = (xo, z, a) => {
+    const r = a * RAD;
+    return { ...point(xo, 2.6 + 19 * Math.sin(r) + 5.4 * Math.cos(r), z - 19 * Math.cos(r) + 5.4 * Math.sin(r), 0), r };
+  };
+  const PIED_PLAT = plat(9, 0), DEVANT = plat(8, 30);                                     // à côté de l'autre pied, à plat
+  const DERRIERE = orteils(8.5, -40, 35), GENOU_BAS = orteils(8.5, -26, 52); // jambe partie derrière ; genou près du sol
+  const FENTE_D = { dz: 30 }, FENTE_B = { dz: 0 };                // le pied de devant reste au même endroit
+  const DEBOUT = { dz: 10 }, SQUAT = { avant: 38, dz: -9 }, PIED_SQUAT = "squat";
+  // Allongée sur le dos : bras le long du corps, posés au sol (de côté, un peu écartés)
+  Object.assign(POSES, {
+    devant: { poignet: [12, 30, 44], coude: [0.4, -1, 0], main: [0, 0, 1] },             // bras tendus devant (squat)
+    hanches: { poignet: [13, 6, 3], coude: [1, 0, -0.6], main: [-0.7, -0.5, 0.3] },      // mains sur les hanches (fente)
+    cuisses: { poignet: [11, -3, 21], coude: [1, 0, -0.4], main: [0, -0.4, 1] },         // mains posées sur les cuisses (chaise)
+    sol: { poignet: [20, -10, -9], coude: [1, 0, 0], main: [0.1, -1, 0] },               // allongée, bras le long du corps
+    "sol-pont": { poignet: [20, 1, -31], coude: [1, 0, -0.3], main: [0.1, -0.55, -0.8] }, // la même chose, hanches montées
+  });
+  const COUCHE = { couche: 90 }, PONT = { couche: 123, dz: -6 };
+  const TETE_PONT = { menton: 33 };
+  const HANCHES_SOL = H0 - 12;                                      // hanches à 12 cm du sol, allongée
+  const HANCHES_PONT = [hautMax(PIEDS["pont-bas"]) - 12, hautMax(PIEDS["pont-haut"]) - 31];
+  const MONTE = 10.6;                                               // ce que gagnent les hanches en montant sur la demi-pointe
+  const COU_HAUT = point(-3, 15 + MONTE, 5), GENOU_HAUT = point(4, 46, 14), GENOU_DEMI = point(4, 46 + MONTE, 14);
+  const LEVEE = (az) => leve(58, az);
+  Object.assign(ANIMS, {
+    "force-plie": {
+      titre: "Petite danseuse qui fait des pliés profonds en deuxième position, avec de petits rebonds en bas",
+      temps: 8, tempo: 0.9, pieds: "2e", larg: 14,
+      phases: phasesDe(["Je descends, genoux ouverts", "Je descends encore", "Je pousse dans le sol", "Jambes tendues",
+        "Je redescends", "Petits rebonds en bas", "Petits rebonds en bas", "Je remonte"]),
+      pistes: {
+        plie: [[0, 2, [0, 1.75]], [2, 4, [1.75, 0]], [4, 5, [0, 1.75]], [5, 6, [1.75, 1.35, 1.75]], [6, 7, [1.75, 1.35, 1.75]], [7, 8, [1.75, 0]]],
+        bras: fixe("2e", 8),
+        tete: fixe({ menton: 0 }, 8),
+      },
+      muscles: [[0, 8, { quadriceps: "portent tout le poids du corps", fessiers: "gardent les genoux ouverts au-dessus des pieds", adducteurs: "retiennent les cuisses qui s'ouvrent, puis les resserrent pour remonter", abdos: RESPIRE, dos: DOS_BRAS }]],
+    },
+    "squat": {
+      titre: "Petite danseuse de profil qui fait un squat : elle descend comme pour s'asseoir, puis se redresse",
+      temps: 4, tempo: 1, pieds: "paralleles", ouvert: 12, vue: "profil", larg: 18,
+      phases: phasesDe(["Je m'assois en arrière", "En bas, dos long", "Je pousse dans les talons", "Debout, je serre les fessiers"]),
+      pistes: {
+        pieds: [[0, 1.6, ["paralleles", PIED_SQUAT]], [2, 3.5, [PIED_SQUAT, "paralleles"]]],
+        bas: [[0, 1.6, [0, 36]], [2, 3.5, [36, 0]]],
+        corps: [[0, 1.6, [DEBOUT, SQUAT]], [2, 3.5, [SQUAT, DEBOUT]]],
+        bras: [[0, 1.6, ["bas", "devant"]], [2, 3.5, ["devant", "bas"]]],
+        tete: [[0, 1.6, [{}, { menton: -20 }]], [2, 3.5, [{ menton: -20 }, {}]]],
+      },
+      muscles: [
+        [0, 2, { quadriceps: "freinent la descente", fessiers: ["s'étirent en bas, prêts à pousser", "etire"], ischios: "retiennent les hanches", dos: "gardent le dos long", abdos: RESPIRE }],
+        [2, 4, { quadriceps: "tendent les genoux", fessiers: "poussent les hanches vers l'avant", ischios: "aident à redresser les hanches", dos: "gardent le dos long", abdos: RESPIRE }],
+      ],
+    },
+    "fente": {
+      titre: "Petite danseuse de profil qui fait des fentes : une jambe part derrière, elle descend, puis se relève",
+      temps: 8, tempo: 1, pieds: "paralleles", ouvert: 6, vue: "profil", larg: 30,
+      phases: phasesDe(["La jambe droite part derrière", "Je descends tout droit", "Le genou frôle le sol", "Je pousse et je me relève",
+        "La jambe gauche part derrière", "Je descends tout droit", "Le genou frôle le sol", "Je pousse et je me relève"]),
+      pistes: {
+        // Les deux jambes sont « libres » : l'une reste devant, l'autre part derrière
+        jd: [[0, 1, [PIED_PLAT, DERRIERE]], [1, 2, [DERRIERE, GENOU_BAS]], [3, 4, [GENOU_BAS, PIED_PLAT]], [4, 5, [PIED_PLAT, DEVANT]], [7, 8, [DEVANT, PIED_PLAT]]],
+        jg: [[0, 1, [PIED_PLAT, DEVANT]], [3, 4, [DEVANT, PIED_PLAT]], [4, 5, [PIED_PLAT, DERRIERE]], [5, 6, [DERRIERE, GENOU_BAS]], [7, 8, [GENOU_BAS, PIED_PLAT]]],
+        bas: [[0, 1, [0, 9]], [1, 2, [9, 38]], [3, 4, [38, 0]], [4, 5, [0, 9]], [5, 6, [9, 38]], [7, 8, [38, 0]]],
+        corps: [[0, 1, [FENTE_D, FENTE_B]], [3, 4, [FENTE_B, FENTE_D]], [4, 5, [FENTE_D, FENTE_B]], [7, 8, [FENTE_B, FENTE_D]]],
+        bras: fixe("hanches", 8),
+        tete: fixe({}, 8),
+      },
+      muscles: [[0, 8, { quadriceps: "portent le poids sur la jambe de devant", fessiers: "poussent pour te relever", ischios: "aident à te relever", mollets: "tiennent l'équilibre sur les orteils de derrière", abdos: RESPIRE }]],
+    },
+    "chaise": {
+      titre: "Petite danseuse de profil, le dos contre un mur, qui descend comme sur une chaise et tient",
+      temps: 8, tempo: 1, pieds: "mur", ouvert: 8, vue: "profil", larg: 24, mur: true,
+      phases: phasesDe(["Je glisse le long du mur", "Je glisse encore", "Je tiens, dos collé au mur", "Je respire", "Je tiens", "Je respire", "Je remonte", "Debout, je relâche"]),
+      pistes: {
+        bas: [[0, 2, [0, 30]], [6, 7.5, [30, 0]]],
+        corps: fixe({ dz: 2 }, 8),
+        bras: [[0, 2, ["bas", "cuisses"]], [6, 7.5, ["cuisses", "bas"]]],
+        tete: fixe({}, 8),
+      },
+      muscles: [[0, 8, { quadriceps: "tiennent les cuisses sans bouger : c'est eux qui chauffent", fessiers: "stabilisent les hanches", abdos: "plaquent le bas du dos contre le mur" }]],
+    },
+    "pont": {
+      titre: "Petite danseuse allongée sur le dos, genoux pliés, qui monte et descend les hanches",
+      temps: 8, tempo: 0.9, pieds: "pont-bas", ouvert: 6, vue: "profil", larg: 34, haut: -56,
+      phases: phasesDe(["Allongée, pieds à plat", "Je monte les hanches", "Je serre les fessiers", "Je serre les fessiers", "Je déroule le dos", "Je déroule le dos", "Je repose les hanches", "Je souffle"]),
+      pistes: {
+        pieds: [[0, 2, ["pont-bas", "pont-haut"]], [4, 7, ["pont-haut", "pont-bas"]]],
+        bas: [[0, 2, [HANCHES_PONT[0], HANCHES_PONT[1]]], [4, 7, [HANCHES_PONT[1], HANCHES_PONT[0]]]],
+        corps: [[0, 2, [COUCHE, PONT]], [4, 7, [PONT, COUCHE]]],
+        bras: [[0, 2, ["sol", "sol-pont"]], [4, 7, ["sol-pont", "sol"]]],
+        tete: [[0, 2, [{}, TETE_PONT]], [4, 7, [TETE_PONT, {}]]],
+      },
+      muscles: [
+        [0, 4, { fessiers: "montent les hanches", ischios: "aident les fessiers", abdos: "gardent les côtes basses" }],
+        [4, 8, { fessiers: "retiennent la descente", ischios: "retiennent la descente", abdos: "déroulent le dos doucement" }],
+      ],
+    },
+    "battement-sol": {
+      titre: "Petite danseuse allongée sur le dos, une jambe pliée, qui lève l'autre jambe tendue vers le plafond",
+      temps: 8, tempo: 0.8, pieds: "paralleles", ouvert: 6, vue: "profil", larg: 48, haut: -46,
+      phases: phasesDe(["Jambe longue au sol", "Je lève, genou tendu", "En haut, dos au sol", "En haut, dos au sol", "Je freine la descente", "Je freine la descente", "Je pose sans bruit", "Je souffle"]),
+      pistes: {
+        saut: fixe(-HANCHES_SOL, 8),
+        jd: fixe(point(9, C.cheville + HANCHES_SOL, 38, 0), 8),       // genou plié, pied à plat au sol
+        jg: [[0, 2, [leve(86, 2), leve(166, 2)]], [3, 7, [leve(166, 2), leve(86, 2)]]],
+        corps: fixe({ couche: 90, dz: -14 }, 8),
+        bras: fixe("sol", 8),
+        tete: fixe({}, 8),
+      },
+      muscles: [
+        [0, 3, { quadriceps: "gardent le genou tendu et lèvent la jambe", abdos: "gardent le bas du dos au sol", ischios: ["s'étirent en haut", "etire"] }],
+        [3, 8, { quadriceps: "freinent la jambe qui redescend", abdos: "gardent le bas du dos au sol" }],
+      ],
+    },
+    "releve-une-jambe": {
+      haut: 14,
+      titre: "Petite danseuse sur une jambe, l'autre pied au cou-de-pied, qui monte et descend sur demi-pointe",
+      temps: 4, tempo: 0.9, pieds: "1re",
+      phases: phasesDe(["Je monte sur la demi-pointe", "En haut, bien grandie", "Je redescends en freinant", "Le talon se pose"]),
+      pistes: {
+        jg: [[0, 1, [cou, COU_HAUT]], [2, 3.5, [COU_HAUT, cou]]],
+        releve: [[0, 1, [0, 1]], [2, 3.5, [1, 0]]],
+        bras: fixe("2e", 4),
+        tete: fixe({ menton: -2 }, 4),
+      },
+      muscles: [
+        [0, 2, { mollets: "montent tout le poids du corps sur une seule jambe", quadriceps: "gardent le genou de terre tendu", fessiers: "tiennent la hanche de la jambe de terre", abdos: "grandissent le buste" }],
+        [2, 4, { mollets: ["freinent la descente du talon", "etire"], quadriceps: "gardent le genou de terre tendu", fessiers: "tiennent la hanche de la jambe de terre", abdos: "grandissent le buste" }],
+      ],
+    },
+    "leve-tenu": {
+      titre: "Petite danseuse qui lève une jambe tendue devant, sur le côté puis derrière, et la tient en l'air",
+      temps: 12, tempo: 0.9, pieds: "1re", ouvert: 72, larg: 30,
+      phases: phasesDe(["Je lève devant", "Je tiens", "Je tiens", "Je freine la descente", "Je lève à la seconde", "Je tiens", "Je tiens", "Je freine la descente",
+        "Je lève derrière", "Je tiens", "Je tiens", "Je freine la descente"]),
+      pistes: {
+        jg: [0, 90, 180].flatMap((az, i) => [[4 * i, 4 * i + 1, [SOL, tendu(az), LEVEE(az)]], [4 * i + 3, 4 * i + 4, [LEVEE(az), tendu(az), SOL]]]),
+        bras: fixe("2e", 12),
+        // Vue de trois quarts : la jambe se voit bien devant, sur le côté et derrière
+        corps: [[8, 9, [{ orient: 40, dz: 18 }, { orient: 40, avant: 10, dz: 18 }]], [11, 12, [{ orient: 40, avant: 10, dz: 18 }, { orient: 40, dz: 18 }]]],
+        tete: fixe({ menton: -2, lacet: -25 }, 12),
+      },
+      muscles: [
+        [0, 4, { quadriceps: "lèvent la jambe et tendent le genou", abdos: "gardent le bassin droit", fessiers: "tiennent la jambe de terre" }],
+        [4, 8, { fessiers: "lèvent la jambe sur le côté", quadriceps: "tendent les deux genoux", obliques: "gardent le buste droit" }],
+        [8, 12, { fessiers: "lèvent la jambe derrière", ischios: "aident à lever la jambe", dos: "gardent le buste haut", abdos: "protègent le bas du dos" }],
+      ],
+    },
+    "fente-equilibre": {
+      haut: 14,
+      titre: "Petite danseuse de profil qui passe d'une fente à un équilibre sur demi-pointe, genou levé",
+      temps: 8, tempo: 1, pieds: "paralleles", ouvert: 6, vue: "profil", larg: 30,
+      phases: phasesDe(["Une jambe part derrière", "Je descends en fente", "Je pousse dans le sol", "Le genou monte", "En équilibre sur la demi-pointe", "Je tiens", "Je repose le talon", "Debout"]),
+      pistes: {
+        pieds: [[0, 1, ["paralleles", "fente"]], [2, 3.5, ["fente", "paralleles"]]],
+        jg: [[0, 1, [PIED_PLAT, DERRIERE]], [1, 2, [DERRIERE, GENOU_BAS]], [2, 3.5, [GENOU_BAS, GENOU_HAUT]], [3.5, 4.2, [GENOU_HAUT, GENOU_DEMI]], [6, 7, [GENOU_DEMI, GENOU_HAUT]], [7, 8, [GENOU_HAUT, PIED_PLAT]]],
+        bas: [[0, 1, [0, 4]], [1, 2, [4, 32]], [2, 3.5, [32, 0]]],
+        corps: [[0, 1, [FENTE_D, FENTE_B]], [2, 3.5, [FENTE_B, FENTE_D]]],
+        releve: [[3.5, 4.2, [0, 1]], [6, 7, [1, 0]]],
+        bras: [[0, 2, ["2e", "1re"]], [2, 4, ["1re", "5e"]], [6, 7.5, ["5e", "2e"]]],
+        tete: fixe({}, 8),
+      },
+      muscles: [[0, 3, { quadriceps: "poussent pour te relever", fessiers: "poussent pour te relever", ischios: "aident à te relever", abdos: RESPIRE }],
+        [3, 8, { mollets: "tiennent la demi-pointe", quadriceps: "tendent le genou de terre", fessiers: "tiennent la hanche", abdos: "gardent l'équilibre" }]],
+    },
+  });
+  // Les exercices au sol prennent toute la place : la danseuse assise ou allongée est dessinée plus grande
+  ANIMS["pointes-flex"].haut = -58;
+  ANIMS["etirement-sol"].haut = -30;
+
   const posesBras = (v) => {
     const n = BRAS_MIXTES[v] || v;
     return typeof n === "string" ? { d: POSES[n], g: POSES[n] } : { d: POSES[n.d], g: POSES[n.g] };
@@ -1309,6 +1514,7 @@
   SORTES.saut = { lire: (v) => v, mel: lerp, defaut: 0 };      // hauteur du saut (cm)
   SORTES.releve = { lire: (v) => v, mel: lerp, defaut: 0 };    // talons levés, de 0 à 1
   SORTES.pointes = { lire: (v) => v, mel: lerp, defaut: 0 };   // pieds tendus en l'air, de 0 à 1
+  SORTES.bas = { lire: (v) => v, mel: lerp, defaut: 0 };       // hanches descendues, en cm (exercices de force)
   // Jambes qui travaillent : "sol" = à sa place au sol, ou leve(), point(), tendu()
   const solLibre = (cote) => {
     const p = piedDe(PIEDS[piedsAnim()], cote);
@@ -1316,7 +1522,7 @@
   };
   const melLibre = (a, b, k) => {
     const dir = slerp(unite(a.v), unite(b.v), k);
-    return { v: mul(dir, lerp(len(a.v), len(b.v), k)), p: lerp(a.p, b.p, k), f: lerp(a.f || 0, b.f || 0, k) };
+    return { v: mul(dir, lerp(len(a.v), len(b.v), k)), p: lerp(a.p, b.p, k), f: lerp(a.f || 0, b.f || 0, k), r: lerp(a.r || 0, b.r || 0, k) };
   };
   SORTES.jd = { lire: (v) => (v === SOL ? solLibre(-1) : v), mel: melLibre, defaut: SOL }; // jambe droite
   SORTES.jg = { lire: (v) => (v === SOL ? solLibre(1) : v), mel: melLibre, defaut: SOL };  // jambe gauche
@@ -1364,11 +1570,13 @@
     svg.setAttribute("viewBox", `${-48 - large} ${-178 - extra} ${96 + 2 * large} ${186 + extra}`);
     svg.style.height = `${Math.round(cadreSeance ? (186 + extra) * 0.92 : 330 + extra * 1.77)}px`;
     svg.querySelector(".aplomb").setAttribute("y1", -176 - extra);
+    svg.querySelector(".aplomb").style.display = anim.ouvert === undefined ? "" : "none"; // pas d'axe vertical dans les exercices de force
     for (const l of svg.querySelectorAll(".sol")) { l.setAttribute("x1", -48 - large); l.setAttribute("x2", 48 + large); }
   }
   function choisirAnim(id, force) {
     if (!ANIMS[id] || (id === idAnim && !force)) return;
     idAnim = id; anim = ANIMS[id]; t = 0; seul = null;
+    ouverture = anim.ouvert === undefined ? C.enDehors : anim.ouvert * RAD;
     profPlie = profondeur(PIEDS[piedsAnim()]);
     profGrand = profondeurGrand(PIEDS[piedsAnim()]);
     preparerComptes();
@@ -1448,8 +1656,10 @@
     cos = Math.cos(angle); sin = Math.sin(angle);
     const opts = { h: saut, rel, p: pts > 0 ? pts : 0 };
     const hMax = hautMax(pieds, { ...opts, libre: { d: Boolean(libreD), g: Boolean(libreG) } });
-    const yH = hMax - descente(plie, profPlie, profGrand);
-    pench = { a: corpsV.avant * RAD, b: corpsV.laterale * RAD, y: yH + 4 };
+    const yH = hMax - descente(plie, profPlie, profGrand) - lirePiste("bas", t);
+    // couche (degrés) : 0 = debout, 90 = allongée sur le dos, plus de 90 = hanches plus hautes que les épaules
+    const couche = corpsV.couche > 1;
+    pench = { a: (couche ? -corpsV.couche : corpsV.avant) * RAD, b: corpsV.laterale * RAD, y: yH + (couche ? 0 : 4), couche };
 
     const jambes = [jambe(-1, yH, pieds, { ...opts, libre: libreD }), jambe(1, yH, pieds, { ...opts, libre: libreG })]
       .sort((a, b) => prof(a.genou) - prof(b.genou));
@@ -1458,9 +1668,11 @@
       .sort((a, b) => prof(a.coude) - prof(b.coude));
     const ecartB = prof(lesDeux[1].coude) - prof(lesDeux[0].coude) > 4;
     const morceaux = [...morceauxBras(lesDeux[0], ecartB), ...morceauxBras(lesDeux[1], false)];
-    const ombre = r1(26 * Math.abs(cos) + 15 * Math.abs(sin));
+    const ombre = r1(couche ? 62 : 26 * Math.abs(cos) + 15 * Math.abs(sin));
 
     let s = `<ellipse cx="0" cy="0.5" rx="${ombre}" ry="3" fill="${COUL.sol}"/>`;
+    // Le mur, derrière le dos (chaise contre le mur)
+    if (anim.mur) { const m = P([0, 0, -11.5])[0]; s += `<path d="M${m} 0V-150" stroke="${COUL.sol}" stroke-width="5" stroke-linecap="round" fill="none"/>`; }
     s += dessinerJambe(jambes[0], ecartJ) + dessinerJambe(jambes[1], false);
     for (const m of morceaux) if (m.p < 0) s += m.s;
     s += forme(TRONC, yH, epaule, COUL.peau);

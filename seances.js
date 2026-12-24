@@ -11,7 +11,7 @@
   const CROIX = ["devant", "à la seconde", "derrière", "à la seconde"];
   const FAMILLES = {
     echauffement: "Échauffement", pieds: "Pieds et chevilles", barre: "Barre", bras: "Bras et port de bras",
-    milieu: "Milieu", sauts: "Petits sauts", tours: "Équilibres et tours", etirements: "Étirements et retour au calme",
+    milieu: "Milieu", sauts: "Petits sauts", tours: "Équilibres et tours", force: "Force des jambes", etirements: "Étirements et retour au calme",
   };
   const C = [
     // ---- Échauffement ----
@@ -22,6 +22,10 @@
         "Fais rouler tes épaules vers l'arrière, puis penche doucement la tête à droite et à gauche.",
         "Fais de petits cercles avec chaque cheville.",
       ] },
+    { id: "demi-plies-milieu", nom: "Demi-pliés au milieu", famille: "echauffement", niveau: 1, position: "Sans barre, bras en 2e", duree: 80,
+      pas: "demi-plie", mesure: "4/4", tempo: 60, morceau: "bach",
+      consignes: ["Demi-pliés en 1re puis en 2e, sans te tenir.", "Le poids reste au milieu des deux pieds.",
+        "Les genoux s'ouvrent au-dessus des pointes de pieds, les talons restent au sol."] },
     { id: "pieds-flex", nom: "Pointes et flex", famille: "pieds", niveau: 1, position: "Assise au sol, jambes tendues devant", duree: 75, scene: "pointes-flex",
       mesure: "4/4", tempo: 72, morceau: "hymne", annonces: ["les deux pieds", "", "un pied après l'autre", ""],
       consignes: [
@@ -223,6 +227,70 @@
         "Les jambes se croisent deux fois en l'air et tu retombes avec le même pied devant.",
         "Arrête-toi dès que tu ne retombes plus en douceur.",
       ] },
+    // ---- Force des jambes (après la danse, avant les étirements) ----
+    { id: "force-plies", nom: "Pliés profonds en 2e", famille: "force", niveau: 1, position: "Au milieu ou face à la barre, en 2e", duree: 70,
+      scene: "force-plie", mesure: "4/4", tempo: 66, morceau: "hymne",
+      consignes: [
+        "Descends sur 4 temps, remonte sur 4 temps, en poussant dans tout le pied.",
+        "Les genoux restent ouverts au-dessus des pointes de pieds.",
+        "Les talons restent au sol et le dos bien droit. Descends moins bas si tes genoux partent vers l'intérieur.",
+      ] },
+    { id: "squats", nom: "Squats", famille: "force", niveau: 1, position: "Debout, pieds parallèles, écartés comme les hanches", duree: 70,
+      scene: "squat", mesure: "4/4", tempo: 66, morceau: "canon",
+      consignes: [
+        "Comme pour t'asseoir : les fesses partent en arrière, les bras devant.",
+        "Pousse dans les talons pour remonter.",
+        "Les genoux suivent la direction des pieds, le dos reste long. Descends seulement jusqu'où c'est confortable.",
+      ] },
+    { id: "fentes", nom: "Fentes arrière", famille: "force", niveau: 1, position: "Debout, pieds parallèles, mains sur les hanches", duree: 70,
+      scene: "fente", mesure: "4/4", tempo: 66, morceau: "hymne",
+      consignes: [
+        "Une jambe recule d'un grand pas, puis tu descends tout droit.",
+        "Pousse dans le pied de devant pour te relever.",
+        "Le genou de devant reste au-dessus du pied, le buste bien droit. Garde une main près d'un appui si tu perds l'équilibre.",
+      ] },
+    { id: "chaise", nom: "La chaise contre le mur", famille: "force", niveau: 1, position: "Dos contre un mur, pieds en avant", duree: 65,
+      scene: "chaise", mesure: "4/4", tempo: 60, morceau: "bach",
+      consignes: [
+        "Glisse le long du mur jusqu'à être assise dans le vide.",
+        "Tiens sans bouger, en respirant.",
+        "Genoux au-dessus des chevilles, dos collé au mur. Trop dur ? Reste un peu plus haut.",
+      ] },
+    { id: "releves-une-jambe", nom: "Relevés sur une jambe", famille: "force", niveau: 2, barre: true, cotes: true, position: "Main {main} à la barre, l'autre pied au cou-de-pied", duree: 70,
+      scene: "releve-une-jambe", mesure: "4/4", tempo: 72, morceau: "hymne", tempo2: 72, morceau2: "canon",
+      consignes: [
+        "Monte sur la demi-pointe d'une seule jambe, puis redescends lentement.",
+        "La main effleure la barre, elle ne porte pas.",
+        "La cheville reste bien droite au-dessus des orteils : arrête-toi si elle part sur le côté.",
+      ] },
+    { id: "leves-tenus", nom: "Jambe levée et tenue", famille: "force", niveau: 2, barre: true, cotes: true, position: "Main {main} à la barre", duree: 45,
+      scene: "leve-tenu", mesure: "4/4", tempo: 72, morceau: "bach", tempo2: 72, morceau2: "canon",
+      consignes: [
+        "Lève la jambe tendue sans élan, tiens-la, puis freine la descente.",
+        "Devant, à la seconde, derrière.",
+        "Les hanches restent droites : une jambe plus basse mais bien placée travaille mieux.",
+      ] },
+    { id: "fentes-equilibre", nom: "Fente et équilibre", famille: "force", niveau: 3, cotes: true, position: "Au milieu, pieds parallèles, un appui à portée de main", duree: 60,
+      scene: "fente-equilibre", mesure: "4/4", tempo: 60, morceau: "bach", tempo2: 60, morceau2: "hymne",
+      consignes: [
+        "Descends en fente, puis pousse d'un coup jusqu'à la demi-pointe, l'autre genou levé.",
+        "Tiens l'équilibre, le regard fixe.",
+        "Repose le pied en douceur, sans te laisser tomber.",
+      ] },
+    { id: "pont", nom: "Le pont", famille: "force", niveau: 1, position: "Allongée sur le dos, genoux pliés, pieds à plat", duree: 75,
+      scene: "pont", mesure: "4/4", tempo: 66, morceau: "canon",
+      consignes: [
+        "Monte les hanches en serrant les fessiers.",
+        "Redescends en déroulant le dos, une vertèbre après l'autre.",
+        "Les genoux restent parallèles, la nuque relâchée. Ne cambre pas : ce sont les fessiers qui montent, pas le dos.",
+      ] },
+    { id: "battements-sol", nom: "Battements allongée", famille: "force", niveau: 1, cotes: true, position: "Allongée sur le dos, un genou plié, l'autre jambe tendue", duree: 60,
+      scene: "battement-sol", mesure: "4/4", tempo: 66, morceau: "bach", tempo2: 66, morceau2: "hymne",
+      consignes: [
+        "La jambe tendue monte vers le plafond, puis redescend en freinant.",
+        "Le pied est tendu, le genou bien étiré.",
+        "Le bas du dos reste au sol : monte moins haut s'il se décolle.",
+      ] },
     // ---- Étirements ----
     { id: "etirements", nom: "Étirements doux", famille: "etirements", niveau: 1, position: "Avec ou sans barre", duree: 120, scene: "cambre",
       mesure: "3/4", tempo: 76, morceau: "gymnopedie", compter: false,
@@ -260,7 +328,8 @@
     c.mouv = e.mouv;
     delete c.annonces;
     c.consignes = [e.resume, t("Écoute la voix : elle dit chaque mouvement sur son temps. La danseuse le montre au même moment, et l'écran dit aussi le suivant."), c.consignes[c.consignes.length - 1]];
-    c.duree = Math.round(passage(c, c.tempo) / 5) * 5;
+    // Force : deux passages d'office, avec le temps de souffler entre les deux
+    c.duree = Math.round((passage(c, c.tempo) * (c.famille === "force" && c.guide.length < 6 ? 2 : 1)) / 5) * 5;
   }
   const CATALOGUE = Object.fromEntries(C.map((c, ordre) => [c.id, { ...c, ordre }]));
   // La durée tombe sur un nombre entier de passages de l'enchaînement (au moins un)
@@ -290,12 +359,18 @@
   }
   // Une liste { ex, duree, cote } → la liste des exercices (les deux côtés si rien n'est précisé)
   function developper(def) {
-    const liste = [];
+    const liste = [], fois = {};
     for (const e of def.exercices) {
       const c = CATALOGUE[e.ex];
       if (!c) continue;
       if (c.cotes && !e.cote) { liste.push(exercice(e.ex, "droite", e.duree), exercice(e.ex, "gauche", e.duree)); }
       else liste.push(exercice(e.ex, e.cote, e.duree));
+    }
+    // Le même exercice revient plus loin dans la séance : on l'écrit (« 2e série »)
+    for (const x of liste) {
+      const k = `${x.ex}|${x.coteBrut || ""}`;
+      fois[k] = (fois[k] || 0) + 1;
+      if (fois[k] > 1) x.cote = [x.cote, t("{n}e série", { n: fois[k] })].filter(Boolean).join(" · ");
     }
     return { id: def.id, nom: def.nom, niveau: def.niveau || 1, perso: Boolean(def.perso), description: def.description || "", exercices: liste };
   }
@@ -313,47 +388,61 @@
   }
 
   const SEANCES_PRETES = [
-    { id: "premiere", nom: "Première séance à la barre", niveau: 1,
+    { id: "premiere", nom: "Première séance à la barre", niveau: 1, theme: "barre",
       description: "La séance de départ : les mouvements de base à la barre, sans difficulté.",
       exercices: [{ ex: "echauffement" }, { ex: "demi-plies" }, { ex: "releves" }, { ex: "tendus" }, { ex: "ronds" },
         { ex: "port-de-bras" }, { ex: "etirements" }] },
-    { id: "express", nom: "Barre express", niveau: 1,
+    { id: "express", nom: "Barre express", niveau: 1, theme: "barre",
       description: "Quand tu as peu de temps : l'essentiel de la barre en une dizaine de minutes.",
       exercices: [{ ex: "echauffement", duree: 60 }, { ex: "demi-plies", duree: 60 }, { ex: "tendus", duree: 60 }, { ex: "jetes", duree: 45 },
         { ex: "ronds", duree: 60 }, { ex: "releves", duree: 45 }, { ex: "etirements", duree: 60 }] },
-    { id: "echauffement-cours", nom: "Échauffement avant un cours", niveau: 1,
+    { id: "echauffement-cours", nom: "Échauffement avant un cours", niveau: 1, theme: "calme",
       description: "Huit minutes pour réveiller pieds, jambes et bras avant d'aller danser.",
       exercices: [{ ex: "echauffement" }, { ex: "pieds-flex", duree: 60 }, { ex: "demi-plies", duree: 60 }, { ex: "releves", duree: 45 },
         { ex: "tendus", duree: 45 }, { ex: "port-de-bras", duree: 60 }] },
-    { id: "pieds", nom: "Des pieds forts", niveau: 1,
+    { id: "pieds", nom: "Des pieds forts", niveau: 1, theme: "autres",
       description: "Pour des pieds plus forts et mieux tendus : pointes, relevés et sous-sus.",
       exercices: [{ ex: "echauffement", duree: 90 }, { ex: "pieds-flex", duree: 90 }, { ex: "releves", duree: 75 }, { ex: "sous-sus", duree: 75 },
         { ex: "tendus", duree: 60 }, { ex: "cou-de-pied", duree: 60 }, { ex: "etirements", duree: 90 }] },
-    { id: "grace", nom: "Port de bras et grâce", niveau: 1,
+    { id: "grace", nom: "Port de bras et grâce", niveau: 1, theme: "autres",
       description: "Les bras, la tête et le haut du corps : épaulements, port de bras et cambré.",
       exercices: [{ ex: "echauffement", duree: 90 }, { ex: "demi-plies", duree: 60 }, { ex: "port-de-bras", duree: 90 }, { ex: "epaulements", duree: 90 },
         { ex: "cambre", duree: 75 }, { ex: "retour-calme", duree: 60 }] },
-    { id: "barre-complete", nom: "Barre complète", niveau: 1,
+    { id: "barre-complete", nom: "Barre complète", niveau: 1, theme: "barre",
       description: "Un vrai début de cours, dans l'ordre : des pliés jusqu'aux grands battements.",
       exercices: [{ ex: "echauffement" }, { ex: "demi-plies" }, { ex: "tendus", duree: 75 }, { ex: "jetes", duree: 60 }, { ex: "ronds", duree: 75 },
         { ex: "cou-de-pied", duree: 60 }, { ex: "grands-battements", duree: 60 }, { ex: "releves" }, { ex: "port-de-bras" }, { ex: "etirements" }] },
-    { id: "barre-inter", nom: "Barre intermédiaire", niveau: 2,
+    { id: "barre-inter", nom: "Barre intermédiaire", niveau: 2, theme: "barre",
       description: "Pliés, fondus, frappés, adage : une barre plus longue et plus technique.",
       exercices: [{ ex: "echauffement" }, { ex: "plies" }, { ex: "tendus", duree: 60 }, { ex: "jetes", duree: 60 }, { ex: "ronds", duree: 75 },
         { ex: "fondus", duree: 75 }, { ex: "frappes", duree: 60 }, { ex: "developpes", duree: 90 }, { ex: "grands-battements", duree: 60 },
         { ex: "cambre" }, { ex: "etirements" }] },
-    { id: "milieu", nom: "Au milieu", niveau: 2,
+    { id: "milieu", nom: "Au milieu", niveau: 2, theme: "autres",
       description: "Sans barre : épaulements, tendus, temps lié, petit adage et balancés.",
       exercices: [{ ex: "echauffement", duree: 90 }, { ex: "port-de-bras", duree: 60 }, { ex: "epaulements", duree: 60 }, { ex: "tendus-milieu" },
         { ex: "temps-lie" }, { ex: "adage-milieu" }, { ex: "pas-de-bourree" }, { ex: "balances" }, { ex: "etirements", duree: 90 }] },
-    { id: "sauts", nom: "Petits sauts", niveau: 1,
+    { id: "sauts", nom: "Petits sauts", niveau: 1, theme: "autres",
       description: "Bien échauffée d'abord, puis sautés, changements et échappés. Sol pas glissant, chaussons ou pieds nus.",
       exercices: [{ ex: "echauffement" }, { ex: "demi-plies", duree: 60 }, { ex: "releves", duree: 60 }, { ex: "sautes" }, { ex: "changements" },
         { ex: "echappes" }, { ex: "etirements" }] },
-    { id: "detente", nom: "Étirements et détente", niveau: 1,
+    { id: "force-jambes", nom: "Jambes fortes", niveau: 1, theme: "force",
+      description: "Pliés profonds, squats, fentes, chaise et pont : tout pour muscler tes jambes, sans barre et sans sauter.",
+      exercices: [{ ex: "echauffement" }, { ex: "force-plies" }, { ex: "squats" }, { ex: "fentes" }, { ex: "chaise" }, { ex: "pont" }, { ex: "etirements" }] },
+    { id: "force-sol", nom: "Force au sol", niveau: 1, theme: "force",
+      description: "Allongée ou assise, sans aucun bruit : pieds, fessiers et cuisses travaillent en douceur.",
+      exercices: [{ ex: "echauffement", duree: 90 }, { ex: "pieds-flex", duree: 60 }, { ex: "pont" }, { ex: "battements-sol", duree: 60 }, { ex: "pont" }, { ex: "etirements-sol", duree: 120 }] },
+    { id: "force-barre", nom: "Force à la barre", niveau: 2, theme: "force",
+      description: "Relevés sur une jambe, jambe levée et tenue, grands battements : la force qu'il faut pour danser.",
+      exercices: [{ ex: "echauffement" }, { ex: "demi-plies", duree: 80 }, { ex: "releves", duree: 75 }, { ex: "grands-battements", duree: 45 }, { ex: "force-plies" },
+        { ex: "releves-une-jambe" }, { ex: "leves-tenus" }, { ex: "chaise" }, { ex: "etirements" }] },
+    { id: "force-defi", nom: "Défi force", niveau: 3, theme: "force",
+      description: "Une séance qui chauffe : fentes avec équilibre, relevés sur une jambe et chaise. À faire bien échauffée.",
+      exercices: [{ ex: "echauffement" }, { ex: "plies", duree: 120 }, { ex: "force-plies" }, { ex: "squats" }, { ex: "releves-une-jambe" }, { ex: "fentes-equilibre" },
+        { ex: "chaise" }, { ex: "pont" }, { ex: "etirements" }] },
+    { id: "detente", nom: "Étirements et détente", niveau: 1, theme: "calme",
       description: "Une séance calme pour t'étirer en douceur, sans compte ni effort.",
       exercices: [{ ex: "echauffement", duree: 90 }, { ex: "etirements" }, { ex: "etirements-sol" }, { ex: "port-de-bras" }, { ex: "retour-calme", duree: 90 }] },
-    { id: "avance", nom: "Défi avancé", niveau: 3,
+    { id: "avance", nom: "Défi avancé", niveau: 3, theme: "barre",
       description: "Barre rapide, équilibres, pirouettes et entrechats. À faire seulement bien échauffée.",
       exercices: [{ ex: "echauffement" }, { ex: "plies", duree: 90 }, { ex: "tendus", duree: 60 }, { ex: "frappes", duree: 45 }, { ex: "developpes", duree: 75 },
         { ex: "grands-battements", duree: 45 }, { ex: "equilibre", duree: 45 }, { ex: "pirouette-prep", duree: 60 }, { ex: "glissade-assemble" },
@@ -361,52 +450,81 @@
   ];
 
   I18N.deep(SEANCES_PRETES, ["nom", "description"]);
+  // Les séances toutes prêtes sont rangées par thème dans la liste
+  const THEMES = I18N.tous({ barre: "Barre", force: "Force des jambes", autres: "Pieds, bras, milieu et sauts", calme: "Échauffement et détente" });
 
   // ---- Le questionnaire : une séance faite pour toi ----
-  // r = { niveau: 1|2|3, minutes, barre: bool, sauts: bool, envies: ["barre","pieds","bras","milieu","sauts","souplesse"] }
+  // r = { niveau: 1|2|3, minutes, barre: bool, sauts: bool, envies: ["barre","pieds","bras","milieu","sauts","force","souplesse"] }
   const ENVIES = {
     barre: ["demi-plies", "tendus", "jetes", "ronds", "plies", "fondus", "frappes", "developpes", "grands-battements", "cou-de-pied"],
     pieds: ["pieds-flex", "releves", "sous-sus", "cou-de-pied", "tendus"],
     bras: ["port-de-bras", "epaulements", "cambre"],
     milieu: ["tendus-milieu", "temps-lie", "adage-milieu", "pas-de-bourree", "balances", "equilibre", "pirouette-prep"],
     sauts: ["sautes", "changements", "echappes", "glissade-assemble", "entrechats"],
+    force: ["force-plies", "squats", "pont", "fentes", "chaise", "releves-une-jambe", "leves-tenus", "fentes-equilibre", "battements-sol"],
     souplesse: ["etirements-sol", "retour-calme"],
   };
-  const BASE = ["demi-plies", "tendus", "releves", "ronds", "port-de-bras", "jetes", "grands-battements", "epaulements",
+  const BASE = ["demi-plies", "demi-plies-milieu", "tendus", "releves", "ronds", "port-de-bras", "jetes", "grands-battements", "epaulements",
     "pieds-flex", "tendus-milieu", "temps-lie", "etirements-sol", "retour-calme"];
+  // Ce qu'on a envie de travailler, écrit dans le nom et la description de la séance
+  const NOMS_ENVIES = { barre: "barre", pieds: "pieds", bras: "bras", milieu: "milieu", sauts: "sauts", force: "force", souplesse: "souplesse" };
   function creerSeanceQCM(r) {
     const total = Math.max(5, r.minutes) * 60;
     const possible = (id) => {
       const c = CATALOGUE[id];
+      if (id === "demi-plies-milieu" && r.barre) return false; // avec une barre, les demi-pliés se font à la barre
       return c && c.niveau <= r.niveau && (r.barre || !c.barre) && (r.sauts || !c.saut);
     };
-    const temps = (id, d) => (d ?? CATALOGUE[id].duree) * (CATALOGUE[id].cotes ? 2 : 1);
-    const choisis = new Set(["echauffement", "etirements"]);
+    const temps = (id) => CATALOGUE[id].duree * (CATALOGUE[id].cotes ? 2 : 1);
+    // Une ligne = [exercice, numéro de la série] : si le temps le permet, un exercice peut revenir une 2e fois
+    const choisis = [["echauffement", 1], ["etirements", 1]];
+    const dedans = (id, n) => choisis.some((x) => x[0] === id && x[1] === n);
+    const prendre = (id, n = 1) => { if (!dedans(id, n)) choisis.push([id, n]); };
     const sauter = r.sauts && r.envies.includes("sauts");
-    if (sauter) ["demi-plies", "releves"].forEach((id) => possible(id) && choisis.add(id)); // jamais de sauts sans pliés avant
-    if (r.envies.includes("souplesse")) choisis.add("etirements-sol");
-    const somme = () => [...choisis].reduce((s, id) => s + temps(id), 0);
-    // Les envies d'abord (chacune à son tour), puis des exercices de base pour remplir le temps
+    // Jamais de sauts ni de force sans pliés avant (avec ou sans barre)
+    if (sauter || r.envies.includes("force")) ["demi-plies", "demi-plies-milieu"].forEach((id) => possible(id) && prendre(id));
+    if (sauter && possible("releves")) prendre("releves");
+    if (r.envies.includes("souplesse")) prendre("etirements-sol");
+    const somme = () => choisis.reduce((s, [id]) => s + temps(id), 0);
+    // Les envies d'abord (chacune à son tour), puis des exercices de base pour remplir le temps.
+    // La force se travaille en séries : une 2e série passe avant le reste. Pour les autres, seulement s'il manque du temps.
     const files = r.envies.map((e) => (ENVIES[e] || []).filter(possible));
-    const ordre = [];
-    for (let i = 0; files.some((f) => i < f.length); i++) files.forEach((f) => f[i] && ordre.push(f[i]));
-    ordre.push(...BASE.filter(possible));
-    for (const id of ordre) {
-      if (choisis.has(id)) continue;
+    const ordre = [], base = BASE.filter(possible);
+    for (let i = 0; files.some((f) => i < f.length); i++) files.forEach((f) => f[i] && ordre.push([f[i], 1]));
+    const force = r.envies.includes("force") ? ENVIES.force.filter(possible) : [];
+    const uns = (l) => l.map((id) => [id, 1]), deux = (l) => l.filter((id) => !CATALOGUE[id].saut && CATALOGUE[id].famille !== "etirements").map((id) => [id, 2]);
+    ordre.push(...uns(base.slice(0, 3)), ...deux(force), ...uns(base));
+    for (const [id, n] of ordre) {
+      if (dedans(id, n)) continue;
       if (somme() + temps(id) * 0.6 > total * 1.05) continue; // on pourra raccourcir un peu chaque exercice
-      choisis.add(id);
+      choisis.push([id, n]);
     }
-    const liste = [...choisis].filter((id) => CATALOGUE[id]).sort((a, b) => CATALOGUE[a].ordre - CATALOGUE[b].ordre);
+    // Il manque encore du temps (peu d'exercices possibles, sans barre par exemple) : une 2e série
+    for (const [id, n] of [...deux([...new Set(files.flat())]), ...deux(base)]) {
+      if (somme() * 1.3 >= total) break;
+      if (!dedans(id, n)) choisis.push([id, n]);
+    }
+    // L'ordre d'un cours ; la 2e série d'une famille vient après toute la première
+    const rang = ([id, n]) => (n === 1 ? CATALOGUE[id].ordre
+      : Math.max(...choisis.filter(([x]) => CATALOGUE[x].famille === CATALOGUE[id].famille).map(([x]) => CATALOGUE[x].ordre)) + (CATALOGUE[id].ordre + 1) / 1000);
+    const liste = [...choisis].sort((a, b) => rang(a) - rang(b)).map(([id]) => id);
     // Ajuster les durées pour tomber sur le temps voulu (chaque exercice entre 40 s et 1,6 fois sa durée)
     const facteur = Math.min(1.6, Math.max(0.5, total / liste.reduce((s, id) => s + temps(id), 0)));
     const arrondi = (d) => Math.max(40, Math.round((d * facteur) / 15) * 15);
     const NOMS = { 1: "débutante", 2: "intermédiaire", 3: "avancée" };
-    return {
-      nom: t("Séance sur mesure · {min} min", { min: r.minutes }), niveau: r.niveau, perso: true,
-      description: t("Créée par le questionnaire : niveau {niveau}, {barre}{sauts}.", { niveau: t(NOMS[r.niveau]), barre: t(r.barre ? "avec barre" : "sans barre"), sauts: sauter ? t(", avec des sauts") : "" }),
+    // Ce qui est vraiment dans la séance (pas les sauts si on ne peut pas sauter)
+    const vraies = Object.keys(NOMS_ENVIES).filter((e) => r.envies.includes(e) && (ENVIES[e] || []).some((id) => liste.includes(id))).map((e) => t(NOMS_ENVIES[e]));
+    const maj = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    const def = {
+      nom: vraies.length && vraies.length <= 2 ? maj(vraies.join(" + ")) : t("Séance sur mesure"), // la durée est affichée à côté
+      niveau: r.niveau, perso: true,
+      description: t("Créée par le questionnaire : niveau {niveau}, {barre}. Pour travailler : {envies}.", { niveau: t(NOMS[r.niveau]), barre: t(r.barre ? "avec barre" : "sans barre"), envies: vraies.join(", ") || t("un peu de tout") }),
       exercices: liste.map((id) => ({ ex: id, duree: id === "echauffement" ? Math.max(90, arrondi(CATALOGUE[id].duree)) : arrondi(CATALOGUE[id].duree) })),
     };
+    // Pas assez d'exercices possibles pour le temps demandé : on le dit
+    if (developper(def).exercices.reduce((s, e) => s + e.duree, 0) < total * 0.85) def.description += ` ${t("Un peu plus courte que prévu : à ce niveau, il n'y a pas assez d'exercices différents pour {min} min.", { min: r.minutes })}`;
+    return def;
   }
 
-  window.SEANCES = { CATALOGUE, FAMILLES, SEANCES_PRETES, exercice, developper, aplatir, creerSeanceQCM, dureeGuidee };
+  window.SEANCES = { CATALOGUE, FAMILLES, THEMES, SEANCES_PRETES, exercice, developper, aplatir, creerSeanceQCM, dureeGuidee };
 })();

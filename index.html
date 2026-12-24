@@ -45,12 +45,13 @@
 
   <main id="accueil" class="ecran" hidden>
     <header class="tete-accueil">
-      <img class="logo-actuel" alt="Logo">
-      <div>
-        <h1>Plié et Plume</h1>
-        <p class="mot-doux" id="mot-du-jour">Bonjour, jolie danseuse</p>
+      <h1>Plié et Plume</h1>
+      <div class="scene-accueil">
+        <img class="logo-actuel" alt="Logo">
+        <img class="ballerine" src="ballerine.svg" alt="Petite ballerine en tutu rose">
+        <button type="button" class="bulle-flamme" id="bulle-flamme"><span aria-hidden="true">🔥</span><b id="bulle-nombre" translate="no">0</b></button>
       </div>
-      <img class="ballerine" src="ballerine.svg" alt="Petite ballerine en tutu rose">
+      <p class="mot-doux" id="mot-du-jour">Bonjour, jolie danseuse</p>
     </header>
     <section class="carte carte-jour">
       <div class="ligne-jour">
@@ -61,21 +62,6 @@
         <button type="button" class="bouton petit" data-aller="seance">C'est parti</button>
       </div>
       <button type="button" class="lien discret" id="accueil-choisir">Changer de séance</button>
-    </section>
-    <section class="carte carte-cal" aria-label="Mon calendrier">
-      <div class="cal-tete">
-        <button type="button" class="petit-bouton" id="cal-avant" aria-label="Mois précédent">‹</button>
-        <h2 id="cal-mois" translate="no"></h2>
-        <button type="button" class="petit-bouton" id="cal-apres" aria-label="Mois suivant">›</button>
-      </div>
-      <dl class="cal-chiffres">
-        <div><dt>🔥 Série</dt><dd id="cal-serie"></dd></div>
-        <div><dt>Record</dt><dd id="cal-record"></dd></div>
-        <div><dt>Séances</dt><dd id="cal-total"></dd></div>
-      </dl>
-      <div id="cal-grille" translate="no"></div>
-      <p class="aide" id="cal-resume"></p>
-      <div id="cal-detail" aria-live="polite" translate="no"></div>
     </section>
     <div class="tuiles">
       <button type="button" class="tuile" id="pdj-voir"><span aria-hidden="true">✨</span><strong>Pas du jour</strong><small id="pdj-nom" translate="no"></small></button>
@@ -91,6 +77,62 @@
       </ol>
     </section>
     <p class="etat" id="hors-ligne" hidden></p>
+  </main>
+
+  <!-- Mes flammes : la série, l'objectif de la semaine et le calendrier -->
+  <main id="flammes" class="ecran" hidden>
+    <button type="button" class="retour-haut" id="flammes-retour">‹ Retour</button>
+    <header><h1>Mes flammes</h1></header>
+    <section class="carte" id="carte-flamme">
+      <button type="button" id="foyer" aria-label="Déglacer mes flammes" disabled>
+        <span class="bloc">
+          <span class="flamme" aria-hidden="true">🔥</span>
+          <svg class="glace" viewBox="0 0 120 130" aria-hidden="true" hidden>
+            <path class="corps-glace" d="M24 10 92 6l18 24-3 66-19 28-60 2L9 101 12 34z"/>
+            <path class="face-glace" d="M24 10 92 6 82 26 31 30zM31 30l-7 70-15 1 3-67 12-24zM82 26l28 4-3 66-19-4z"/>
+            <path class="reflet" d="M40 42l-4 36M50 40l-2 16"/>
+            <path class="fissure f1" d="M88 8 74 34l10 14-12 18"/>
+            <path class="fissure f2" d="M12 62l20 6 8 18 18 6-4 30M74 66l20 16 13-2"/>
+          </svg>
+        </span>
+      </button>
+      <p class="nb-flammes" id="fl-nombre" aria-live="polite"></p>
+      <p id="fl-message" aria-live="polite"></p>
+      <button type="button" class="bouton petit" id="fl-deglacer" hidden></button>
+      <div class="semaine-flammes">
+        <div id="fl-pastilles" aria-hidden="true"></div>
+        <p id="fl-semaine"></p>
+      </div>
+      <dl class="cal-chiffres">
+        <div><dt>Record</dt><dd id="fl-record"></dd></div>
+        <div><dt>Séances</dt><dd id="fl-total"></dd></div>
+        <div><dt>Déglaçage</dt><dd id="fl-chance" translate="no"></dd></div>
+      </dl>
+    </section>
+    <section class="carte" id="carte-objectif">
+      <h2>Mon objectif</h2>
+      <p>Combien de séances par semaine ?</p>
+      <div class="segments" id="fl-objectifs" role="group" aria-label="Séances par semaine"></div>
+      <details class="replie">
+        <summary>Comment marchent les flammes ?</summary>
+        <ul>
+          <li>Chaque séance terminée allume une flamme.</li>
+          <li>Si ton objectif est atteint entre lundi et dimanche, tes flammes continuent. Tu peux danser les jours que tu veux.</li>
+          <li>Sinon, elles gèlent : tu as la semaine suivante pour les déglacer, une fois par mois. Après, elles s'éteignent.</li>
+          <li>La semaine où tu démarres (ou redémarres) ne compte pas. Si tu changes l'objectif, il vaut dès cette semaine.</li>
+        </ul>
+      </details>
+    </section>
+    <section class="carte carte-cal" aria-label="Mon calendrier">
+      <div class="cal-tete">
+        <button type="button" class="petit-bouton" id="cal-avant" aria-label="Mois précédent">‹</button>
+        <h2 id="cal-mois" translate="no"></h2>
+        <button type="button" class="petit-bouton" id="cal-apres" aria-label="Mois suivant">›</button>
+      </div>
+      <div id="cal-grille" translate="no"></div>
+      <p class="aide" id="cal-resume"></p>
+      <div id="cal-detail" aria-live="polite" translate="no"></div>
+    </section>
   </main>
 
   <!-- Pas : la liste -->
@@ -313,6 +355,7 @@
           <button type="button" data-v="bras" aria-pressed="false">Bras et grâce</button>
           <button type="button" data-v="milieu" aria-pressed="false">Milieu, équilibres</button>
           <button type="button" data-v="sauts" aria-pressed="false">Sauts</button>
+          <button type="button" data-v="force" aria-pressed="false">Force des jambes</button>
           <button type="button" data-v="souplesse" aria-pressed="false">Souplesse et détente</button>
         </div>
       </div>
@@ -341,10 +384,10 @@
       <h2 id="seance-titre"></h2>
       <div class="etiquettes centre"><span class="niveau debutant" id="seance-niveau">Débutant</span><span class="niveau anime" id="seance-duree"></span><span class="niveau perso" id="seance-perso" hidden>Ma séance</span></div>
       <p class="description-seance" id="seance-description"></p>
+      <button type="button" class="bouton" id="seance-commencer">Commencer</button>
+      <p class="aide" id="intro-barre">Pas de barre ? Le dossier d'une chaise bien stable ou un plan de travail suffit.</p>
       <ol id="seance-liste" class="programme"></ol>
       <button type="button" class="interrupteur" data-reglage="auto" aria-pressed="true"><span><strong>Enchaîner tout seul</strong><small>Avant chaque exercice, un compte de <span class="prepa-valeur">10 s</span> pour te placer, puis le minuteur démarre tout seul. Désactivé : tu lances chaque minuteur et tu touches « Suivant ».</small></span></button>
-      <button type="button" class="bouton" id="seance-commencer">Commencer</button>
-      <p class="aide">Pas de barre ? Le dossier d'une chaise bien stable ou un plan de travail suffit.</p>
       <div class="rangee" id="intro-perso">
         <button type="button" class="petit-bouton blanc" id="intro-modifier">✏️ Modifier</button>
         <button type="button" class="petit-bouton blanc" id="intro-supprimer" hidden>🗑 Supprimer</button>
@@ -427,9 +470,9 @@
             <span class="bpm-ex"><strong id="ex-bpm"></strong> /min</span>
             <button type="button" class="petit-bouton blanc" id="ex-vite">Plus vite +</button>
           </div>
-          <div class="segments choix-son" id="ex-son" role="group" aria-label="Piano, tic-tac ou voix">
-            <button type="button" data-son="tic">Tic-tac</button>
-            <button type="button" data-son="voix">Voix 1 à 8</button>
+          <div id="ex-son">
+            <p class="titre-voix">La voix qui compte</p>
+            <div class="voix-puces" role="group" aria-label="La voix qui compte"></div>
           </div>
           <div class="choix-voix" hidden>
             <label>Voix <select aria-label="Voix du compte"></select></label>
@@ -450,21 +493,28 @@
 
     <section class="carte" id="seance-fin" hidden>
       <img class="ballerine" src="ballerine.svg" alt="Petite ballerine en tutu rose">
-      <p class="mot-doux">Bravo, belle séance !</p>
-      <p>Bois un peu d'eau et prends le temps de souffler.</p>
+      <p class="mot-doux" id="fin-titre">Bravo, belle séance !</p>
+      <p id="fin-conseil">Bois un peu d'eau et prends le temps de souffler.</p>
       <p id="fin-serie" class="aide"></p>
       <button type="button" class="bouton petit" id="seance-recommencer">Retour au programme</button>
+      <button type="button" class="lien discret" id="fin-flammes">Voir mes flammes</button>
     </section>
 
     <section class="carte" id="carte-metronome">
       <h2>Piano et métronome</h2>
-      <p class="intro-carte">Pour travailler un pas toute seule : le piano joue un vrai morceau au tempo que tu choisis, comme la pianiste d'un cours de danse. Sans piano, un métronome bat la mesure. La voix peut aussi compter de 1 à 8 par-dessus, comme un professeur.</p>
+      <p class="intro-carte">Pour travailler un pas toute seule : le piano joue un vrai morceau au tempo que tu choisis, comme la pianiste d'un cours de danse. Sans piano, un métronome bat la mesure. Choisis une voix, et elle compte par-dessus, comme un professeur.</p>
       <div class="chiffres" id="metro-chiffres" aria-hidden="true"></div>
       <div class="temps-mesure" id="metro-temps" aria-hidden="true"></div>
       <button type="button" class="rond" id="metro-lecture" data-etat="lecture" aria-label="Lancer"></button>
       <p class="morceau-joue" id="metro-titre"></p>
       <label class="choix-morceau">Musique <select id="metro-morceau" aria-label="Morceau joué au piano"></select></label>
       <p class="aide" id="metro-pour"></p>
+      <p class="titre-voix">La voix qui compte de 1 à 8</p>
+      <div class="voix-puces" role="group" aria-label="La voix qui compte"></div>
+      <div class="choix-voix" hidden>
+        <label>Voix <select aria-label="Voix du compte"></select></label>
+        <button type="button" class="petit-bouton blanc essai">▶ Écouter</button>
+      </div>
       <div class="segments" id="metro-mesure" role="group" aria-label="Mesure">
         <button type="button" data-mesure="2/4">2/4</button>
         <button type="button" data-mesure="3/4">3/4</button>
@@ -477,14 +527,6 @@
         <button type="button" class="petit-bouton" data-pas-tempo="5" aria-label="Plus vite">+</button>
       </div>
       <input type="range" id="metro-curseur" min="40" max="180" step="1" value="80" aria-label="Tempo, en battements par minute">
-      <div class="segments choix-son" role="group" aria-label="Piano, tic-tac ou voix">
-        <button type="button" data-son="tic">Tic-tac</button>
-        <button type="button" data-son="voix">Voix 1 à 8</button>
-      </div>
-      <div class="choix-voix" hidden>
-        <label>Voix <select aria-label="Voix du compte"></select></label>
-        <button type="button" class="petit-bouton blanc essai">▶ Écouter</button>
-      </div>
       <p class="aide" id="metro-etat"></p>
     </section>
 
@@ -596,7 +638,7 @@
       </div>
       <div class="bloc-voix">
         <h3>La voix</h3>
-        <p class="aide">C'est elle qui compte, annonce les exercices et dit les mouvements pendant les séances. Elle vient de ton iPhone : choisis celle que tu préfères, puis touche « Écouter un exemple ».</p>
+        <p class="aide">C'est elle qui annonce les exercices et dit les mouvements pendant les séances. Elle vient de ton iPhone : choisis celle que tu préfères, puis touche « Écouter un exemple ». La voix qui compte de 1 à 8 se choisit dans Séance › Piano et métronome.</p>
         <div class="choix-voix toujours" hidden>
           <label>Voix <select aria-label="Voix de l'appli"></select></label>
           <button type="button" class="petit-bouton blanc exemple">▶ Écouter un exemple</button>
@@ -636,6 +678,7 @@
         <ul id="liste-morceaux"></ul>
       </details>
       <p class="aide">Sons de piano : Salamander Grand Piano, enregistré par Alexander Holm (licence CC BY 3.0 ; notes raccourcies et passées en mono pour l'appli). Partitions : Mutopia Project (domaine public, sauf le Canon : CC BY 3.0, d'après Jim Paterson) ; Casse-Noisette : partition simplifiée de neonscribe (domaine public), accompagnement écrit pour l'appli. Ajouts de la version 26 : Petzold, Mozart, Tchaïkovski et Minkus (La Bayadère), Mutopia Project (domaine public) ; Schumann, Mutopia Project (CC BY-SA 4.0). Toutes ces œuvres sont libres d’utilisation.</p>
+      <p class="aide" id="credits-voix">Voix qui comptent : fabriquées par synthèse vocale avec des modèles libres (Piper et Kokoro). Enregistrements d'origine : SIWIS (CC BY 4.0), UPMC (CC BY-SA 4.0), Sharvard (CC BY 3.0), M-AILABS, et des voix du domaine public. Le détail est dans le fichier LICENCES-VOIX.txt.</p>
     </section>
     <section class="carte bleue" id="carte-version" data-rubrique="version" hidden>
       <p id="version-appli"></p>
@@ -683,6 +726,7 @@
   <script src="seances-ui.js"></script>
   <script src="miroir.js"></script>
   <script src="vocabulaire.js"></script>
+  <script src="flammes.js"></script>
   <script src="carnet.js"></script>
   <script src="glisse.js"></script>
   <script src="app.js"></script>

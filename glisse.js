@@ -5,7 +5,7 @@
   const BORD = 44;    // le doigt doit partir de cette bande, à gauche (en px)
   const RETOURS = {
     fiche: ["#retour"], vocabulaire: ["#vocab-retour"], devine: ["#devine-retour"], miroir: ["#miroir-retour"],
-    trousse: [".retour-haut"], reglages: ["#reglages-retour"],
+    trousse: [".retour-haut"], flammes: ["#flammes-retour"], reglages: ["#reglages-retour"],
     // Pas l'éditeur de séance : un geste involontaire ferait perdre ce qui n'est pas enregistré.
     seance: ["#choix-fermer", "#qcm-fermer", "#avant-retour", "#seance-quitter", "#seance-recommencer"],
   };

@@ -11,6 +11,8 @@ window.ENCHAINEMENTS = (() => {
   const ENCH = {
     "demi-plies": E("En 1re puis en 2e : demi-pliés lents, demi-pliés rapides, relevés, puis plié et relevé liés.",
       [...demis, "dégage,,,,pose en deuxième,,,", ...demis, "dégage,,,,ferme en première,,,"]),
+    "demi-plies-milieu": E("En 1re puis en 2e : demi-pliés lents, demi-pliés rapides, relevés, puis plié et relevé liés.",
+      [...demis, "dégage,,,,pose en deuxième,,,", ...demis, "dégage,,,,ferme en première,,,"]),
     plies: E("En 1re, 2e puis 5e : un demi-plié, un grand plié, un équilibre. On finit par un cambré.",
       [...grand, "dégage,,,,pose en deuxième,,,", ...grand, "dégage,,,,ferme en cinquième,,,", ...grand, "penche devant,,,,remonte,,,", "cambre,,,,reviens,,,"]),
     releves: E("Relevés lents et rapides en 1re puis en 2e, et un équilibre sans la barre pour finir.",
@@ -41,6 +43,25 @@ window.ENCHAINEMENTS = (() => {
       ["change,,change,,change,,change,", "plie,,,,tends,,,", "sauté,,sauté,,change,,change,", PLIE_RELEVE]),
     echappes: E("Échappés et changements de pieds, puis un équilibre pour souffler.",
       ["échappé,,ferme,,échappé,,ferme,", "change,,change,,change,,change,", PLIE_RELEVE, "échappé,,ferme,,change,,change,", EQUILIBRE]),
+    // ---- Force des jambes (version 31) : des séries lentes, avec un moment pour souffler ----
+    "force-plies": E("Deux pliés profonds, un plié tenu en bas, de petits rebonds, puis on souffle.",
+      ["plie,,,,tends,,,", "plie,,,,tends,,,", "plie,,,,tiens,,,", "petits rebonds,,,,,,,", "tends,,,,souffle,,,"]),
+    squats: E("Trois squats lents, un squat tenu en bas, puis on souffle.",
+      ["descends,,,,remonte,,,", "descends,,,,remonte,,,", "descends,,,,remonte,,,", "descends,,,,tiens,,,", "remonte,,,,souffle,,,"]),
+    fentes: E("Une fente à droite, une fente à gauche, deux fois de suite, puis on souffle.",
+      ["jambe droite,,descends,,,,remonte,", "jambe gauche,,descends,,,,remonte,", "jambe droite,,descends,,,,remonte,", "jambe gauche,,descends,,,,remonte,", "souffle,,,,,,,"]),
+    chaise: E("On descend, on tient une vingtaine de secondes en respirant, on remonte et on souffle.",
+      ["descends,,,,tiens,,,", "respire,,,,,,,", "tiens,,,,,,,", "remonte,,,,souffle,,,"]),
+    pont: E("Deux montées lentes, une montée tenue en serrant les fessiers, puis on souffle.",
+      ["monte,,,,descends,,,", "monte,,,,descends,,,", "monte,,,,serre,,,", "tiens,,,,descends,,,", "souffle,,,,,,,"]),
+    "battements-sol": E("Deux battements lents, puis un battement tenu en haut, et on souffle.",
+      ["monte,,,,descends,,,", "monte,,,,descends,,,", "monte,,,,tiens,,,", "descends,,,,souffle,,,"]),
+    "releves-une-jambe": E("Deux relevés lents, deux rapides, puis un relevé tenu.",
+      ["monte,,,,descends,,,", "monte,,,,descends,,,", "monte,,descends,,monte,,descends,", "monte,,,,tiens,,,", "descends,,,,souffle,,,"]),
+    "leves-tenus": E("La jambe se lève et tient devant, sur le côté, puis derrière.",
+      directions((d) => [`${d},,,,tiens,,,`, "descends,,,,souffle,,,"]).slice(0, 6)),
+    "fentes-equilibre": E("Fente, montée sur demi-pointe genou levé, on tient l'équilibre, et on recommence.",
+      ["recule,,descends,,monte,,tiens,", ",,,,repose,,,", "recule,,descends,,monte,,tiens,", ",,,,repose,,souffle,"]),
   };
   // ---- Ce que montre la danseuse sur chaque mot (jouée par seance.js, dessinée par bonhomme.js) ----
   // Un mouvement = { anim, de, a, fois?, pieds? } : l'animation `anim`, des temps `de` à `a`, jouée du mot jusqu'au mot suivant
@@ -51,6 +72,31 @@ window.ENCHAINEMENTS = (() => {
   const PIEDS_DEPART = { "sous-sus": "5e", "tendus-milieu": "5e", changements: "5e", echappes: "5e" };
   const DIRECTIONS = { "devant": 1, "à la seconde": 3, "derrière": 5 };
   const BRAS = { "préparatoire": 0, "première": 1, "deuxième": 2, "couronne": 5 };
+  // Exercices de force : pour chaque mot, l'animation et les temps à jouer (c : ce qu'on retient d'un mot à l'autre)
+  const G = (anim, table) => (mot, c) => {
+    const v = typeof table[mot] === "function" ? table[mot](c) : table[mot];
+    // « tiens », « respire », « souffle »… : elle garde la position où elle est arrivée
+    if (!v) return c.fin === undefined ? null : { anim, de: c.fin, a: c.fin };
+    c.fin = v[1];
+    return { anim, de: v[0], a: v[1], ...(v[2] ? { fois: v[2] } : {}) };
+  };
+  const GESTES = {
+    "force-plies": G("force-plie", { plie: [0, 2], tends: [2, 4], "petits rebonds": [5, 7, 4] }),
+    squats: G("squat", { descends: [0, 1.7], remonte: [2, 3.6] }),
+    fentes: G("fente", {
+      "jambe droite": (c) => { c.jambe = 0; return [0, 1]; }, "jambe gauche": (c) => { c.jambe = 4; return [4, 5]; },
+      descends: (c) => [c.jambe + 1, c.jambe + 2], remonte: (c) => [c.jambe + 3, c.jambe + 3.98],
+    }),
+    chaise: G("chaise", { descends: [0, 2], remonte: [6, 7.6] }),
+    pont: G("pont", { monte: [0, 2], descends: [4, 7] }),
+    "battements-sol": G("battement-sol", { monte: [0, 2], descends: [3, 7] }),
+    "releves-une-jambe": G("releve-une-jambe", { monte: [0, 1], descends: [2, 3.5] }),
+    "leves-tenus": G("leve-tenu", {
+      devant: (c) => { c.lever = 0; return [0, 1]; }, "à la seconde": (c) => { c.lever = 4; return [4, 5]; }, "derrière": (c) => { c.lever = 8; return [8, 9]; },
+      descends: (c) => [c.lever + 3, c.lever + 3.98],
+    }),
+    "fentes-equilibre": G("fente-equilibre", { recule: [0, 1], descends: [1, 2], monte: [2, 4.2], repose: [6, 7.9] }),
+  };
   function mouvements(id, phrases) {
     const c = { pieds: PIEDS_DEPART[id] || "1re", dir: 1, anim: ANIM_CROIX[id], bras: 0, fondu: 0, chg: 0, rel: "", dernier: "" };
     const PB = "positions-bras";
@@ -73,6 +119,7 @@ window.ENCHAINEMENTS = (() => {
       return r && { anim: PB, ...r };
     };
     const un = (mot) => {
+      if (GESTES[id]) return GESTES[id](mot, c);
       let r = null;
       const dir = DIRECTIONS[mot];
       if (dir && id === "fondus") {
@@ -126,6 +173,9 @@ window.ENCHAINEMENTS = (() => {
         case "échappé": r = { anim: "echappe-saute", de: 0, a: 4 }; break;
         default: r = versBras(mot); // les positions des bras ; les autres mots (dégage, tiens, pointe…) ne changent rien
       }
+      // « tiens » : elle reste en haut (sinon la montée durerait jusqu'à « descends »)
+      if ((mot === "tiens" || mot === "lâche la barre") && !r && c.tenue) r = { ...c.tenue, de: c.tenue.a, fois: 1 };
+      if (r) c.tenue = r;
       c.dernier = mot;
       return r;
     };

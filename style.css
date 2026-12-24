@@ -457,7 +457,6 @@ button:focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 2px
 .metro-bpm strong { display: block; font-size: 2.1rem; line-height: 1.1; color: var(--rose-fonce); font-variant-numeric: tabular-nums; }
 .metro-bpm small { font-size: .78rem; opacity: .8; }
 #metro-curseur { width: 100%; margin-top: 12px; accent-color: var(--rose-fonce); }
-.choix-son button { padding: 8px 14px; }
 
 .compte-ex { margin: 0 0 14px; }
 .compte-details { margin-top: 10px; background: var(--rose-pale); border-radius: 20px; padding: 14px 8px; }
@@ -905,12 +904,6 @@ html, body { overflow-x: clip; }
 
 /* Version 30 : accueil resserré, tuiles, trousse modifiable */
 #accueil { gap: 12px; padding-top: calc(env(safe-area-inset-top) + 14px); }
-.tete-accueil { flex-direction: row; justify-content: space-between; gap: 10px; width: 100%; }
-.tete-accueil > div { flex: 1; min-width: 0; }
-.tete-accueil .logo-actuel { width: 52px; height: 52px; border-width: 3px; flex: none; }
-.tete-accueil h1 { font-size: 2rem; white-space: nowrap; }
-.tete-accueil .mot-doux { font-size: 1.15rem; margin: 0; line-height: 1.2; }
-.tete-accueil .ballerine { height: 66px; flex: none; }
 #accueil .carte { padding: 12px 16px; border-radius: 22px; }
 .ligne-jour { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; }
 .ligne-jour h2 { margin: 0; }
@@ -973,6 +966,97 @@ html, body { overflow-x: clip; }
 @media (min-width: 700px) {
   #accueil .carte { justify-content: center; }
   #accueil .carte-jour { align-self: start; }
-  .tete-accueil { justify-content: center; }
-  .tete-accueil > div { flex: none; }
 }
+
+/* Version 31 : la ballerine et le titre en grand sur l'accueil, la bulle des flammes, la page « Mes flammes » */
+.tete-accueil { width: 100%; gap: 2px; }
+.tete-accueil h1 { font-size: clamp(2.5rem, 13vw, 3.3rem); line-height: 1.1; white-space: nowrap; }
+.scene-accueil { position: relative; width: 100%; display: grid; place-items: center; }
+.scene-accueil::before { content: ""; position: absolute; height: 96%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--blanc) 0 50%, rgba(255, 253, 252, 0) 71%); }
+.scene-accueil .ballerine { height: clamp(140px, 60vh - 222px, 290px); position: relative; }
+.scene-accueil .logo-actuel { position: absolute; left: 4px; top: 8px; width: 56px; height: 56px; border-width: 3px; }
+.tete-accueil .mot-doux { margin: 0; font-size: 1.55rem; line-height: 1.2; }
+
+.bulle-flamme {
+  position: absolute; right: 4px; top: 6px; width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--blanc); padding: 0; cursor: pointer; font: inherit;
+  background: linear-gradient(180deg, #FFF3E6, #FFE1DA); box-shadow: 0 6px 18px rgba(168, 79, 105, .2); display: grid; place-items: center;
+}
+.bulle-flamme:active { transform: scale(.94); }
+.bulle-flamme span { font-size: 1.75rem; line-height: 1; }
+.bulle-flamme b { /* le nombre de flammes, en indice */
+  position: absolute; right: -7px; bottom: -5px; min-width: 27px; height: 27px; padding: 0 7px; border-radius: 999px; border: 2px solid var(--blanc);
+  background: var(--rose-fonce); color: var(--blanc); font-size: .86rem; line-height: 23px; text-align: center;
+}
+.bulle-flamme[data-etat="gelee"] { background: linear-gradient(180deg, #F1FAFF, #CFE8F5); }
+.bulle-flamme[data-etat="gelee"] b { background: #4F8FB0; }
+.bulle-flamme[data-etat="eteinte"] b { background: #A8919A; }
+/* La flamme : normale, gelée (bleue) ou éteinte (grise) */
+.bulle-flamme[data-etat="gelee"] span, #carte-flamme[data-etat="gelee"] .flamme { filter: hue-rotate(172deg) saturate(.6) brightness(1.18); }
+.bulle-flamme[data-etat="eteinte"] span, #carte-flamme[data-etat="eteinte"] .flamme { filter: grayscale(1); opacity: .45; }
+
+#flammes { gap: 14px; }
+#flammes .carte { padding: 18px 16px; }
+#foyer { position: relative; width: 170px; height: 158px; margin: 0 auto; padding: 0; border: 0; background: none; display: grid; place-items: center; font: inherit; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+#foyer:not(:disabled) { cursor: pointer; }
+#foyer::before { content: ""; position: absolute; inset: 4px 10px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 178, 122, .5), rgba(255, 178, 122, 0) 68%); }
+#carte-flamme[data-etat="gelee"] #foyer::before { background: radial-gradient(circle, rgba(143, 195, 220, .55), rgba(143, 195, 220, 0) 68%); }
+#carte-flamme[data-etat="eteinte"] #foyer::before { display: none; }
+#foyer .bloc { position: relative; display: grid; place-items: center; width: 130px; height: 140px; }
+#foyer .flamme { font-size: 84px; line-height: 1; color: var(--texte); transform-origin: 50% 85%; }
+#carte-flamme[data-etat="allumee"] .flamme { animation: vacille 2.6s ease-in-out infinite; }
+@keyframes vacille { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.04, .97) rotate(-2deg); } 65% { transform: scale(.98, 1.05) rotate(2deg); } }
+.glace { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .3s ease-out, opacity .3s; }
+.corps-glace { fill: rgba(196, 228, 243, .62); stroke: #FFFFFF; stroke-width: 3; stroke-linejoin: round; }
+.face-glace { fill: rgba(255, 255, 255, .38); }
+.reflet { fill: none; stroke: #FFFFFF; stroke-width: 5; stroke-linecap: round; opacity: .85; }
+.fissure { fill: none; stroke: #5D9DBE; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 190; stroke-dashoffset: 190; transition: stroke-dashoffset .3s ease-out; }
+#foyer[data-coups="1"] .f1, #foyer[data-coups="2"] .fissure { stroke-dashoffset: 0; }
+#foyer[data-coups="1"] .glace { transform: scale(.96); }
+#foyer[data-coups="2"] .glace { transform: scale(.91); opacity: .88; }
+#foyer .goutte { position: absolute; top: 62%; width: 8px; height: 11px; border-radius: 60% 60% 55% 55% / 75% 75% 45% 45%; background: #8FC3DC; opacity: 0; }
+#foyer .eclat { position: absolute; left: 50%; top: 50%; width: 17px; height: 21px; background: linear-gradient(135deg, #FFFFFF, #B5DCEE); clip-path: polygon(30% 0, 100% 30%, 70% 100%, 0 65%); }
+#foyer .etincelle { position: absolute; left: 50%; top: 50%; font-style: normal; font-size: 1.3rem; opacity: 0; }
+.nb-flammes { font-size: 1.55rem; font-weight: 700; color: var(--rose-fonce); line-height: 1.2; }
+#carte-flamme[data-etat="gelee"] .nb-flammes { color: #3F7F9F; }
+#fl-message { font-size: .95rem; line-height: 1.4; margin-top: 4px; min-height: 2.8em; }
+#fl-deglacer { margin-top: 10px; background: #3F7F9F; box-shadow: 0 8px 20px rgba(63, 127, 159, .28); }
+.semaine-flammes { margin: 12px 0; }
+.semaine-flammes p { font-size: .88rem; margin-top: 4px; }
+#fl-pastilles { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; }
+#fl-pastilles span { width: 36px; height: 36px; border-radius: 50%; border: 2px dashed var(--rose); display: grid; place-items: center; font-size: 1.05rem; }
+#fl-pastilles .faite { border: 2px solid transparent; background: #FFE9DD; }
+#carte-flamme .cal-chiffres div { padding: 6px 4px; border-radius: 14px; }
+#carte-flamme .cal-chiffres dd { font-size: .95rem; }
+#carte-objectif h2 { margin-bottom: 2px; }
+#fl-objectifs { display: grid; grid-template-columns: repeat(7, 1fr); margin: 10px auto 0; max-width: 330px; }
+#fl-objectifs button { padding: 9px 0; text-align: center; }
+#carte-objectif details { margin-top: 12px; }
+#carte-objectif details ul { text-align: left; display: grid; gap: 8px; padding-left: 18px; font-size: .92rem; }
+
+/* Questionnaire : un nombre impair de cases, la dernière prend toute la largeur */
+.cases button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+@media (min-width: 700px) { #accueil > .tuiles, #accueil .carte-jour { grid-column: 1 / -1; } }
+@media (min-width: 700px) and (min-height: 600px) { .scene-accueil .ballerine { height: 290px; } .scene-accueil { max-width: 520px; } }
+/* iPhone tourné : le titre et la ballerine côte à côte */
+@media (max-height: 520px) { .scene-accueil .ballerine { height: 130px; } .scene-accueil { max-width: 420px; } .tete-accueil h1 { font-size: 2.4rem; } }
+
+/* Les voix qui comptent : une puce par voix, toujours visibles */
+.titre-voix { font-weight: 700; color: var(--rose-fonce); font-size: .95rem; margin-top: 16px; }
+.voix-puces { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 7px; margin-top: 8px; }
+.voix-puces button { font: inherit; color: var(--texte); background: var(--beige); border: 2px solid transparent; border-radius: 16px; padding: 7px 4px; cursor: pointer; line-height: 1.25; min-width: 0; }
+.voix-puces button:active { transform: scale(.96); }
+.voix-puces strong { display: block; font-size: .88rem; }
+.voix-puces small { display: block; font-size: .7rem; opacity: .85; }
+.voix-puces button[aria-pressed="true"] { background: var(--rose-pale); border-color: var(--rose-fonce); }
+.voix-puces button[aria-pressed="true"] strong { color: var(--rose-fonce); }
+.compte-details .voix-puces { padding: 0 6px; }
+.compte-details .voix-puces button { background: var(--blanc); }
+.theme-seances { list-style: none; }
+.theme-seances h3 { font-size: .95rem; color: var(--rose-fonce); text-align: left; margin: 10px 0 0 8px; }
+#seance-commencer { margin-bottom: 6px; }
+#intro-barre { margin: 6px 0 0; }
+#seance-liste { margin-top: 16px; }
+.voix-puces button[data-voix="tel"] { grid-column: 1 / -1; }
+/* Très petits écrans : les quatre onglets tiennent dans la barre */
+@media (max-width: 350px) { nav#menu { gap: 2px; padding: 6px; } nav#menu button { padding-left: 8px; padding-right: 8px; font-size: .74rem; } }

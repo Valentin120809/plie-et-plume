@@ -30,7 +30,7 @@ window.PIANO = (() => {
     return cases;
   }
 
-  let ctx = null, sortie = null, chargement = null, pret = false, echec = false;
+  let ctx = null, sortie = null, general = null, discret = false, chargement = null, pret = false, echec = false;
   const sons = new Map(); // note MIDI enregistrée → son décodé
   const actives = new Set();
 
@@ -53,7 +53,8 @@ window.PIANO = (() => {
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -12; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.008; comp.release.value = 0.3;
     const volume = c.createGain();
-    volume.gain.value = 1;
+    volume.gain.value = discret ? 0.62 : 1;
+    general = volume;
     sortie = c.createGain();
     const echo = c.createConvolver();
     echo.buffer = salle(c);
@@ -135,6 +136,11 @@ window.PIANO = (() => {
         const nuance = (Math.random() - 0.5) * 0.004; // un tout petit peu humain
         jouer(quand + (debut - pos) * duree + nuance, midi, d * duree, Math.min(1, force * (0.96 + Math.random() * 0.08)), m.volume || 1);
       }
+    },
+    // Plus doux quand une voix compte par-dessus : on l'entend bien, et le son ne sature pas
+    adoucir(oui) {
+      discret = Boolean(oui);
+      if (general) general.gain.setTargetAtTime(discret ? 0.62 : 1, ctx.currentTime, 0.12);
     },
     // Tout arrêter, en fondu rapide (pause, fin de l'exercice)
     couper() {

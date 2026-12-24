@@ -1,95 +1,11 @@
-// Plié et Plume (versions 27 et 30) : le calendrier des séances, le quiz en images « Quel est ce pas ? » et la trousse de danse.
+// Plié et Plume (versions 27 et 30) : le quiz en images « Quel est ce pas ? » et la trousse de danse.
+// (Le calendrier des séances est dans flammes.js.)
 (() => {
   const $ = (s) => document.querySelector(s);
   const aller = (e) => document.dispatchEvent(new CustomEvent("aller", { detail: e }));
   const lire = (cle, defaut) => { try { return JSON.parse(localStorage.getItem(cle)) ?? defaut; } catch { return defaut; } };
   const ecrire = (cle, v) => { try { localStorage.setItem(cle, JSON.stringify(v)); } catch {} };
   const texte = (balise, contenu, classe) => { const e = document.createElement(balise); e.textContent = contenu; if (classe) e.className = classe; return e; };
-
-  // ================= Le calendrier =================
-  // Le journal : une ligne par séance terminée { d: "2026-12-24", id, nom, min }
-  const lireJournal = () => { const v = lire("journal", []); return Array.isArray(v) ? v.filter((x) => x && x.d) : []; };
-  const cle = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const date = (k) => { const [a, m, j] = k.split("-").map(Number); return new Date(a, m - 1, j); };
-  const veille = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
-  const jours = (n) => (n === 1 ? t("1 jour") : t("{n} jours", { n }));
-  // Série en cours : les jours d'affilée jusqu'à aujourd'hui (ou jusqu'à hier, la journée n'est pas finie) ; et le record
-  function series() {
-    const faits = new Set(lireJournal().map((x) => x.d));
-    let d = new Date(), serie = 0, record = 0;
-    if (!faits.has(cle(d))) d = veille(d);
-    while (faits.has(cle(d))) { serie++; d = veille(d); }
-    for (const k of faits) {
-      if (faits.has(cle(veille(date(k))))) continue; // pas le début d'une série
-      let n = 0, x = date(k);
-      while (faits.has(cle(x))) { n++; x = new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1); }
-      record = Math.max(record, n);
-    }
-    return { serie, record };
-  }
-
-  let debut = 0;
-  document.addEventListener("seance-zone", (e) => {
-    if (e.detail === "seance-en-cours") debut = Date.now();
-    if (e.detail !== "seance-fin" || !debut) return;
-    const s = window.SEANCE_API.actuelle;
-    const prevu = s.exercices.reduce((n, x) => n + x.duree, 0);
-    const min = Math.max(1, Math.round(Math.min(prevu, (Date.now() - debut) / 1000) / 60));
-    debut = 0;
-    ecrire("journal", [...lireJournal(), { d: cle(new Date()), id: s.id, nom: s.nom, min }]);
-    $("#fin-serie").textContent = t("🔥 Série : {jours}. C'est noté dans ton calendrier.", { jours: jours(series().serie) });
-    dessinerCalendrier();
-  });
-
-  let mois = new Date(), choisi = null;
-  function dessinerCalendrier() {
-    const journal = lireJournal(), { serie, record } = series();
-    const langue = I18N.voix;
-    $("#cal-serie").textContent = jours(serie);
-    $("#cal-record").textContent = jours(record);
-    $("#cal-total").textContent = String(journal.length);
-    $("#cal-mois").textContent = mois.toLocaleDateString(langue, { month: "long", year: "numeric" });
-    const a = mois.getFullYear(), m = mois.getMonth();
-    const prefixe = cle(new Date(a, m, 1)).slice(0, 7);
-    const duMois = journal.filter((x) => x.d.startsWith(prefixe));
-    $("#cal-resume").textContent = journal.length ? t("Ce mois-ci : séances {n}, minutes {min}", { n: duMois.length, min: duMois.reduce((s, x) => s + (x.min || 0), 0) })
-      : t("Une séance est notée quand tu arrives jusqu'au bout.");
-    const grille = $("#cal-grille");
-    grille.textContent = "";
-    for (let j = 0; j < 7; j++) grille.append(texte("span", new Date(2026, 0, 5 + j).toLocaleDateString(langue, { weekday: "narrow" }), "cal-nom")); // le 5 janvier 2026 est un lundi
-    for (let v = (new Date(a, m, 1).getDay() + 6) % 7; v > 0; v--) grille.append(texte("span", ""));
-    for (let j = 1, n = new Date(a, m + 1, 0).getDate(); j <= n; j++) {
-      const k = cle(new Date(a, m, j));
-      const b = texte("button", String(j), "cal-jour");
-      b.type = "button";
-      b.dataset.jour = k;
-      const fait = duMois.some((x) => x.d === k);
-      if (fait) b.classList.add("fait");
-      if (k === cle(new Date())) b.classList.add("aujourdhui");
-      b.setAttribute("aria-pressed", String(k === choisi));
-      b.setAttribute("aria-label", `${date(k).toLocaleDateString(langue, { day: "numeric", month: "long" })}${fait ? `, ${t("séance faite")}` : ""}`);
-      grille.append(b);
-    }
-    const detail = $("#cal-detail");
-    detail.textContent = "";
-    if (!choisi || !choisi.startsWith(prefixe)) return;
-    detail.append(texte("strong", date(choisi).toLocaleDateString(langue, { weekday: "long", day: "numeric", month: "long" })));
-    const liste = duMois.filter((x) => x.d === choisi);
-    if (!liste.length) detail.append(texte("p", t("Pas de séance ce jour-là.")));
-    for (const x of liste) {
-      const nom = window.SEANCES.SEANCES_PRETES.find((s) => s.id === x.id)?.nom || x.nom;
-      detail.append(texte("p", `🩰 ${nom} · ${x.min} min`));
-    }
-  }
-  $("#cal-grille").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-jour]");
-    if (!b) return;
-    choisi = b.dataset.jour;
-    dessinerCalendrier();
-  });
-  const changerMois = (n) => { mois = new Date(mois.getFullYear(), mois.getMonth() + n, 1); dessinerCalendrier(); };
-  $("#cal-avant").addEventListener("click", () => changerMois(-1));
-  $("#cal-apres").addEventListener("click", () => changerMois(1));
 
   // ================= Quel est ce pas ? =================
   const { PAS, ouvrir } = window.PLIE_PAS;
@@ -438,8 +354,6 @@
   document.addEventListener("ecran", (e) => {
     if (e.detail !== "devine") rendreDanseuse();
     else if (manche) { dessinerReponses(); danser(); }
-    if (e.detail === "accueil") { mois = new Date(); choisi = null; dessinerCalendrier(); }
     if (e.detail === "trousse") ouvrirTrousse();
   });
-  dessinerCalendrier();
 })();

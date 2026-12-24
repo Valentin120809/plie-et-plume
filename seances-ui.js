@@ -68,7 +68,8 @@
     const mes = lireMes();
     $("#titre-mes-seances").hidden = !mes.length;
     $("#liste-mes-seances").innerHTML = mes.map((d) => ligne(d, true)).join("");
-    $("#liste-seances-pretes").innerHTML = S.SEANCES_PRETES.map((d) => ligne(d, false)).join("");
+    $("#liste-seances-pretes").innerHTML = Object.entries(S.THEMES).map(([id, nom]) =>
+      `<li class="theme-seances"><h3>${nom}</h3></li>${S.SEANCES_PRETES.filter((d) => d.theme === id).map((d) => ligne(d, false)).join("")}`).join("");
   }
   $("#seance-choix").addEventListener("click", (e) => {
     const b = e.target.closest("[data-seance]");
@@ -116,6 +117,7 @@
     $$("#seance-qcm .cases button").forEach((b) => b.setAttribute("aria-pressed", String(reponses.envies.has(b.dataset.v))));
     const aide = [];
     if (reponses.envies.has("sauts") && reponses.sauts === "non") aide.push(t("Tu as répondu que tu ne peux pas sauter : il n'y aura pas de sauts."));
+    if (reponses.envies.has("force")) aide.push(t("Force : squats, fentes, pliés profonds, pont… en séries, après l'échauffement et les pliés."));
     if (reponses.barre === "non") aide.push(t("Sans barre : les exercices de barre sont remplacés par des exercices au milieu."));
     $("#qcm-aide").textContent = aide.join(" ");
   }

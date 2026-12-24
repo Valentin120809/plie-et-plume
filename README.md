@@ -12,6 +12,10 @@ Adresse : https://valentin120809.github.io/plie-et-plume/
 - `seances.js` : le catalogue des exercices, les séances toutes prêtes et le questionnaire qui crée une séance
 - `seance.js` : le minuteur et la séance guidée (la séance choisie), annonces à voix haute, réglages des séances (bips, écran, notification)
 - `seances-ui.js` : choisir une séance, créer ou modifier la sienne (gardée sur le téléphone), le questionnaire
+- `enchainements.js` : ce que dit la voix et ce que montre la danseuse, temps par temps
+- `flammes.js` : les flammes, l'objectif de la semaine, le déglaçage et le calendrier
+- `carnet.js` : le quiz en images et la trousse de danse
+- `voix/` : les voix qui comptent de 1 à 8 (voir `LICENCES-VOIX.txt`)
 - `miroir.js` : le miroir (caméra), la grille d'alignement, le tracé de lignes et d'angles
 - `vocabulaire.js` : le vocabulaire (lexique avec recherche), le quiz « Teste-toi » et le pas du jour de l'accueil
 - `sw.js` : fonctionnement hors ligne (augmenter `VERSION` à chaque mise à jour)

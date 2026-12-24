@@ -18,7 +18,7 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
   const enTexte = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-  const enMots = (s) => (s % 60 ? (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60}`) : `${s / 60} min`);
+  const enMots = (s) => (s % 60 ? (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}`) : `${s / 60} min`);
   // « 1re », « 2e » : petites lettres en exposant, comme dans les fiches
   const exposant = (s) => s.replace(/(\d)(re|e)\b/g, "$1<sup>$2</sup>");
 
@@ -402,12 +402,10 @@
     exChiffres.hidden = exPoints.hidden = !compte || !reglage("rythme");
     $("#ex-son").hidden = !compte;
     $("#ex-resume").textContent = !reglage("rythme") ? "coupée" : m && reglage("piano") ? `${m.titre} · ${tempoEx}/min` : `${tempoEx}/min`;
-    $$("#ex-son [data-son]").forEach((b) => {
-      b.textContent = b.dataset.son === "voix" ? (piano ? "Piano + voix" : "Voix 1 à 8") : (piano ? "Piano seul" : "Tic-tac");
-    });
+    $('#ex-son [data-voix="sans"] small').textContent = piano ? t("piano seul") : t("tic-tac seul");
     $("#ex-aide-musique").textContent = !compte
       ? "Ici, pas de compte : juste la musique, pour bouger ou respirer tranquillement."
-      : piano ? "« Piano + voix » : une voix compte de 1 à 8 sur la musique, comme un professeur." : "";
+      : "Elle compte de 1 à 8 sur la musique. Les mouvements, eux, sont dits par la voix de ton iPhone.";
     $("#ex-aide-musique").hidden = !$("#ex-aide-musique").textContent;
     if (exPoints.children.length !== METRONOME.TEMPS[e.mesure]) METRONOME.preparer(exChiffres, exPoints, METRONOME.TEMPS[e.mesure]);
   }
@@ -629,6 +627,7 @@
     $("#seance-liste").innerHTML = SEANCE.exercices.map((e) =>
       `<li><span>${e.nom}${e.cote ? `<small>${e.cote}</small>` : ""}</span><small>${enMots(e.duree)}</small></li>`).join("");
     $("#accueil-seance").textContent = `${SEANCE.nom} · ${minutes} min`;
+    $("#intro-barre").hidden = !SEANCE.exercices.some((e) => S.CATALOGUE[e.ex].barre); // le conseil sur la barre, seulement s'il en faut une
   }
   majProgramme();
   // Changer de séance (appelé par l'écran de choix, seances-ui.js) ; refusé pendant une séance en cours
@@ -671,6 +670,7 @@
   // Affiche un exercice. En mode automatique, il commence par le compte « Prépare-toi », lancé tout de suite.
   function ouvrirExercice(i) {
     index = i;
+    window.scrollTo(0, 0); // après « Suivant » (en bas de la page), on revoit la danseuse et le minuteur
     const e = SEANCE.exercices[i];
     $("#ex-nom").textContent = e.nom;
     $("#ex-cote").textContent = e.cote || "";
