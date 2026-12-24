@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#FDF0F2">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Plié et Plume">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" id="icone-accueil" href="icone-plume-180.png">
@@ -49,7 +50,7 @@
       <div class="scene-accueil">
         <img class="logo-actuel" alt="Logo">
         <img class="ballerine" src="ballerine.svg" alt="Petite ballerine en tutu rose">
-        <button type="button" class="bulle-flamme" id="bulle-flamme"><span aria-hidden="true">🔥</span><b id="bulle-nombre" translate="no">0</b></button>
+        <button type="button" class="bulle-flamme" id="bulle-flamme"><svg class="logo-cal" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="27" rx="7" fill="#FFFDFC" stroke="#A84F69" stroke-width="2.2"/><path d="M6.1 16.5V15a5.9 5.9 0 0 1 5.9-5.9h16a5.9 5.9 0 0 1 5.9 5.9v1.5z" fill="#F4B6C2"/><path d="M5 16.8h30" stroke="#A84F69" stroke-width="2"/><path d="M13 5v6.5M27 5v6.5" stroke="#A84F69" stroke-width="2.8" stroke-linecap="round"/><g fill="#8FC3DC"><circle cx="13" cy="22.5" r="2"/><circle cx="20" cy="22.5" r="2"/><circle cx="27" cy="22.5" r="2"/><circle cx="13" cy="29" r="2"/></g><path d="M20 31.4c-4.6-3-2.4-5.6 0-3.6 2.4-2 4.6 .6 0 3.6z" fill="#A84F69"/></svg><b class="mini-flamme" translate="no"><i aria-hidden="true">🔥</i><span id="bulle-nombre">0</span></b></button>
       </div>
       <p class="mot-doux" id="mot-du-jour">Bonjour, jolie danseuse</p>
     </header>
@@ -82,7 +83,17 @@
   <!-- Mes flammes : la série, l'objectif de la semaine et le calendrier -->
   <main id="flammes" class="ecran" hidden>
     <button type="button" class="retour-haut" id="flammes-retour">‹ Retour</button>
-    <header><h1>Mes flammes</h1></header>
+    <header><h1>Mon calendrier</h1></header>
+    <section class="carte carte-cal" aria-label="Mon calendrier">
+      <div class="cal-tete">
+        <button type="button" class="petit-bouton" id="cal-avant" aria-label="Mois précédent">‹</button>
+        <h2 id="cal-mois" translate="no"></h2>
+        <button type="button" class="petit-bouton" id="cal-apres" aria-label="Mois suivant">›</button>
+      </div>
+      <div id="cal-grille" translate="no"></div>
+      <p class="aide" id="cal-resume"></p>
+      <div id="cal-detail" aria-live="polite" translate="no"></div>
+    </section>
     <section class="carte" id="carte-flamme">
       <button type="button" id="foyer" aria-label="Déglacer mes flammes" disabled>
         <span class="bloc">
@@ -116,22 +127,13 @@
       <details class="replie">
         <summary>Comment marchent les flammes ?</summary>
         <ul>
-          <li>Chaque séance terminée allume une flamme.</li>
+          <li>Chaque séance faite jusqu'au bout, ou au moins à moitié, allume une flamme.</li>
+          <li>Tu as dansé sans l'appli ? Touche le jour dans le calendrier pour l'ajouter.</li>
           <li>Si ton objectif est atteint entre lundi et dimanche, tes flammes continuent. Tu peux danser les jours que tu veux.</li>
           <li>Sinon, elles gèlent : tu as la semaine suivante pour les déglacer, une fois par mois. Après, elles s'éteignent.</li>
           <li>La semaine où tu démarres (ou redémarres) ne compte pas. Si tu changes l'objectif, il vaut dès cette semaine.</li>
         </ul>
       </details>
-    </section>
-    <section class="carte carte-cal" aria-label="Mon calendrier">
-      <div class="cal-tete">
-        <button type="button" class="petit-bouton" id="cal-avant" aria-label="Mois précédent">‹</button>
-        <h2 id="cal-mois" translate="no"></h2>
-        <button type="button" class="petit-bouton" id="cal-apres" aria-label="Mois suivant">›</button>
-      </div>
-      <div id="cal-grille" translate="no"></div>
-      <p class="aide" id="cal-resume"></p>
-      <div id="cal-detail" aria-live="polite" translate="no"></div>
     </section>
   </main>
 
@@ -483,7 +485,7 @@
       </details>
       <button type="button" class="bouton-quitter" id="seance-quitter">✕ Quitter la séance</button>
       <div class="confirmer" id="confirmer-quitter" role="alertdialog" aria-labelledby="quitter-question" hidden>
-        <p id="quitter-question"><strong>Quitter la séance ?</strong><br>Tu reviendras au programme et tu recommenceras au début la prochaine fois.</p>
+        <p id="quitter-question"><strong>Quitter la séance ?</strong><br><span id="quitter-suite">Tu reviendras au programme et tu recommenceras au début la prochaine fois.</span></p>
         <div class="rangee">
           <button type="button" class="petit-bouton" id="quitter-non">Non, je continue</button>
           <button type="button" class="petit-bouton plein" id="quitter-oui">Oui, quitter</button>
@@ -497,7 +499,7 @@
       <p id="fin-conseil">Bois un peu d'eau et prends le temps de souffler.</p>
       <p id="fin-serie" class="aide"></p>
       <button type="button" class="bouton petit" id="seance-recommencer">Retour au programme</button>
-      <button type="button" class="lien discret" id="fin-flammes">Voir mes flammes</button>
+      <button type="button" class="lien discret" id="fin-flammes">Voir mon calendrier</button>
     </section>
 
     <section class="carte" id="carte-metronome">

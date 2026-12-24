@@ -1,5 +1,5 @@
-// Plié et Plume (version 31) : les flammes, l'objectif de la semaine et le calendrier des séances (chargé avant carnet.js).
-// - Une séance terminée = une flamme. Le journal : une ligne par séance { d: "2026-12-24", id, nom, min }.
+// Plié et Plume (version 32) : les flammes, l'objectif de la semaine et le calendrier des séances (chargé avant carnet.js).
+// - Une séance terminée (ou quittée après la moitié, ou ajoutée à la main dans le calendrier) = une flamme. Le journal : une ligne par séance { d: "2026-12-24", id, nom, min }.
 // - Les flammes ne dépendent que de l'objectif de la semaine (du lundi au dimanche), pas des jours d'affilée.
 //   Objectif pas atteint à la fin de la semaine : les flammes gèlent. On peut les déglacer une fois par mois,
 //   pendant la semaine qui suit ; sinon elles s'éteignent. La semaine de la première séance ne compte pas.
@@ -68,23 +68,37 @@ window.FLAMMES = (() => {
   }
 
   // ---- Une séance terminée ----
+  // Elle compte si on arrive au bout, ou si on la quitte après la moitié (seance.js montre alors aussi « seance-fin »).
+  // « seance-cours » garde l'avancée : si l'iPhone ferme l'appli en pleine séance, elle est notée au lancement suivant.
   let debut = 0;
-  document.addEventListener("seance-zone", (ev) => {
-    if (ev.detail === "seance-en-cours") debut = Date.now();
-    if (ev.detail !== "seance-fin" || !debut) return;
-    const s = window.SEANCE_API.actuelle;
+  const oublier = () => { debut = 0; try { localStorage.removeItem("seance-cours"); } catch {} };
+  const noter = (x) => ecrire("journal", [...lireJournal(), x]);
+  function garderAvance() {
+    if (!debut) return;
+    const s = window.SEANCE_API.actuelle, part = window.SEANCE_API.avance();
     const prevu = s.exercices.reduce((n, x) => n + x.duree, 0), passe = (Date.now() - debut) / 1000;
-    debut = 0;
-    const zone = $("#fin-serie"), vite = passe < prevu / 3;
-    $("#fin-titre").textContent = vite ? t("On la refait en entier ?") : t("Bravo, belle séance !");
-    $("#fin-conseil").hidden = $("#fin-flammes").hidden = vite;
-    // Tous les exercices passés avec « Suivant » : ce n'est pas une séance
-    if (vite) { zone.textContent = t("Séance passée trop vite : elle n'allume pas de flamme. Il faut faire au moins un tiers du temps prévu."); return; }
-    ecrire("journal", [...lireJournal(), { d: cle(new Date()), id: s.id, nom: s.nom, min: Math.max(1, Math.round(Math.min(prevu, passe) / 60)) }]);
+    ecrire("seance-cours", { part, d: cle(new Date()), id: s.id, nom: s.nom, min: Math.max(1, Math.round(Math.min(prevu, passe) / 60)) });
+  }
+  document.addEventListener("seance-avance", garderAvance);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") garderAvance(); });
+  document.addEventListener("seance-zone", (ev) => {
+    if (ev.detail === "seance-en-cours") { debut = Date.now(); return; }
+    if (ev.detail !== "seance-fin") { oublier(); return; }
+    if (!debut) return;
+    garderAvance();
+    const { part, ...ligne } = lire("seance-cours", {});
+    oublier();
+    if (ligne.d) noter(ligne);
     const e = etat();
-    zone.textContent = `${e.etat === "gelee" ? "🧊" : "🔥"} ${enFlammes(e.nombre)}. ${message(e)}`;
+    $("#fin-serie").textContent = `${e.etat === "gelee" ? "🧊" : "🔥"} ${enFlammes(e.nombre)}. ${message(e)}`;
     dessiner();
   });
+  const coupee = lire("seance-cours", null);
+  if (coupee) {
+    const { part, ...ligne } = coupee;
+    oublier();
+    if (part >= 0.5 && ligne.d) noter(ligne);
+  }
 
   // ---- Le calendrier ----
   let mois = new Date(), choisi = null;
@@ -119,9 +133,25 @@ window.FLAMMES = (() => {
     const liste = duMois.filter((x) => x.d === choisi);
     if (!liste.length) detail.append(texte("p", t("Pas de séance ce jour-là.")));
     for (const x of liste) {
-      const nom = window.SEANCES.SEANCES_PRETES.find((s) => s.id === x.id)?.nom || x.nom;
-      detail.append(texte("p", `🩰 ${nom} · ${x.min} min`));
+      const nom = x.id === "main" ? t("Séance ajoutée à la main") : window.SEANCES.SEANCES_PRETES.find((s) => s.id === x.id)?.nom || x.nom;
+      const p = texte("p", `🩰 ${nom}${x.min ? ` · ${x.min} min` : ""}`, "ligne-cal"), ote = texte("button", "✕", "ote");
+      ote.type = "button";
+      ote.setAttribute("aria-label", t("Enlever cette séance"));
+      // Deux touchers, pour ne pas l'enlever par erreur
+      ote.addEventListener("click", () => {
+        if (ote.textContent === "✕") { ote.textContent = t("Enlever ?"); return; }
+        const tout = lireJournal(), i = tout.findIndex((y) => JSON.stringify(y) === JSON.stringify(x));
+        if (i >= 0) { tout.splice(i, 1); ecrire("journal", tout); }
+        dessiner();
+      });
+      p.append(ote);
+      detail.append(p);
     }
+    if (choisi > cle(new Date())) return;
+    const plusUne = texte("button", t("+ J'ai dansé ce jour-là"), "petit-bouton");
+    plusUne.type = "button";
+    plusUne.addEventListener("click", () => { noter({ d: choisi, id: "main", nom: "", min: 0 }); dessiner(); });
+    detail.append(plusUne);
   }
   $("#cal-grille").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-jour]");
@@ -227,7 +257,7 @@ window.FLAMMES = (() => {
     document.dispatchEvent(new CustomEvent("aller", { detail: "flammes" }));
   });
   document.addEventListener("ecran", (ev) => {
-    if (ev.detail === "accueil" || ev.detail === "flammes") { mois = new Date(); choisi = null; dessiner(); }
+    if (ev.detail === "accueil" || ev.detail === "flammes") { mois = new Date(); choisi = cle(mois); dessiner(); }
   });
   // L'appli reste ouverte pendant la nuit : on recalcule en revenant dessus
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") dessiner(); });

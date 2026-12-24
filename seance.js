@@ -646,7 +646,7 @@
     montrer(intro);
     return true;
   }
-  window.SEANCE_API = { charger, get actuelle() { return SEANCE; }, montrerProgramme: () => montrer(intro) };
+  window.SEANCE_API = { charger, get actuelle() { return SEANCE; }, avance, montrerProgramme: () => montrer(intro) };
 
   // Une seule chose à la fois : le programme (avec le minuteur libre), l'avertissement, l'exercice ou le bravo.
   function montrer(zone) {
@@ -668,6 +668,11 @@
     window.scrollTo(0, 0);
   }
   // Affiche un exercice. En mode automatique, il commence par le compte « Prépare-toi », lancé tout de suite.
+  // La part de la séance déjà faite (0 à 1), d'après la durée des exercices
+  function avance() {
+    const faits = SEANCE.exercices.slice(0, index).reduce((s, x) => s + x.duree, 0);
+    return Math.min(1, (faits + (phase === "prepa" ? 0 : Math.max(0, SEANCE.exercices[index].duree - minEx.reste))) / TOTAL);
+  }
   function ouvrirExercice(i) {
     index = i;
     window.scrollTo(0, 0); // après « Suivant » (en bas de la page), on revoit la danseuse et le minuteur
@@ -696,6 +701,7 @@
       montrerPhase("exercice");
       minEx.regler(e.duree);
     }
+    document.dispatchEvent(new CustomEvent("seance-avance")); // gardé par flammes.js, au cas où l'iPhone ferme l'appli
   }
   // La voix annonce l'exercice qui commence (réglage « Annonces à voix haute »)
   function annoncerExercice(i) {
@@ -755,10 +761,11 @@
   $("#seance-quitter").addEventListener("click", () => {
     minEx.pause();
     $("#seance-quitter").hidden = true;
+    $("#quitter-suite").textContent = avance() >= 0.5 ? t("Tu en as fait au moins la moitié : elle compte, et ta flamme s'allume.") : t("Tu reviendras au programme et tu recommenceras au début la prochaine fois.");
     $("#confirmer-quitter").hidden = false;
     $("#confirmer-quitter").scrollIntoView({ block: "center", behavior: "smooth" });
   });
-  $("#quitter-oui").addEventListener("click", () => montrer(intro));
+  $("#quitter-oui").addEventListener("click", () => montrer(avance() >= 0.5 ? finSeance : intro)); // à moitié faite, elle compte
   $("#quitter-non").addEventListener("click", () => {
     $("#confirmer-quitter").hidden = true;
     $("#seance-quitter").hidden = false;
