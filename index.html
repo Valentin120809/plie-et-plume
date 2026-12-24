@@ -632,39 +632,28 @@
 
   <!-- Réglages -->
   <main id="reglages" class="ecran" hidden>
+    <button type="button" class="retour-haut" id="reglages-retour" hidden>‹ Réglages</button>
     <header>
       <img class="noeud petit" src="noeud.svg" alt="">
-      <h1>Réglages</h1>
+      <h1 id="reglages-titre">Réglages</h1>
     </header>
-    <nav class="saut-reglages" aria-label="Aller à une catégorie de réglages">
-      <button type="button" data-vers="carte-langue">Langue</button>
-      <button type="button" data-vers="carte-logo">Logo</button>
-      <button type="button" data-vers="carte-deroulement">Séance</button>
-      <button type="button" data-vers="carte-musique-voix">Musique et voix</button>
-      <button type="button" data-vers="carte-sons">Sons</button>
-      <button type="button" data-vers="carte-ecran">Écran</button>
-      <button type="button" data-vers="carte-version">Version</button>
-    </nav>
-    <section class="carte" id="carte-langue">
-      <h2>Langue</h2>
+    <div id="reglages-menu"></div>
+    <section class="carte" id="carte-langue" data-rubrique="langue" hidden>
       <div class="segments langue-choix" role="group" aria-label="Langue"></div>
       <p class="aide">Le français est la langue par défaut. L'appli se recharge dans la langue choisie : textes, fiches, vocabulaire et voix. Les noms des pas (plié, tendu, jeté…) restent en français, c'est la langue de la danse classique. Pour entendre la voix dans une autre langue, ton téléphone doit avoir une voix dans cette langue : Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix.</p>
     </section>
-    <section class="carte" id="carte-logo">
-      <h2>Ton logo</h2>
+    <section class="carte" id="carte-logo" data-rubrique="logo" hidden>
       <div class="choix" role="radiogroup" aria-label="Logo de l'application"></div>
       <p class="aide">Le logo change tout de suite dans l'application. L'icône de l'écran d'accueil, elle, est fixée au moment de l'installation : pour la changer, retire l'application puis ajoute-la de nouveau.</p>
     </section>
-    <section class="carte" id="carte-deroulement">
-      <h2>Déroulement de la séance</h2>
+    <section class="carte" id="carte-deroulement" data-rubrique="deroulement" hidden>
       <div class="interrupteurs">
         <button type="button" class="interrupteur" data-reglage="auto" aria-pressed="true"><span><strong>Enchaîner les exercices tout seul</strong><small>Un compte « Prépare-toi » avant chaque exercice, puis le minuteur démarre tout seul et la séance avance sans toucher l'écran. Avec les bips activés, un carillon marque la fin de chaque exercice et deux notes vives le départ du suivant, même écran verrouillé.</small></span></button>
         <button type="button" class="interrupteur" data-reglage="scene" aria-pressed="true"><span><strong>Montrer la danseuse pendant la séance</strong><small>Une petite danseuse fait le mouvement au moment où il faut le faire, en même temps que la voix et la musique.</small></span></button>
         <div class="interrupteur sans-bouton" id="reglage-prepa"><span><strong>Temps pour te placer</strong><small>Entre deux exercices, en mode automatique.</small></span><div class="segments" id="prepa-choix" role="group" aria-label="Temps pour te placer"></div></div>
       </div>
     </section>
-    <section class="carte" id="carte-musique-voix">
-      <h2>Musique et voix</h2>
+    <section class="carte" id="carte-musique-voix" data-rubrique="musique-voix" hidden>
       <div class="interrupteurs">
         <button type="button" class="interrupteur" data-reglage="rythme" aria-pressed="true"><span><strong>Musique pendant les exercices</strong><small>Un morceau au piano, réglé sur le tempo de chaque exercice (ou le métronome, si le piano est coupé). La voix peut compter de 1 à 8 par-dessus. Tu peux aussi tout régler pendant la séance, sous le minuteur.</small></span></button>
         <button type="button" class="interrupteur" id="reglage-piano" data-reglage="piano" aria-pressed="true"><span><strong>Piano</strong><small>Coupé : à la place, le tic-tac du métronome (ou seulement la voix qui compte).</small></span></button>
@@ -690,8 +679,7 @@
         </details>
       </div>
     </section>
-    <section class="carte" id="carte-sons">
-      <h2>Sons et notifications</h2>
+    <section class="carte" id="carte-sons" data-rubrique="sons" hidden>
       <div class="interrupteurs">
         <button type="button" class="interrupteur" data-reglage="son" aria-pressed="true"><span><strong>Bips de l'appli</strong><small>Les bips de fin du minuteur. Le mode silencieux de l'iPhone les coupe quand même.</small></span></button>
         <button type="button" class="interrupteur" data-reglage="notif" aria-pressed="false"><span><strong>Notification à la fin du minuteur</strong><small>Pour être prévenue même si tu quittes l'appli ou verrouilles l'iPhone. Ta musique continue, et rien ne s'affiche sur l'écran verrouillé. L'appli doit être installée sur l'écran d'accueil.</small></span></button>
@@ -699,15 +687,13 @@
       </div>
       <p class="aide" id="notif-etat" aria-live="polite" hidden></p>
     </section>
-    <section class="carte" id="carte-ecran">
-      <h2>Écran</h2>
+    <section class="carte" id="carte-ecran" data-rubrique="ecran" hidden>
       <div class="interrupteurs">
         <button type="button" class="interrupteur" data-reglage="ecran" aria-pressed="true"><span><strong>Garder l'écran allumé</strong><small>Pendant une séance et quand le minuteur tourne.</small></span></button>
         <button type="button" class="interrupteur" id="reglage-veille" data-reglage="veille" aria-pressed="true"><span><strong>Laisser l'écran s'éteindre si je ne fais rien</strong><small>Après 5 minutes sans toucher l'écran, minuteur arrêté : un message te prévient pendant 30 secondes, puis « Garder l'écran allumé » se décoche et ton iPhone éteint l'écran selon son verrouillage automatique.</small></span></button>
       </div>
     </section>
-    <section class="carte conseils" id="carte-credits">
-      <h2>La musique</h2>
+    <section class="carte conseils" id="carte-credits" data-rubrique="credits" hidden>
       <p class="aide">Le piano joue de vraies partitions, note par note, au tempo de chaque exercice : la musique ne se décale jamais du compte. Tout est gardé sur le téléphone et marche sans réseau.</p>
       <details class="replie">
         <summary>Voir les morceaux</summary>
@@ -715,8 +701,7 @@
       </details>
       <p class="aide">Sons de piano : Salamander Grand Piano, enregistré par Alexander Holm (licence CC BY 3.0 ; notes raccourcies et passées en mono pour l'appli). Partitions : Mutopia Project (domaine public, sauf le Canon : CC BY 3.0, d'après Jim Paterson) ; Casse-Noisette : partition simplifiée de neonscribe (domaine public), accompagnement écrit pour l'appli. Ajouts de la version 26 : Petzold, Mozart, Tchaïkovski et Minkus (La Bayadère), Mutopia Project (domaine public) ; Schumann, Mutopia Project (CC BY-SA 4.0). Toutes ces œuvres sont libres d’utilisation.</p>
     </section>
-    <section class="carte bleue" id="carte-version">
-      <h2>Version</h2>
+    <section class="carte bleue" id="carte-version" data-rubrique="version" hidden>
       <p id="version-appli"></p>
       <p class="aide">Compare avec la version que Claude t'annonce. Si elle est plus ancienne, ferme complètement l'application et rouvre-la (avec du réseau).</p>
     </section>

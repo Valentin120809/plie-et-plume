@@ -24,7 +24,7 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 27, nom: "Le calendrier, le quiz en images et la trousse de danse", date: "24 décembre 2026" };
+  const VERSION_APPLI = { numero: 28, nom: "Les réglages rangés en blocs", date: "24 décembre 2026" };
   $("#version-appli").innerHTML = `<strong>${t("Version {n}", { n: VERSION_APPLI.numero })}</strong><br>${t(VERSION_APPLI.nom)}<br><small>${t(VERSION_APPLI.date)}</small>`;
 
   // Le choix de la langue (écran de bienvenue et réglages) : l'appli se recharge dans la langue choisie
@@ -174,10 +174,52 @@
   $$("#menu button").forEach((b) => b.addEventListener("click", (e) => { if (e.detail === 0) afficher(b.dataset.ecran); }));
   brancherGlisse();
   $$("[data-aller]").forEach((b) => b.addEventListener("click", () => afficher(b.dataset.aller)));
-  // Raccourcis en haut des Réglages : défilent jusqu'à la catégorie touchée
-  $$("[data-vers]").forEach((b) => b.addEventListener("click", () => {
-    $(`#${b.dataset.vers}`)?.scrollIntoView({ behavior: reduit.matches ? "auto" : "smooth", block: "start" });
-  }));
+  // ---- Réglages : un menu de rubriques rangées en blocs, et une page par rubrique (version 28) ----
+  const allume = (cle) => $(`#reglages [data-reglage="${cle}"]`).getAttribute("aria-pressed") === "true";
+  const BLOCS = [
+    ["Mon appli", [
+      ["langue", "Langue", '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.3 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.3-3.8-8.5S9.4 5.9 12 3.5z"/>', () => I18N.LANGUES[I18N.lang].nom],
+      ["logo", "Logo", '<path d="M5 19 15.5 8.5M7 17c-1-5 3.5-12 12-13 .5 7.5-5 13-12 13z"/>', () => t(LOGOS[logo || "plume"])],
+    ]],
+    ["Mes séances", [
+      ["deroulement", "Déroulement de la séance", '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3.5h4M12 3.5v3"/>', () => (allume("auto")
+        ? t("Automatique · {n} s pour te placer", { n: $('#prepa-choix [aria-pressed="true"]')?.dataset.prepa || 10 }) : t("À ton rythme"))],
+      ["musique-voix", "Musique et voix", '<path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>', () =>
+        `${!allume("rythme") ? t("Sans musique") : allume("piano") ? t("Piano") : t("Métronome")} · ${allume("annonces") ? t("annonces activées") : t("annonces coupées")}`],
+      ["sons", "Sons et notifications", '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/>', () =>
+        `${allume("son") ? t("Bips activés") : t("Bips coupés")} · ${allume("notif") ? t("notification activée") : t("notification coupée")}`],
+      ["ecran", "Écran", '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>', () => (allume("ecran") ? t("Reste allumé pendant la séance") : t("S'éteint comme d'habitude"))],
+    ]],
+    ["À propos", [
+      ["credits", "Les morceaux de piano", '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.2 19v-6M14.8 19v-6M8 5v8h2.4V5M13.6 5v8H16V5"/>', () => t("{n} morceaux", { n: $$("#liste-morceaux li").length })],
+      ["version", "Version", '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>', () => t("Version {n}", { n: VERSION_APPLI.numero })],
+    ]],
+  ];
+  function ouvrirRubrique(id) {
+    const [, titre] = BLOCS.flatMap(([, l]) => l).find(([k]) => k === id) || [];
+    const menu = $("#reglages-menu"), page = $("#reglages");
+    $("#reglages-titre").textContent = t(titre || "Réglages");
+    $("#reglages-retour").hidden = !titre;
+    page.classList.toggle("sous-page", Boolean(titre));
+    menu.hidden = Boolean(titre);
+    $$("#reglages [data-rubrique]").forEach((s) => { s.hidden = s.dataset.rubrique !== id; });
+    if (!titre) {
+      menu.innerHTML = BLOCS.map(([nom, lignes]) => `<section class="bloc-reglages"><h2>${t(nom)}</h2><div class="carte">${lignes.map(([k, l, icone, valeur]) =>
+        `<button type="button" class="ligne-reglage" data-ouvre="${k}"><span class="icone-reglage"><svg viewBox="0 0 24 24" aria-hidden="true">${icone}</svg></span><span class="texte-reglage"><strong>${t(l)}</strong><small>${valeur()}</small></span><i aria-hidden="true">›</i></button>`).join("")}</div></section>`).join("");
+    }
+    window.scrollTo(0, 0);
+  }
+  const glisserReglages = (id) => {
+    const page = $("#reglages");
+    ouvrirRubrique(id);
+    page.classList.remove("depuis-droite", "depuis-gauche", "fondu");
+    void page.offsetWidth;
+    page.classList.add(id ? "depuis-droite" : "depuis-gauche");
+  };
+  $("#reglages-menu").addEventListener("click", (e) => { const b = e.target.closest("[data-ouvre]"); if (b) glisserReglages(b.dataset.ouvre); });
+  $("#reglages-retour").addEventListener("click", () => glisserReglages(null));
+  // En arrivant sur Réglages (ou en retouchant l'onglet) : toujours le menu
+  document.addEventListener("ecran", (e) => { if (e.detail === "reglages") ouvrirRubrique(null); });
 
   const installee = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   $("#installer").hidden = installee;

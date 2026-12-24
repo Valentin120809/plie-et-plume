@@ -623,15 +623,6 @@ nav#menu button.survol { color: var(--rose-fonce); }
 .ex-musique > summary span { white-space: nowrap; }
 
 /* Raccourcis en haut des Réglages */
-.saut-reglages { display: flex; gap: 8px; overflow-x: auto; width: 100%; padding: 2px 2px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.saut-reglages::-webkit-scrollbar { display: none; }
-.saut-reglages button {
-  flex: none; font: inherit; font-size: .85rem; font-weight: 700; color: var(--rose-fonce);
-  background: var(--blanc); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer;
-  box-shadow: 0 3px 10px rgba(168, 79, 105, .12);
-}
-.saut-reglages button:active { background: var(--rose-pale); }
-#reglages .carte { scroll-margin-top: 12px; }
 
 /* Recherche et favoris */
 .outils-pas { display: flex; gap: 10px; width: 100%; align-items: center; }
@@ -839,13 +830,9 @@ details.replie > ul, details.replie > ol { margin-top: 12px; }
 #voix-info { margin-top: 8px; }
 .etapes-voix { padding-left: 22px; display: grid; gap: 8px; font-size: .88rem; }
 /* Raccourcis des Réglages : bien en haut, sous le titre */
-.saut-reglages { margin-bottom: 4px; }
 .bloc-voix .choix-voix label { flex-direction: column; align-items: stretch; gap: 6px; }
 .bloc-voix .choix-voix select { width: 100%; flex: none; }
 .bloc-voix .choix-voix .exemple { background: var(--rose-pale); }
-/* Tous les raccourcis visibles d'un coup, sur 2 ou 3 lignes */
-.saut-reglages { flex-wrap: wrap; justify-content: center; overflow: visible; }
-.saut-reglages button { padding: 8px 14px; }
 /* Bandeau « Nouvelle version » : en haut de l'écran, au-dessus de tout */
 #maj-dispo {
   position: fixed; z-index: 60; left: 50%; transform: translateX(-50%);
@@ -892,3 +879,22 @@ details.replie > ul, details.replie > ol { margin-top: 12px; }
 .sac-enlever { border: 0; background: none; color: var(--rose-fonce); font-size: 1rem; padding: 8px; }
 #sac-ajout { display: flex; gap: 8px; }
 #sac-nouveau { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--texte); border: 2px solid var(--rose); border-radius: 999px; padding: 8px 14px; background: var(--blanc); }
+
+/* Version 28 : les réglages rangés en blocs (menu de rubriques, une page par rubrique) */
+#reglages-menu { width: 100%; display: grid; gap: 20px; }
+#reglages-menu[hidden] { display: none; }
+.bloc-reglages h2 { text-align: left; margin: 0 0 8px 18px; font-size: 1.05rem; color: var(--rose-fonce); }
+.bloc-reglages .carte { padding: 4px 0; overflow: hidden; }
+.ligne-reglage {
+  font: inherit; color: var(--texte); text-align: left; width: 100%; background: none; border: 0; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 11px 16px; min-height: 60px; position: relative;
+}
+.ligne-reglage + .ligne-reglage::before { content: ""; position: absolute; top: 0; left: 64px; right: 0; height: 1px; background: var(--beige); }
+.ligne-reglage:active { background: var(--rose-pale); }
+.icone-reglage { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--rose-pale); }
+.icone-reglage svg { width: 21px; height: 21px; fill: none; stroke: var(--rose-fonce); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.texte-reglage strong { display: block; color: var(--rose-fonce); font-size: .98rem; line-height: 1.3; }
+.texte-reglage small { display: block; font-size: .82rem; line-height: 1.35; opacity: .85; }
+.ligne-reglage i { font-style: normal; font-size: 1.4rem; line-height: 1; color: var(--rose-fonce); opacity: .55; }
+#reglages.sous-page .noeud { display: none; }
+#reglages.sous-page h1 { font-size: 2.2rem; }

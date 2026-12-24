@@ -120,7 +120,8 @@
   }
   function lancer() {
     const niveaux = [["debutant"], ["debutant", "intermediaire"], ["debutant", "intermediaire", "avance"]][niveau - 1];
-    const choix = PAS.filter((p) => p.anime && niveaux.includes(p.niveau) && B.ANIMS[p.id]);
+    // Les positions ne sont pas des pas : elles ne sont pas dans le quiz
+    const choix = PAS.filter((p) => p.anime && !p.id.startsWith("positions") && niveaux.includes(p.niveau) && B.ANIMS[p.id]);
     manche = {
       i: 0, score: 0, rates: [],
       questions: mele(choix).slice(0, NB).map((bon) => {
