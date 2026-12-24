@@ -45,6 +45,7 @@
       $("#carte-metronome").hidden = m !== "programme";
     }
     $("#seance-actions").hidden = !intro || m !== "programme";
+    $("#seance-quiz").hidden = !intro || m !== "programme";
     $("#confirmer-supprimer").hidden = true;
     window.scrollTo(0, 0);
   }

@@ -1,4 +1,4 @@
-// Plié et Plume (version 27) : le calendrier des séances, le quiz en images « Quel est ce pas ? » et la trousse de danse.
+// Plié et Plume (versions 27 et 30) : le calendrier des séances, le quiz en images « Quel est ce pas ? » et la trousse de danse.
 (() => {
   const $ = (s) => document.querySelector(s);
   const aller = (e) => document.dispatchEvent(new CustomEvent("aller", { detail: e }));
@@ -38,15 +38,10 @@
     debut = 0;
     ecrire("journal", [...lireJournal(), { d: cle(new Date()), id: s.id, nom: s.nom, min }]);
     $("#fin-serie").textContent = t("🔥 Série : {jours}. C'est noté dans ton calendrier.", { jours: jours(series().serie) });
-    majAccueil();
+    dessinerCalendrier();
   });
 
   let mois = new Date(), choisi = null;
-  function majAccueil() {
-    const { serie } = series();
-    $("#accueil-serie").textContent = serie ? t("🔥 Série en cours : {jours}", { jours: jours(serie) })
-      : t("Termine une séance pour commencer ta série.");
-  }
   function dessinerCalendrier() {
     const journal = lireJournal(), { serie, record } = series();
     const langue = I18N.voix;
@@ -57,7 +52,8 @@
     const a = mois.getFullYear(), m = mois.getMonth();
     const prefixe = cle(new Date(a, m, 1)).slice(0, 7);
     const duMois = journal.filter((x) => x.d.startsWith(prefixe));
-    $("#cal-resume").textContent = t("Ce mois-ci : séances {n}, minutes {min}", { n: duMois.length, min: duMois.reduce((s, x) => s + (x.min || 0), 0) });
+    $("#cal-resume").textContent = journal.length ? t("Ce mois-ci : séances {n}, minutes {min}", { n: duMois.length, min: duMois.reduce((s, x) => s + (x.min || 0), 0) })
+      : t("Une séance est notée quand tu arrives jusqu'au bout.");
     const grille = $("#cal-grille");
     grille.textContent = "";
     for (let j = 0; j < 7; j++) grille.append(texte("span", new Date(2026, 0, 5 + j).toLocaleDateString(langue, { weekday: "narrow" }), "cal-nom")); // le 5 janvier 2026 est un lundi
@@ -219,71 +215,231 @@
     if (!manche) accueilQuiz();
     aller("devine");
   }));
-  $("#devine-retour").addEventListener("click", () => aller($("#devine").dataset.origine || "pas"));
+  $("#devine-retour").addEventListener("click", () => aller($("#devine").dataset.origine || "seance"));
 
   // ================= La trousse de danse =================
+  // Tout se modifie (version 30) : les titres, les lignes, les rubriques, leur ordre.
+  // "trousse" : les rubriques, gardées seulement quand on a changé quelque chose (sinon celles d'origine).
+  // "trousse-coches" : les affaires cochées. Les textes d'origine restent en français (traduits à l'affichage).
   const SAC = ["Justaucorps", "Collants (et une paire de rechange)", "Demi-pointes", "Pointes et embouts (si ton professeur t'y autorise)",
     "Cache-cœur ou haut chaud, guêtres", "Élastiques, épingles et filet à chignon", "Brosse à cheveux", "Gourde en inox remplie d'eau",
     "Petit encas (fruit, fruits secs)", "Pansements pour les ampoules", "Petite serviette", "Protections périodiques, au cas où"];
-  // Gardé sur le téléphone : { coches: [...], ajouts: [...] } (les affaires toutes prêtes sont gardées en français)
-  const lireSac = () => { const v = lire("sac", {}); return { coches: v.coches || [], ajouts: v.ajouts || [] }; };
-  function dessinerSac() {
-    const { coches, ajouts } = lireSac(), ul = $("#sac-liste");
-    ul.textContent = "";
-    [...SAC.map((x) => [x, t(x), false]), ...ajouts.map((x) => [`+${x}`, x, true])].forEach(([k, nom, perso]) => {
-      const li = document.createElement("li");
-      const label = document.createElement("label");
-      const c = document.createElement("input");
-      c.type = "checkbox";
-      c.checked = coches.includes(k);
-      c.dataset.k = k;
-      const n = texte("span", nom);
-      if (perso) n.setAttribute("translate", "no");
-      label.append(c, n);
-      li.append(label);
-      if (perso) {
-        const x = texte("button", "✕", "sac-enlever");
-        x.type = "button";
-        x.dataset.enlever = k.slice(1);
-        x.setAttribute("aria-label", t("Enlever : {nom}", { nom }));
-        li.append(x);
-      }
-      ul.append(li);
-    });
-    const total = SAC.length + ajouts.length;
-    const prets = [...SAC, ...ajouts.map((x) => `+${x}`)].filter((k) => coches.includes(k)).length;
-    $("#sac-compte").textContent = prets === total ? t("Ton sac est prêt ✨") : t("{n} sur {total} dans le sac", { n: prets, total });
+  const rubrique = (id, type, titre, textes, note = "") => ({ id, type, titre, note, lignes: textes.map((x, i) => ({ id: `${id}${i}`, texte: x })) });
+  // type : "sac" (à cocher), "etapes" (numérotées), "points" (liste), "texte" (paragraphes)
+  const origine = () => [
+    rubrique("s", "sac", "Dans mon sac", SAC),
+    rubrique("c", "etapes", "Faire son chignon", [
+      "Brosse tes cheveux et humidifie-les un peu : ils se disciplinent mieux.",
+      "Fais une queue de cheval bien centrée, à la hauteur demandée par ton école.",
+      "Torsade la queue, puis enroule-la à plat autour de l'élastique.",
+      "Rentre les pointes dessous et fixe avec des épingles : attrape un peu le chignon, puis glisse l'épingle contre la tête.",
+      "Pose le filet et ajoute quelques épingles tout autour.",
+      "Plaque les petits cheveux avec des barrettes, puis secoue la tête : rien ne doit bouger.",
+    ], "Ne serre pas trop : un chignon qui tire donne mal à la tête et abîme les cheveux. Cheveux courts : des barrettes et un bandeau suffisent."),
+    rubrique("d", "points", "Les demi-pointes", [
+      "La bonne taille : le chausson épouse le pied, les orteils restent à plat, sans vide au talon.",
+      "Coudre l'élastique : rabats le talon vers l'intérieur, et couds de chaque côté juste devant le pli.",
+      "Essaie l'élastique avant de finir de coudre : il tient le pied sans serrer.",
+      "Après le cours, laisse-les sécher à l'air, hors du sac.",
+    ]),
+    rubrique("p", "texte", "Et les pointes ?", [
+      "Seulement quand ton professeur dit que tes pieds et tes chevilles sont prêts. On les essaie dans un magasin spécialisé, jamais seule et jamais achetées au hasard sur internet.",
+    ]),
+  ];
+  const neuf = () => `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  // Reprise de l'ancien sac (versions 27 à 29) : les affaires ajoutées et les cases cochées
+  (function reprendre() {
+    const ancien = lire("sac", null);
+    if (!ancien || lire("trousse-coches", null)) return;
+    const rubriques = origine(), ids = {};
+    SAC.forEach((x, i) => { ids[x] = `s${i}`; });
+    for (const x of ancien.ajouts || []) { const id = neuf(); ids[`+${x}`] = id; rubriques[0].lignes.push({ id, texte: x }); }
+    if ((ancien.ajouts || []).length) ecrire("trousse", rubriques);
+    ecrire("trousse-coches", (ancien.coches || []).map((k) => ids[k]).filter(Boolean));
+  })();
+
+  const lireTrousse = () => { const v = lire("trousse", null); return Array.isArray(v) ? v : origine(); };
+  const lireCoches = () => { const v = lire("trousse-coches", []); return Array.isArray(v) ? v : []; };
+  let modifie = false, avantSuppression = null;
+  const contenu = $("#trousse-contenu");
+
+  // Changer quelque chose : on relit, on applique, on garde
+  function changer(f, supprime = false) {
+    const rubriques = lireTrousse();
+    if (supprime) avantSuppression = JSON.stringify(rubriques);
+    f(rubriques);
+    ecrire("trousse", rubriques);
   }
-  $("#sac-liste").addEventListener("change", (e) => {
-    const s = lireSac(), k = e.target.dataset.k;
-    s.coches = e.target.checked ? [...s.coches, k] : s.coches.filter((x) => x !== k);
-    ecrire("sac", s);
-    dessinerSac();
+  const bouton = (libelle, classe, action, nom) => {
+    const b = texte("button", libelle, classe);
+    b.type = "button";
+    if (nom) b.setAttribute("aria-label", nom);
+    b.addEventListener("click", action);
+    return b;
+  };
+  const deplacer = (liste, i, sens) => { const j = i + sens; if (j >= 0 && j < liste.length) [liste[i], liste[j]] = [liste[j], liste[i]]; };
+  const ajuster = (z) => { z.style.height = "auto"; z.style.height = `${z.scrollHeight + 4}px`; };
+  // Une zone de texte qui garde ce qu'on tape, à chaque lettre
+  function champ(valeur, nom, garder, classe = "champ-trousse") {
+    const z = document.createElement("textarea");
+    z.className = classe;
+    z.rows = 1;
+    z.value = valeur ? t(valeur) : "";
+    z.placeholder = nom;
+    z.setAttribute("aria-label", nom);
+    z.addEventListener("input", () => { ajuster(z); garder(z.value); });
+    return z;
+  }
+
+  function carteNormale(r) {
+    const carte = document.createElement("section");
+    carte.className = r.type === "texte" ? "carte bleue conseils" : r.type === "sac" ? "carte" : "carte conseils";
+    carte.append(texte("h2", r.titre ? t(r.titre) : t("Sans titre")));
+    const lignes = r.lignes.filter((l) => l.texte.trim());
+    if (r.type === "sac") {
+      const coches = lireCoches(), compte = texte("p", "", "aide"), ul = document.createElement("ul");
+      const compter = () => {
+        const n = lignes.filter((l) => lireCoches().includes(l.id)).length;
+        compte.textContent = !lignes.length ? "" : n === lignes.length ? t("Ton sac est prêt ✨") : t("{n} sur {total} dans le sac", { n, total: lignes.length });
+      };
+      ul.className = "sac-liste";
+      for (const l of lignes) {
+        const li = document.createElement("li"), label = document.createElement("label"), c = document.createElement("input");
+        c.type = "checkbox";
+        c.checked = coches.includes(l.id);
+        c.addEventListener("change", () => {
+          ecrire("trousse-coches", c.checked ? [...lireCoches(), l.id] : lireCoches().filter((x) => x !== l.id));
+          compter();
+        });
+        label.append(c, texte("span", t(l.texte)));
+        li.append(label);
+        ul.append(li);
+      }
+      const form = document.createElement("form"), saisie = document.createElement("input"), envoyer = texte("button", t("Ajouter"), "petit-bouton plein");
+      form.className = "sac-ajout";
+      saisie.type = "text";
+      saisie.maxLength = 60;
+      saisie.placeholder = t("Ajouter une affaire");
+      saisie.setAttribute("aria-label", saisie.placeholder);
+      envoyer.type = "submit";
+      form.append(saisie, envoyer);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nom = saisie.value.trim();
+        if (!nom) return;
+        changer((rs) => rs.find((x) => x.id === r.id).lignes.push({ id: neuf(), texte: nom }));
+        dessinerTrousse();
+      });
+      compter();
+      carte.append(compte, ul, form, bouton(t("Tout décocher pour le prochain cours"), "lien discret", () => {
+        ecrire("trousse-coches", lireCoches().filter((x) => !lignes.some((l) => l.id === x)));
+        dessinerTrousse();
+      }));
+    } else if (r.type === "texte") {
+      for (const l of lignes) carte.append(texte("p", t(l.texte)));
+    } else {
+      const liste = document.createElement(r.type === "etapes" ? "ol" : "ul");
+      if (r.type === "etapes") liste.className = "etapes";
+      for (const l of lignes) liste.append(texte("li", t(l.texte)));
+      carte.append(liste);
+    }
+    if (r.note && r.note.trim()) carte.append(texte("p", t(r.note), "aide"));
+    return carte;
+  }
+
+  function carteModif(r, i, total) {
+    const carte = document.createElement("section");
+    carte.className = "carte carte-modif";
+    const laRubrique = (rs) => rs.find((x) => x.id === r.id);
+    carte.append(champ(r.titre, t("Titre de la rubrique"), (v) => changer((rs) => { laRubrique(rs).titre = v; }), "champ-trousse titre"));
+    r.lignes.forEach((l, k) => {
+      const ligne = document.createElement("div");
+      ligne.className = "ligne-modif";
+      ligne.dataset.id = l.id;
+      const outils = document.createElement("div");
+      outils.className = "outils-ligne";
+      const bouge = (sens) => () => { changer((rs) => deplacer(laRubrique(rs).lignes, k, sens)); dessinerTrousse(); };
+      outils.append(
+        bouton("↑", "", bouge(-1), t("Monter")),
+        bouton("↓", "", bouge(1), t("Descendre")),
+        bouton("✕", "", () => { changer((rs) => laRubrique(rs).lignes.splice(k, 1), true); dessinerTrousse(); }, t("Supprimer")),
+      );
+      outils.children[0].disabled = k === 0;
+      outils.children[1].disabled = k === r.lignes.length - 1;
+      ligne.append(champ(l.texte, t("Écris ici"), (v) => changer((rs) => { laRubrique(rs).lignes[k].texte = v; })), outils);
+      carte.append(ligne);
+    });
+    carte.append(bouton(t("＋ Ajouter une ligne"), "petit-bouton", () => {
+      const id = neuf();
+      changer((rs) => laRubrique(rs).lignes.push({ id, texte: "" }));
+      dessinerTrousse();
+      contenu.querySelector(`[data-id="${id}"] textarea`)?.focus();
+    }));
+    carte.append(champ(r.note, t("Petite note (facultatif)"), (v) => changer((rs) => { laRubrique(rs).note = v; }), "champ-trousse note"));
+    const pied = document.createElement("div");
+    pied.className = "pied-modif";
+    const bouge = (sens) => () => { changer((rs) => deplacer(rs, i, sens)); dessinerTrousse(); };
+    const haut = bouton(t("↑ Monter"), "petit-bouton blanc", bouge(-1), t("Monter la rubrique"));
+    const bas = bouton(t("↓ Descendre"), "petit-bouton blanc", bouge(1), t("Descendre la rubrique"));
+    haut.disabled = i === 0;
+    bas.disabled = i === total - 1;
+    pied.append(haut, bas, bouton(t("🗑 Supprimer"), "petit-bouton blanc", () => { changer((rs) => rs.splice(i, 1), true); dessinerTrousse(); }, t("Supprimer la rubrique")));
+    carte.append(pied);
+    return carte;
+  }
+
+  function dessinerTrousse() {
+    const rubriques = lireTrousse(), y = window.scrollY;
+    const b = $("#trousse-modifier");
+    b.textContent = modifie ? t("✓ Terminé") : t("✏️ Modifier ma trousse");
+    b.setAttribute("aria-pressed", String(modifie));
+    contenu.textContent = "";
+    if (!modifie) {
+      contenu.append(...rubriques.map(carteNormale));
+    } else {
+      contenu.append(texte("p", t("Touche un texte pour le changer. Tout est gardé au fur et à mesure."), "aide"));
+      contenu.append(...rubriques.map((r, i) => carteModif(r, i, rubriques.length)));
+      const ajouter = (type, titre) => () => {
+        changer((rs) => rs.push({ id: neuf(), type, titre, note: "", lignes: [{ id: neuf(), texte: "" }] }));
+        dessinerTrousse();
+        contenu.querySelectorAll(".carte-modif")[rubriques.length]?.scrollIntoView({ block: "start" });
+      };
+      contenu.append(
+        bouton(t("＋ Nouvelle liste à cocher"), "petit-bouton plein", ajouter("sac", "Nouvelle liste")),
+        bouton(t("＋ Nouveau texte"), "petit-bouton plein", ajouter("texte", "Nouveau texte")),
+      );
+      if (avantSuppression) contenu.append(bouton(t("↩︎ Annuler la dernière suppression"), "petit-bouton blanc annuler-suppr", () => {
+        ecrire("trousse", JSON.parse(avantSuppression));
+        avantSuppression = null;
+        dessinerTrousse();
+      }));
+      contenu.append(bouton(t("Remettre la trousse d'origine"), "lien discret", () => {
+        changer((rs) => rs.splice(0, rs.length, ...origine()), true);
+        dessinerTrousse();
+      }));
+      contenu.querySelectorAll("textarea").forEach(ajuster);
+    }
+    window.scrollTo(0, y);
+  }
+  // Terminé : on enlève les lignes restées vides
+  function terminer() {
+    if (lire("trousse", null)) changer((rs) => rs.forEach((r) => { r.lignes = r.lignes.filter((l) => l.texte.trim()); }));
+    modifie = false;
+    avantSuppression = null;
+  }
+  function ouvrirTrousse() { if (modifie) terminer(); dessinerTrousse(); }
+  $("#trousse-modifier").addEventListener("click", () => {
+    if (modifie) terminer(); else modifie = true;
+    dessinerTrousse();
+    window.scrollTo(0, 0);
   });
-  $("#sac-liste").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-enlever]");
-    if (!b) return;
-    const s = lireSac(), nom = b.dataset.enlever;
-    ecrire("sac", { coches: s.coches.filter((x) => x !== `+${nom}`), ajouts: s.ajouts.filter((x) => x !== nom) });
-    dessinerSac();
-  });
-  $("#sac-ajout").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const champ = $("#sac-nouveau"), nom = champ.value.trim(), s = lireSac();
-    if (!nom || s.ajouts.includes(nom)) return;
-    ecrire("sac", { ...s, ajouts: [...s.ajouts, nom] });
-    champ.value = "";
-    dessinerSac();
-  });
-  $("#sac-vider").addEventListener("click", () => { ecrire("sac", { ...lireSac(), coches: [] }); dessinerSac(); });
 
   // ================= En arrivant sur un écran =================
   document.addEventListener("ecran", (e) => {
     if (e.detail !== "devine") rendreDanseuse();
     else if (manche) { dessinerReponses(); danser(); }
-    if (e.detail === "accueil") majAccueil();
-    if (e.detail === "calendrier") { mois = new Date(); choisi = cle(new Date()); dessinerCalendrier(); }
-    if (e.detail === "trousse") dessinerSac();
+    if (e.detail === "accueil") { mois = new Date(); choisi = null; dessinerCalendrier(); }
+    if (e.detail === "trousse") ouvrirTrousse();
   });
-  majAccueil();
+  dessinerCalendrier();
 })();

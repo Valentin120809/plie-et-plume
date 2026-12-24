@@ -5,7 +5,7 @@
   const BORD = 44;    // le doigt doit partir de cette bande, à gauche (en px)
   const RETOURS = {
     fiche: ["#retour"], vocabulaire: ["#vocab-retour"], devine: ["#devine-retour"], miroir: ["#miroir-retour"],
-    calendrier: [".retour-haut"], trousse: [".retour-haut"], reglages: ["#reglages-retour"],
+    trousse: [".retour-haut"], reglages: ["#reglages-retour"],
     // Pas l'éditeur de séance : un geste involontaire ferait perdre ce qui n'est pas enregistré.
     seance: ["#choix-fermer", "#qcm-fermer", "#avant-retour", "#seance-quitter", "#seance-recommencer"],
   };
@@ -124,7 +124,7 @@
   function cacher() { clearTimeout(minuterie); astuce.hidden = true; }
   document.addEventListener("ecran", (e) => {
     cacher();
-    if (!["fiche", "vocabulaire", "devine", "calendrier", "trousse"].includes(e.detail) || !matchMedia("(pointer: coarse)").matches || lire() >= 3) return;
+    if (!["fiche", "vocabulaire", "devine", "trousse"].includes(e.detail) || !matchMedia("(pointer: coarse)").matches || lire() >= 3) return;
     ecrire(lire() + 1);
     minuterie = setTimeout(() => { astuce.hidden = false; minuterie = setTimeout(cacher, 5000); }, 500);
   });

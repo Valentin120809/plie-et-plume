@@ -201,7 +201,6 @@
   }
   const p = pasDuJour();
   $("#pdj-nom").textContent = p.nom;
-  $("#pdj-sens").textContent = p.sens;
   $("#pdj-voir").addEventListener("click", () => ouvrir(p.id, "accueil"));
 
   dessinerLexique();

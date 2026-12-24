@@ -682,7 +682,6 @@ input[type="search"]:focus { outline: none; border-color: var(--rose-fonce); }
 .grand-score { font-size: 2.6rem; font-weight: 800; color: var(--rose-fonce); }
 #quiz-rates { text-align: left; margin: 10px 0; }
 #quiz-rates ul { list-style: none; display: grid; gap: 6px; font-size: .9rem; }
-#pas-du-jour #pdj-nom { color: var(--rose-fonce); font-size: 1.1rem; }
 
 /* Choix de la langue */
 .langue-choix { flex-wrap: wrap; justify-content: center; border-radius: 22px; }
@@ -706,7 +705,7 @@ nav#menu { max-width: calc(100vw - 16px); }
 @media (min-width: 700px) {
   .ecran { max-width: 780px; }
   #accueil { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; justify-items: stretch; }
-  #accueil > header, #accueil > #installer { grid-column: 1 / -1; }
+  #accueil > header, #accueil > #installer, #accueil > .tuiles { grid-column: 1 / -1; }
   #accueil > .etat { grid-column: 1 / -1; justify-self: center; }
   #accueil .carte { display: flex; flex-direction: column; align-items: center; justify-content: center; }
   #liste-pas { grid-template-columns: 1fr 1fr; }
@@ -726,7 +725,6 @@ nav#menu { max-width: calc(100vw - 16px); }
   nav#menu svg { width: 26px; height: 26px; }
   .choix { gap: 20px; }
   .choix button { max-width: 260px; justify-self: center; width: 100%; }
-  #accueil .carte.scene { padding-top: 22px; }
   .categorie-mots h2 { margin-bottom: 12px; }
   /* Danseuse animée et miroir plus grands */
   #bonhomme { height: 440px; }
@@ -806,7 +804,6 @@ nav#menu { max-width: calc(100vw - 16px); }
 #seance-en-cours.avec-scene .etat-ex:empty { display: none; }
 #seance-en-cours.avec-scene .temps-mesure { margin-bottom: 8px; }
 /* Pas du jour : la petite explication en bas */
-#pas-du-jour .aide { margin-top: 12px; font-size: .8rem; }
 #pdj-sens { margin-bottom: 4px; }
 /* Carte Piano et métronome : le menu des morceaux prend toute la largeur (les titres ne sont plus coupés) */
 .choix-morceau { display: grid; gap: 6px; width: 100%; justify-items: center; }
@@ -871,15 +868,6 @@ details.replie > ul, details.replie > ol { margin-top: 12px; }
 .petit-bouton.bascule[aria-pressed="true"] { background: var(--rose-fonce); color: var(--blanc); }
 #dv-rates { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0; }
 #dv-rates h2 { width: 100%; }
-#sac-liste { list-style: none; padding: 0; display: grid; gap: 8px; text-align: left; margin: 10px 0; }
-#sac-liste li { display: flex; align-items: center; gap: 8px; background: var(--rose-pale); border-radius: 14px; padding: 0 12px; }
-#sac-liste label { flex: 1; display: flex; align-items: center; gap: 12px; padding: 11px 0; }
-#sac-liste input { width: 22px; height: 22px; flex: none; accent-color: var(--rose-fonce); }
-#sac-liste input:checked + span { text-decoration: line-through; opacity: .6; }
-.sac-enlever { border: 0; background: none; color: var(--rose-fonce); font-size: 1rem; padding: 8px; }
-#sac-ajout { display: flex; gap: 8px; }
-#sac-nouveau { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--texte); border: 2px solid var(--rose); border-radius: 999px; padding: 8px 14px; background: var(--blanc); }
-
 /* Version 28 : les réglages rangés en blocs (menu de rubriques, une page par rubrique) */
 #reglages-menu { width: 100%; display: grid; gap: 20px; }
 #reglages-menu[hidden] { display: none; }
@@ -913,4 +901,78 @@ html, body { overflow-x: clip; }
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 104px); z-index: 25; width: max-content; max-width: calc(100vw - 44px);
   background: var(--rose-fonce); color: var(--blanc); border-radius: 18px; padding: 10px 16px; font-size: .88rem; line-height: 1.35; text-align: center; pointer-events: none;
   box-shadow: 0 6px 20px rgba(168, 79, 105, .3);
+}
+
+/* Version 30 : accueil resserré, tuiles, trousse modifiable */
+#accueil { gap: 12px; padding-top: calc(env(safe-area-inset-top) + 14px); }
+.tete-accueil { flex-direction: row; justify-content: space-between; gap: 10px; width: 100%; }
+.tete-accueil > div { flex: 1; min-width: 0; }
+.tete-accueil .logo-actuel { width: 52px; height: 52px; border-width: 3px; flex: none; }
+.tete-accueil h1 { font-size: 2rem; white-space: nowrap; }
+.tete-accueil .mot-doux { font-size: 1.15rem; margin: 0; line-height: 1.2; }
+.tete-accueil .ballerine { height: 66px; flex: none; }
+#accueil .carte { padding: 12px 16px; border-radius: 22px; }
+.ligne-jour { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; }
+.ligne-jour h2 { margin: 0; }
+.ligne-jour p { font-size: .9rem; line-height: 1.3; }
+.ligne-jour .bouton { margin: 0; padding: 11px 20px; white-space: nowrap; }
+.carte-jour .lien.discret { margin-top: 4px; }
+#accueil .carte-cal { align-items: stretch; }
+.carte-cal .cal-tete { margin-bottom: 8px; }
+.carte-cal .cal-tete .petit-bouton { padding: 4px 14px; }
+.carte-cal .cal-chiffres { margin-bottom: 8px; }
+.carte-cal .cal-chiffres div { display: flex; flex-direction: column; border-radius: 12px; padding: 3px; line-height: 1.3; }
+.carte-cal .cal-chiffres dt { font-size: .74rem; }
+.carte-cal .cal-chiffres dd { font-size: .9rem; }
+.carte-cal #cal-grille { gap: 3px; justify-items: center; }
+.carte-cal .cal-nom { font-size: .68rem; }
+.carte-cal .cal-jour { width: 31px; height: 31px; aspect-ratio: auto; font-size: .82rem; }
+.carte-cal .aide { margin-top: 8px; font-size: .78rem; text-align: center; }
+.carte-cal #cal-detail { margin-top: 4px; font-size: .88rem; text-align: center; }
+.carte-cal #cal-detail:empty { display: none; }
+.tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+.tuiles.deux { grid-template-columns: repeat(2, 1fr); }
+.tuiles[hidden] { display: none; }
+.tuile {
+  font: inherit; color: var(--texte); background: var(--blanc); border: 0; border-radius: 20px; padding: 10px 6px; min-width: 0; cursor: pointer;
+  display: grid; justify-items: center; align-content: center; gap: 2px; line-height: 1.25; box-shadow: 0 8px 22px rgba(168, 79, 105, .10);
+}
+.tuile.bleue { background: var(--bleu); }
+.tuile:active { transform: scale(.96); }
+.tuile span { font-size: 1.3rem; }
+.tuile strong { font-size: .84rem; color: var(--rose-fonce); }
+.tuile small { font-size: .74rem; overflow-wrap: anywhere; }
+
+#trousse-contenu { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; }
+.sac-liste { list-style: none; padding: 0; display: grid; gap: 8px; text-align: left; margin: 10px 0; }
+.sac-liste li { background: var(--rose-pale); border-radius: 14px; padding: 0 12px; }
+.sac-liste label { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+.sac-liste input { width: 22px; height: 22px; flex: none; accent-color: var(--rose-fonce); }
+.sac-liste input:checked + span { text-decoration: line-through; opacity: .6; }
+.sac-ajout { display: flex; gap: 8px; }
+.sac-ajout input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--texte); border: 2px solid var(--rose); border-radius: 999px; padding: 8px 14px; background: var(--blanc); }
+.carte-modif { display: grid; gap: 10px; padding: 16px 14px; }
+.champ-trousse {
+  display: block; width: 100%; font: inherit; font-size: 16px; line-height: 1.4; color: var(--texte); background: var(--blanc);
+  border: 2px solid var(--rose); border-radius: 14px; padding: 8px 12px; resize: none; overflow: hidden;
+}
+/* Séance : titre seul, les quiz remontent tout en haut */
+#seance { gap: 14px; padding-top: calc(env(safe-area-inset-top) + 14px); }
+#seance > header .noeud { display: none; }
+.champ-trousse.titre { font-weight: 700; color: var(--rose-fonce); font-size: 17px; }
+.champ-trousse.note { border-style: dashed; font-size: 16px; }
+.ligne-modif { display: flex; align-items: center; gap: 6px; background: var(--rose-pale); border-radius: 16px; padding: 6px; }
+.ligne-modif textarea { flex: 1; min-width: 0; }
+.outils-ligne { display: flex; gap: 4px; }
+.outils-ligne button { font: inherit; font-weight: 700; color: var(--rose-fonce); background: var(--blanc); border: 0; border-radius: 999px; width: 30px; height: 40px; cursor: pointer; }
+.outils-ligne button:disabled { opacity: .35; }
+.pied-modif { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; border-top: 1px solid var(--beige); padding-top: 10px; }
+.pied-modif .petit-bouton { background: var(--beige); padding: 8px 12px; font-size: .84rem; }
+
+/* La version 30 sur les grands écrans */
+@media (min-width: 700px) {
+  #accueil .carte { justify-content: center; }
+  #accueil .carte-jour { align-self: start; }
+  .tete-accueil { justify-content: center; }
+  .tete-accueil > div { flex: none; }
 }
