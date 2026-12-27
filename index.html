@@ -100,6 +100,7 @@
       <p class="aide" id="cal-resume"></p>
       <div id="cal-detail" aria-live="polite" translate="no"></div>
     </section>
+    <button type="button" class="petit-bouton blanc" data-aller="carnet">📝 Mon carnet de cours</button>
     <section class="carte" id="carte-flamme">
       <button type="button" id="foyer" aria-label="Déglacer mes flammes" disabled>
         <span class="bloc">
@@ -317,6 +318,48 @@
     <div id="trousse-contenu" translate="no"></div>
   </main>
 
+  <main id="carnet" class="ecran" hidden>
+    <button type="button" class="retour-haut" data-aller="flammes">‹ Retour</button>
+    <header><h1>Mon carnet de cours</h1></header>
+    <form class="carte" id="cn-form">
+      <textarea id="cn-texte" class="champ-trousse" rows="4" maxlength="1000" aria-label="Ma note" placeholder="Ce que mon professeur m'a dit"></textarea>
+      <button type="submit" class="petit-bouton plein">Garder la note</button>
+    </form>
+    <div id="cn-liste" translate="no"></div>
+    <form class="carte bleue" id="cn-rappel">
+      <h2>Rappel de cours</h2>
+      <p class="aide">Crée un rappel chaque semaine dans le Calendrier de ton iPhone, une heure avant le cours. Pour l'enlever, supprime l'événement dans Calendrier.</p>
+      <div class="rangee"><select id="cn-jour" aria-label="Jour du cours" translate="no"></select><input type="time" id="cn-heure" value="17:00" aria-label="Heure du cours"></div>
+      <button type="submit" class="petit-bouton plein">Ajouter à mon calendrier</button>
+    </form>
+  </main>
+
+  <main id="ballets" class="ecran" hidden>
+    <button type="button" class="retour-haut" data-aller="seance">‹ Retour</button>
+    <header><h1>Les grands ballets</h1></header>
+    <div id="ba-liste" translate="no"></div>
+  </main>
+
+  <main id="blind" class="ecran" hidden>
+    <button type="button" class="retour-haut" data-aller="seance">‹ Retour</button>
+    <header><h1>Blind test musique</h1></header>
+    <section class="carte" id="bt-intro">
+      <p>Huit extraits au piano. Écoute, puis choisis le bon morceau.</p>
+      <button type="button" class="bouton petit" id="bt-lancer">Commencer</button>
+    </section>
+    <section class="carte" id="bt-jeu" hidden>
+      <p class="aide" id="bt-progres"></p>
+      <button type="button" class="petit-bouton" id="bt-ecouter">🔁 Réécouter</button>
+      <div id="bt-options" class="bt-options" translate="no"></div>
+      <button type="button" class="petit-bouton plein" id="bt-suite" hidden></button>
+    </section>
+    <section class="carte" id="bt-fin" hidden>
+      <p class="nb-flammes" id="bt-score"></p>
+      <p id="bt-record"></p>
+      <button type="button" class="bouton petit" id="bt-relancer">Rejouer</button>
+    </section>
+  </main>
+
   <!-- Séance -->
   <main id="seance" class="ecran" hidden>
     <header>
@@ -327,6 +370,8 @@
     <div class="tuiles deux" id="seance-quiz">
       <button type="button" class="tuile bleue" data-devine="seance"><span aria-hidden="true">🩰</span><strong>Quel est ce pas ?</strong></button>
       <button type="button" class="tuile bleue" data-aller="vocabulaire"><span aria-hidden="true">📖</span><strong>Vocabulaire et quiz</strong></button>
+      <button type="button" class="tuile bleue" data-aller="blind"><span aria-hidden="true">🎵</span><strong>Blind test musique</strong></button>
+      <button type="button" class="tuile bleue" data-aller="ballets"><span aria-hidden="true">🎭</span><strong>Les grands ballets</strong></button>
     </div>
 
     <div class="rangee haut-seance" id="seance-actions">
@@ -437,6 +482,7 @@
       <div class="ex-infos"><span class="niveau intermediaire" id="ex-cote"></span><span class="position" id="ex-position"></span></div>
       <div class="ex-scene-cadre">
         <div id="ex-scene" hidden></div>
+        <button type="button" class="petit-bouton blanc vue-scene" id="ex-vue" aria-pressed="false">↻ Profil</button>
         <p class="direction" id="ex-direction" aria-live="polite" hidden></p>
       </div>
       <div class="minuteur compact" id="ex-minuteur">
@@ -759,6 +805,7 @@
   <script src="vocabulaire.js"></script>
   <script src="flammes.js"></script>
   <script src="carnet.js"></script>
+  <script src="extras.js"></script>
   <script src="sauvegarde.js"></script>
   <script src="glisse.js"></script>
   <script src="app.js"></script>

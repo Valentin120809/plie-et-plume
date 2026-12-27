@@ -1283,22 +1283,42 @@
   Object.assign(ANIMS, {
     "pointes-flex": {
       titre: "Petite danseuse assise au sol, jambes tendues devant, qui tend les pieds puis les ramène en flex",
-      temps: 8, tempo: 0.75, pieds: "1re", vue: "profil", larg: 72,
+      temps: 16, tempo: 0.75, pieds: "1re", vue: "profil", larg: 72,
       phases: phasesDe(["Pieds tendus", "Je tends jusqu'aux orteils", "Flex : orteils vers moi", "Je tiens le flex",
-        "Pieds tendus", "Je tends jusqu'aux orteils", "Flex : orteils vers moi", "Je tiens le flex"]),
+        "Pieds tendus", "Je tends jusqu'aux orteils", "Flex : orteils vers moi", "Je tiens le flex",
+        "Un pied après l'autre", "Un pied après l'autre", "Je change", "Je change",
+        "Un pied après l'autre", "Un pied après l'autre", "Je change", "Je change"]),
       pistes: {
-        saut: fixe(ASSIS, 8),
-        jd: enchaine([POINTE, POINTE, FLEX, FLEX, POINTE, POINTE, FLEX, FLEX]),
-        jg: enchaine([POINTE, POINTE, FLEX, FLEX, POINTE, POINTE, FLEX, FLEX]),
-        bras: fixe("2e", 8),
-        tete: fixe({ menton: 6 }, 8),
+        saut: fixe(ASSIS, 16),
+        jd: enchaine([POINTE, POINTE, FLEX, FLEX, POINTE, POINTE, FLEX, FLEX, POINTE, POINTE, FLEX, FLEX, POINTE, POINTE, FLEX, FLEX]),
+        jg: enchaine([POINTE, POINTE, FLEX, FLEX, POINTE, POINTE, FLEX, FLEX, FLEX, FLEX, POINTE, POINTE, FLEX, FLEX, POINTE, POINTE]),
+        bras: fixe("2e", 16),
+        tete: fixe({ menton: 6 }, 16),
       },
       muscles: [
         [0, 2, { mollets: "tendent les pieds jusqu'au bout des orteils", quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
         [2, 4, { mollets: ["s'étirent quand les orteils reviennent vers toi", "etire"], quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
         [4, 6, { mollets: "tendent les pieds jusqu'au bout des orteils", quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
         [6, 8, { mollets: ["s'étirent quand les orteils reviennent vers toi", "etire"], quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
+        [8, 10, { mollets: "tendent les pieds jusqu'au bout des orteils", quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
+        [10, 12, { mollets: ["s'étirent quand les orteils reviennent vers toi", "etire"], quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
+        [12, 14, { mollets: "tendent les pieds jusqu'au bout des orteils", quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
+        [14, 16, { mollets: ["s'étirent quand les orteils reviennent vers toi", "etire"], quadriceps: "gardent les genoux tendus", dos: "tiennent le dos droit", abdos: "tiennent le buste" }],
       ],
+    },
+    papillon: {
+      titre: "Petite danseuse assise au sol, plantes des pieds l'une contre l'autre, genoux ouverts",
+      temps: 8, tempo: 1.2, pieds: "1re", ouvert: 88, larg: 30,
+      phases: phasesDe(["Le papillon", "Je grandis mon dos", "Genoux vers le sol", "Je respire", "Je me penche un peu", "Dos long", "Je remonte", "Je respire"]),
+      pistes: {
+        saut: fixe(ASSIS, 8),
+        jd: fixe(point(3, H0 - 6, 24, 0), 8),
+        jg: fixe(point(3, H0 - 6, 24, 0), 8),
+        corps: [[0, 4, [{}, {}]], [4, 6, [{}, { avant: 24 }]], [6, 7, [{ avant: 24 }, {}]]],
+        bras: fixe("bas", 8),
+        tete: fixe({ menton: 4 }, 8),
+      },
+      muscles: [[0, 8, { adducteurs: ["s'étirent à l'intérieur des cuisses", "etire"], dos: "tiennent le dos droit" }]],
     },
     "etirement-sol": {
       titre: "Petite danseuse assise au sol, jambes écartées, qui s'étire vers une jambe, vers l'autre, puis au centre",
@@ -1496,6 +1516,22 @@
     },
   });
   // Les exercices au sol prennent toute la place : la danseuse assise ou allongée est dessinée plus grande
+  // Sur le dos, une jambe vers le plafond puis l'autre (fin des étirements au sol)
+  const SOL_PLIEE = point(9, C.cheville + HANCHES_SOL, 38, 0), SOL_LONGUE = leve(86, 2), SOL_HAUTE = leve(176, 2);
+  ANIMS["etirement-dos"] = {
+    titre: "Petite danseuse allongée sur le dos, une jambe tendue vers le plafond, puis l'autre",
+    temps: 12, tempo: 1.2, pieds: "paralleles", ouvert: 6, vue: "profil", larg: 48, haut: -46,
+    phases: [[0, "Sur le dos"], [1, "Une jambe vers le plafond"], [3, "Je tiens, je respire"], [6, "Je change de jambe"], [8, "Je tiens, je respire"], [11, "Je repose"]].map(([d, m]) => [d, t_(m)]),
+    pistes: {
+      saut: [[0, 12, [-HANCHES_SOL, -HANCHES_SOL]]],
+      jd: [[0, 6, [SOL_PLIEE, SOL_PLIEE]], [6, 7, [SOL_PLIEE, SOL_LONGUE]], [7, 8, [SOL_LONGUE, SOL_HAUTE]], [11, 12, [SOL_HAUTE, SOL_PLIEE]]],
+      jg: [[0, 1, [SOL_PLIEE, SOL_LONGUE]], [1, 2, [SOL_LONGUE, SOL_HAUTE]], [5, 6, [SOL_HAUTE, SOL_PLIEE]]],
+      corps: [[0, 12, [{ couche: 90, dz: -14 }, { couche: 90, dz: -14 }]]],
+      bras: [[0, 12, ["sol", "sol"]]],
+      tete: [[0, 12, [{}, {}]]],
+    },
+    muscles: [[0, 12, { ischios: ["s'étirent à l'arrière de la jambe levée", "etire"], abdos: "gardent le bas du dos au sol" }]],
+  };
   ANIMS["pointes-flex"].haut = -58;
   ANIMS["etirement-sol"].haut = -30;
 

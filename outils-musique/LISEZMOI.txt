@@ -5,3 +5,4 @@ Fabriquer morceaux.js (pas utilisé par l'application elle-même)
    + fee.ly et hymne.ly d'ici, avec : lilypond -dno-print-pages -o midi/NOM NOM.ly
 3. python3 construire.py  (vérifie que chaque morceau fait des phrases de 8 temps, écrit ../morceaux.js)
 Les volumes (VOLUMES) ont été mesurés pour que tous les morceaux sonnent aussi fort.
+Les volumes des morceaux ajoutés par ajouter.py ont été remesurés en version 34 (rendu des notes) : relancer ajouter.py les remplace par des estimations.

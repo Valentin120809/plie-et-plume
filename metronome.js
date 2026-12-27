@@ -425,6 +425,7 @@ window.METRONOME = (() => {
       } catch {}
     },
     get annonceActuelle() { return annonceDe(Math.floor((TEMPS[mesure] === 3 ? Math.floor(k / 3) : k) / 8)); },
+    contexte: () => contexte(),
     demarrer(o = {}) {
       couper();
       if (!contexte()) return;

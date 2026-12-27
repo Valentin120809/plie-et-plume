@@ -5,9 +5,9 @@
 // - Avant un import, les données actuelles sont mises de côté (« sauvegarde-avant ») : on peut revenir en arrière.
 window.SAUVEGARDE = (() => {
   const $ = (s) => document.querySelector(s);
-  const CLES = /^(logo|langue|muscles|niveau|son|journal|objectifs|degels|trousse|trousse-coches|sac|ex-perso|panneau-musique|mes-seances|seance-choisie|qcm-reponses|astuce-glisse|quiz-niveau|quiz-meilleur-\d|pas-favoris|devine-niveau|devine-meilleur-\d|miroir-grille|metro-[\w/-]+|reglage-\w+)$/;
+  const CLES = /^(logo|langue|muscles|niveau|son|journal|objectifs|degels|trousse|trousse-coches|sac|carnet-cours|blind-meilleur|ex-perso|panneau-musique|mes-seances|seance-choisie|qcm-reponses|astuce-glisse|quiz-niveau|quiz-meilleur-\d|pas-favoris|devine-niveau|devine-meilleur-\d|miroir-grille|metro-[\w/-]+|reglage-\w+)$/;
   // Ces données doivent être des listes (sinon le fichier est abîmé)
-  const LISTES = ["journal", "objectifs", "degels", "trousse", "trousse-coches", "mes-seances", "pas-favoris"];
+  const LISTES = ["journal", "objectifs", "degels", "trousse", "trousse-coches", "carnet-cours", "mes-seances", "pas-favoris"];
   const JOUR = 864e5, RAPPEL = 14 * JOUR, PLUS_TARD = 7 * JOUR;
   const lire = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   const nombre = (k) => Number(lire(k)) || 0;

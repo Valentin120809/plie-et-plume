@@ -24,7 +24,7 @@
   const ecrire = (v) => { try { localStorage.setItem("logo", v); } catch {} };
 
   // À changer à chaque mise en ligne (avec VERSION dans sw.js)
-  const VERSION_APPLI = { numero: 33, nom: "De nouvelles voix et une sauvegarde", date: "24 décembre 2026" };
+  const VERSION_APPLI = { numero: 34, nom: "Carnet de cours, blind test et ballets", date: "27 décembre 2026" };
   $("#version-appli").innerHTML = `<strong>${t("Version {n}", { n: VERSION_APPLI.numero })}</strong><br>${t(VERSION_APPLI.nom)}<br><small>${t(VERSION_APPLI.date)}</small>`;
 
   // Le choix de la langue (écran de bienvenue et réglages) : l'appli se recharge dans la langue choisie
@@ -50,7 +50,7 @@
   // Le miroir s'ouvre depuis l'accueil ou la séance : il glisse juste après cet onglet
   const ordreDe = (id) => (id === "miroir" ? (ORDRE[$("#miroir").dataset.origine] ?? 0) + 0.5 : ORDRE[id]);
   let actuel = null;
-  const ongletDe = (id) => (id === "vocabulaire" ? "seance" : id === "trousse" ? "accueil" : id === "flammes" ? ($("#flammes").dataset.origine || "accueil") : id === "devine" ? ($("#devine").dataset.origine || "seance")
+  const ongletDe = (id) => (id === "vocabulaire" ? "seance" : id === "trousse" ? "accueil" : id === "carnet" ? ($("#flammes").dataset.origine || "accueil") : id === "blind" || id === "ballets" ? "seance" : id === "flammes" ? ($("#flammes").dataset.origine || "accueil") : id === "devine" ? ($("#devine").dataset.origine || "seance")
     : id === "fiche" ? ongletDe($("#fiche").dataset.origine || "pas") : id === "miroir" ? ($("#miroir").dataset.origine || "accueil") : id);
 
   // La goutte de verre sous l'onglet choisi. En changeant d'onglet, elle s'étire vers le nouveau

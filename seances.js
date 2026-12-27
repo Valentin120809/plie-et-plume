@@ -299,7 +299,7 @@
         "Debout, attrape ton pied derrière toi pour étirer le devant de la cuisse. 30 secondes par jambe.",
         "Respire calmement, sans jamais forcer ni rebondir.",
       ] },
-    { id: "etirements-sol", nom: "Étirements au sol", famille: "etirements", niveau: 1, position: "Assise au sol", duree: 180, scene: "etirement-sol",
+    { id: "etirements-sol", nom: "Étirements au sol", famille: "etirements", niveau: 1, position: "Assise au sol", duree: 180, scene: "papillon", suite: [["papillon", 0.27], ["etirement-sol", 0.36], ["etirement-dos", 0.37]],
       mesure: "3/4", tempo: 66, morceau: "priere", compter: false,
       consignes: [
         "Le papillon : plantes de pieds l'une contre l'autre, genoux qui s'ouvrent vers le sol, dos long. 45 secondes.",
@@ -351,7 +351,7 @@
       duree: c.guide ? dureeGuidee(id, gauche && c.tempo2 ? c.tempo2 : c.tempo, duree || c.duree) : Math.round(duree || c.duree),
       dureeVoulue: Math.round(duree || c.duree), guide: c.guide, mouv: c.mouv, pas: c.pas, mesure: c.mesure,
       // `scene` : ce que fait la danseuse pendant l'exercice (le pas, ou un mouvement doux pour l'échauffement et les étirements)
-      scene: c.pas || c.scene,
+      scene: c.pas || c.scene, suite: c.suite,
       tempo: gauche && c.tempo2 ? c.tempo2 : c.tempo, morceau: gauche && c.morceau2 ? c.morceau2 : c.morceau,
       compter: c.compter, annonces: c.annonces,
       consignes: gauche ? [t(c.cotesNoms ? "Tourne-toi : le même exercice de l'autre côté." : "Tourne-toi : le même exercice avec la jambe gauche."), ...c.consignes] : c.consignes,

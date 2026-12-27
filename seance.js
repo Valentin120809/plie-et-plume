@@ -450,14 +450,38 @@
   const B = window.BONHOMME;
   let sceneMode = "arret";  // "arret" (position tenue), "metro" (suit les temps de la musique) ou "libre" (vitesse naturelle)
   let sceneLance = false;   // la répétition est lancée (exercices non guidés)
+  let deProfil = false;
+  const boutonVue = $("#ex-vue");
+  boutonVue.addEventListener("click", () => {
+    deProfil = !deProfil;
+    boutonVue.setAttribute("aria-pressed", String(deProfil));
+    B.vue(deProfil);
+  });
+  // Exercice en plusieurs parties (étirements au sol) : la danseuse change de position au fil du temps
+  function sceneSuite(reste) {
+    const e = SEANCE.exercices[index];
+    if (!e.suite || scene.hidden || phase !== "exercice") return;
+    const part = 1 - reste / e.duree;
+    let cumul = 0, id = e.suite[e.suite.length - 1][0];
+    for (const [a, p] of e.suite) { cumul += p; if (part < cumul) { id = a; break; } }
+    if (e.scene === id) return;
+    e.scene = id;
+    if (sceneMode === "arret") B.afficher(id, 0); else sceneLance = false;
+    if (sceneMode === "libre") sceneLibre(e);
+  }
   function sceneOuvrir(e) {
     const ids = new Set();
     if (e.guide && e.mouv) e.mouv.flat().forEach((m) => m && ids.add(m.anim));
+    if (e.suite) { e.scene = e.suite[0][0]; e.suite.forEach(([a]) => ids.add(a)); }
     if (e.scene) ids.add(e.scene);
+    deProfil = false;
+    boutonVue.setAttribute("aria-pressed", "false");
+    boutonVue.hidden = true;
     sceneMode = "arret";
     sceneLance = false;
     if (!B?.jouer || !reglage("scene") || !ids.size) { scene.hidden = true; $("#seance-en-cours").classList.remove("avec-scene"); B?.placer(null); return; }
     scene.hidden = false;
+    boutonVue.hidden = false;
     $("#seance-en-cours").classList.add("avec-scene");
     // Le cadre est le plus grand de tous les mouvements de l'exercice : la danseuse ne change pas de taille d'un mot à l'autre
     const liste = [...ids].map((id) => B.ANIMS[id] || {});
@@ -470,6 +494,7 @@
     sceneMode = "arret";
     sceneLance = false;
     scene.hidden = true;
+    boutonVue.hidden = true;
     $("#seance-en-cours").classList.remove("avec-scene");
     B?.placer(null);
   }
@@ -591,6 +616,7 @@
       majProgression(reste);
       majCompte(tourne);
       majScene(tourne);
+      sceneSuite(reste);
       if (fini) return;
       let texte;
       if (phase === "prepa") {

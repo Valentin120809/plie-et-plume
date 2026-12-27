@@ -1081,3 +1081,17 @@ html, body { overflow-x: clip; }
 #fenetre-sauvegarde p { font-size: .92rem; margin: 8px 0 14px; }
 @media (min-width: 700px) { #accueil > .rappel-sauvegarde { grid-column: 1 / -1; } }
 #carte-musique-voix .bloc-voix { margin: 0 0 18px; padding: 0 0 18px; border-top: 0; border-bottom: 1.5px dashed var(--rose-pale); }
+
+/* Version 34 : carnet de cours, ballets, blind test, vue de profil */
+#cn-liste, #ba-liste { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+#cn-form, #cn-rappel { display: grid; gap: 10px; justify-items: center; width: 100%; }
+#cn-texte { width: 100%; }
+#cn-rappel select, #cn-rappel input { font: inherit; color: var(--texte); background: var(--blanc); border: 1px solid #F4B6C2; border-radius: 12px; padding: 8px 10px; }
+.note-cours h3 { color: var(--rose-fonce); font-size: .95rem; }
+.note-cours p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ballet summary { cursor: pointer; display: grid; gap: 2px; list-style: none; }
+.ballet summary strong { color: var(--rose-fonce); }
+.ballet p { margin-top: 10px; }
+.bt-options { display: grid; gap: 8px; margin: 12px 0; width: 100%; }
+.vue-scene { position: absolute; top: 4px; right: 4px; font-size: .72rem; padding: 4px 8px; }
+.vue-scene[hidden] { display: none; }
